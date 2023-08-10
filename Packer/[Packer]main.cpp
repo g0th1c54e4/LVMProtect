@@ -3,6 +3,7 @@
 #include <imagehlp.h>
 #pragma comment(lib,"Imagehlp.lib")
 #include "[Packer]basic_define.h"
+#include "[Packer]VM.h"
 #include "../StubInfo_Public.h"
 #include "../VMInstructionSet.h"
 using namespace std;
@@ -27,19 +28,14 @@ LPVOID g_lpStubBuffer64 = 0;//保存64位壳程序的内存地址
 DWORD g_dwStubOriginEntryPointOffest32 = 0;//32位壳程序OEP的相对地址
 DWORD g_dwStubOriginEntryPointOffest64 = 0;//64位壳程序OEP的相对地址
 
-DWORD g_dwAllVMBlockSize = 0;//所有VMBlock的大小总和
 
-#define LVMPROTECT_BEGIN_SIGNATURE "\xEB\x11\x4C\x56\x4D\x50\x72\x6F\x74\x65\x63\x74\x20\x42\x65\x67\x69\x6E\x00"
-#define LVMPROTECT_BEGIN_SIGNATURE_SIZE 0x13
-#define LVMPROTECT_END_SIGNATURE "\xEB\x0F\x4C\x56\x4D\x50\x72\x6F\x74\x65\x63\x74\x20\x45\x6E\x64\x00"
-#define LVMPROTECT_END_SIGNATURE_SIZE 0x11
 
 BOOL WINAPI PrePacker(LPCSTR lpFilePath);//预加壳处理
 BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
 BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
 
-VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize);
-VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA);
+DWORD WINAPI OpcodeHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode);
+
 int __cdecl main() {
 	cout << "* By LingMo\n2023-08-10" << endl;
 
@@ -637,7 +633,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 							//		retn
 							BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
 							*(DWORD*)(code_VMEntryStub + 0x1) = pNt->OptionalHeader.ImageBase + dwVMBlockAreaBufferRVA + dwVMBlockCodeIndex; //字节码起始位置
-							*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddress; //VStartVM
+							*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddress; //VMEntry入口地址
 							RtlCopyMemory(address, code_VMEntryStub, sizeof(code_VMEntryStub));
 							//----------------------------------------------
 							dwVMBlockCodeIndex += dwVMBlockCodeSize;
@@ -645,11 +641,17 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 						}
 						BYTE* pbvmCode = (BYTE*)(lpVMBlockAreaBuffer + dwVMBlockCodeIndex);
 						pbvmCode += dwVMBlockCodeWriteOffset;
+
+						DWORD dwVMBlockCodeLen = OpcodeHandle(&conDisasm, pbvmCode);
+
+						/*
 						for (int i = 0; i < len; i++) {
 							*(pbvmCode + i) = *(BYTE*)((DWORD64)conDisasm.EIP + i);
 							//*(pbvmCode + i) = bDecryptPasscode ^ *(address + i);
 						}
-						dwVMBlockCodeWriteOffset += len;
+						*/
+
+						dwVMBlockCodeWriteOffset += dwVMBlockCodeLen;
 						conDisasm.EIP = conDisasm.EIP + len;
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 					}
@@ -664,4 +666,144 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 				address++;
 			}
 		}
+}
+
+DWORD WINAPI OpcodeHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
+	BYTE bVMOpcode = 0;
+	DWORD dwVMBlockCodeLen = 0;
+	//无操作数
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushad") == 0) {
+		bVMOpcode = VM_PUSHAD;
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushfd") == 0) {
+		bVMOpcode = VM_PUSHFD;
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "popad") == 0) {
+		bVMOpcode = VM_POPAD;
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "popfd") == 0) {
+		bVMOpcode = VM_POPFD;
+	}
+
+	//单操作数
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "push") == 0) {
+		if ((pConDisasm->Operand1.OpType & REGISTER_TYPE) != 0) {
+			bVMOpcode = VM_PUSH_REG32;
+		}
+		if ((pConDisasm->Operand1.OpType & MEMORY_TYPE) != 0) {
+			bVMOpcode = VM_PUSH_MEM32;
+		}
+		if ((pConDisasm->Operand1.OpType & CONSTANT_TYPE) != 0) {
+			bVMOpcode = VM_PUSH_IMM32;
+		}
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "pop") == 0) {
+		if ((pConDisasm->Operand1.OpType & REGISTER_TYPE) != 0) {
+			bVMOpcode = VM_POP_REG32;
+		}
+		if ((pConDisasm->Operand1.OpType & MEMORY_TYPE) != 0) {
+			bVMOpcode = VM_POP_MEM32;
+		}
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "inc") == 0) {
+		if ((pConDisasm->Operand1.OpType & REGISTER_TYPE) != 0) {
+			bVMOpcode = VM_INC_REG32;
+		}
+		if ((pConDisasm->Operand1.OpType & MEMORY_TYPE) != 0) {
+			bVMOpcode = VM_INC_MEM32;
+		}
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "dec") == 0) {
+		if ((pConDisasm->Operand1.OpType & REGISTER_TYPE) != 0) {
+			bVMOpcode = VM_DEC_REG32;
+		}
+		if ((pConDisasm->Operand1.OpType & MEMORY_TYPE) != 0) {
+			bVMOpcode = VM_DEC_MEM32;
+		}
+	}
+
+	//双操作数
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "mov") == 0) {
+		if ((pConDisasm->Operand1.OpType & REGISTER_TYPE) != 0) {
+			if ((pConDisasm->Operand2.OpType & REGISTER_TYPE) != 0) {
+				bVMOpcode = VM_MOV_REG32_REG32;
+
+			}
+			if ((pConDisasm->Operand2.OpType & MEMORY_TYPE) != 0) {
+				bVMOpcode = VM_MOV_REG32_MEM32;
+			}
+			if ((pConDisasm->Operand2.OpType & CONSTANT_TYPE) != 0) {
+				bVMOpcode = VM_MOV_REG32_IMM32;
+			}
+		}
+		if ((pConDisasm->Operand1.OpType & MEMORY_TYPE) != 0) {
+			if ((pConDisasm->Operand2.OpType & REGISTER_TYPE) != 0) {
+				bVMOpcode = VM_MOV_MEM32_REG32;
+			}
+			if ((pConDisasm->Operand2.OpType & CONSTANT_TYPE) != 0) {
+				bVMOpcode = VM_MOV_MEM32_IMM32;
+			}
+		}
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "add") == 0) {
+		if ((pConDisasm->Operand1.OpType & REGISTER_TYPE) != 0) {
+			if ((pConDisasm->Operand2.OpType & REGISTER_TYPE) != 0) {
+				bVMOpcode = VM_ADD_REG32_REG32;
+			}
+			if ((pConDisasm->Operand2.OpType & MEMORY_TYPE) != 0) {
+				bVMOpcode = VM_ADD_REG32_MEM32;
+			}
+			if ((pConDisasm->Operand2.OpType & CONSTANT_TYPE) != 0) {
+				bVMOpcode = VM_ADD_REG32_IMM32;
+			}
+		}
+		if ((pConDisasm->Operand1.OpType & MEMORY_TYPE) != 0) {
+			if ((pConDisasm->Operand2.OpType & REGISTER_TYPE) != 0) {
+				bVMOpcode = VM_ADD_MEM32_REG32;
+			}
+			if ((pConDisasm->Operand2.OpType & CONSTANT_TYPE) != 0) {
+				bVMOpcode = VM_ADD_MEM32_IMM32;
+			}
+		}
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "sub") == 0) {
+		if ((pConDisasm->Operand1.OpType & REGISTER_TYPE) != 0) {
+			if ((pConDisasm->Operand2.OpType & REGISTER_TYPE) != 0) {
+				bVMOpcode = VM_SUB_REG32_REG32;
+			}
+			if ((pConDisasm->Operand2.OpType & MEMORY_TYPE) != 0) {
+				bVMOpcode = VM_SUB_REG32_MEM32;
+			}
+			if ((pConDisasm->Operand2.OpType & CONSTANT_TYPE) != 0) {
+				bVMOpcode = VM_SUB_REG32_IMM32;
+			}
+		}
+		if ((pConDisasm->Operand1.OpType & MEMORY_TYPE) != 0) {
+			if ((pConDisasm->Operand2.OpType & REGISTER_TYPE) != 0) {
+				bVMOpcode = VM_SUB_MEM32_REG32;
+			}
+			if ((pConDisasm->Operand2.OpType & CONSTANT_TYPE) != 0) {
+				bVMOpcode = VM_SUB_MEM32_IMM32;
+			}
+		}
+	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "test") == 0) {
+		if ((pConDisasm->Operand1.OpType & REGISTER_TYPE) != 0) {
+			if ((pConDisasm->Operand2.OpType & REGISTER_TYPE) != 0) {
+				bVMOpcode = VM_TEST_REG32_REG32;
+			}
+			if ((pConDisasm->Operand2.OpType & CONSTANT_TYPE) != 0) {
+				bVMOpcode = VM_TEST_REG32_IMM32;
+			}
+		}
+		if ((pConDisasm->Operand1.OpType & MEMORY_TYPE) != 0) {
+			if ((pConDisasm->Operand2.OpType & REGISTER_TYPE) != 0) {
+				bVMOpcode = VM_TEST_MEM32_REG32;
+			}
+			if ((pConDisasm->Operand2.OpType & CONSTANT_TYPE) != 0) {
+				bVMOpcode = VM_TEST_MEM32_IMM32;
+			}
+		}
+	}
+	return bVMOpcode;
 }

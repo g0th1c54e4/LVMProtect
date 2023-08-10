@@ -21,7 +21,10 @@
     <ClCompile Include="[Stub]basic.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="[Stub]VMHandler.cpp">
+    <ClCompile Include="[Stub]VMBasicHandler.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="[Stub]VMNormalHandler.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>

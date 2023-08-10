@@ -138,6 +138,7 @@
     <ClInclude Include="..\StubInfo_Public.h" />
     <ClInclude Include="..\VMInstructionSet.h" />
     <ClInclude Include="[Packer]basic_define.h" />
+    <ClInclude Include="[Packer]VM.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

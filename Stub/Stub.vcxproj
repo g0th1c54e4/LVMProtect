@@ -106,7 +106,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="[Stub]VMHandler.cpp" />
+    <ClCompile Include="[Stub]VMBasicHandler.cpp" />
+    <ClCompile Include="[Stub]VMNormalHandler.cpp" />
     <MASM Include="stub.asm">
       <FileType>Document</FileType>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
