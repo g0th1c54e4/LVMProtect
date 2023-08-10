@@ -13,6 +13,8 @@
 #define VM_POPAD 0x62
 #define VM_PUSHFD 0x63
 #define VM_POPFD 0x64
+#define VM_NOP 0x65
+
 
 
 //单操作数类型

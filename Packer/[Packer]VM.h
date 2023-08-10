@@ -4,6 +4,18 @@
 #include <Windows.h>
 #include "../VMInstructionSet.h"
 
+//------------BeaEngine--Load------------
+#define BEA_ENGINE_STATIC
+#define BEA_USE_STDCALL
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "..\BeaEngine\headers\BeaEngine.h"
+#pragma comment(lib, "..\\BeaEngine\\dll_x64\\BeaEngine.lib")
+#ifdef __cplusplus
+};
+#endif
+//---------------------------------------
 
 #define LVMPROTECT_BEGIN_SIGNATURE "\xEB\x11\x4C\x56\x4D\x50\x72\x6F\x74\x65\x63\x74\x20\x42\x65\x67\x69\x6E\x00"
 #define LVMPROTECT_BEGIN_SIGNATURE_SIZE 0x13
@@ -12,6 +24,13 @@
 
 VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize);
 VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA);
+
+BYTE WINAPI GprGetRegOffset(OPTYPE optype);
+DWORD WINAPI OpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode);
+DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode);
+DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode);
+DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode);
+
 
 DWORD g_dwAllVMBlockSize = 0;//所有VMBlock的大小总和
 

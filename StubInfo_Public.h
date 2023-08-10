@@ -3,8 +3,6 @@
 
 #include <Windows.h>
 #define SHARE_INFO_NAME "share_info"//请勿改动
-#define SECTION_NAME_32 ".LM32"
-#define SECTION_NAME_64 ".LM64"
 
 typedef struct _SHARE_INFO {
 	//原始程序的正常原始执行入口
