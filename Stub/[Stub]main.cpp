@@ -77,7 +77,7 @@ VOID WINAPI Call_Entry() {
 	_DisableThreadLibraryCalls(g_hCurrentModuleHandle);
 	//TODO：在此处随意编写你的壳代码-------------------------------
 
-
+	
 	_MessageBoxW(NULL, L"Welcome to LVMProtect.", L"LVMProtect:", MB_OK);
 	
 	

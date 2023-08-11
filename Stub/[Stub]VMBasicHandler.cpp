@@ -6,7 +6,7 @@
 extern "C" {
 	VOID WINAPI VMEntry();
 	VOID WINAPI VMDispatcher();
-	VOID WINAPI VMExit();
+	VOID WINAPI VMRetn();
 	VOID WINAPI VMBegin();
 	VOID WINAPI VMCheckESP();
 
@@ -14,12 +14,12 @@ extern "C" {
 	VOID WINAPI VMPushMem32();
 	VOID WINAPI VMPushImm32();
 	VOID WINAPI VMPopReg32();
-	VOID WINAPI VFree();
+	VOID WINAPI VMFree();
 }
 #else
 VOID WINAPI VMEntry();
 VOID WINAPI VMDispatcher();
-VOID WINAPI VMExit();
+VOID WINAPI VMRetn();
 VOID WINAPI VMBegin();
 VOID WINAPI VMCheckESP();
 
@@ -27,7 +27,7 @@ VOID WINAPI VMPushReg32();
 VOID WINAPI VMPushMem32();
 VOID WINAPI VMPushImm32();
 VOID WINAPI VMPopReg32();
-VOID WINAPI VFree();
+VOID WINAPI VMFree();
 #endif
 
 
@@ -102,11 +102,9 @@ _declspec(naked)
 VOID WINAPI VMDispatcher() {
 	_asm {
 		movzx eax, byte ptr[edi]
-		lea edi, dword ptr[esi + 1]
+		lea edi, dword ptr[edi + 1]
 
-		//判断环节
-		
-		_emit(0xCC)
+		//wait
 	}
 }
 #endif
@@ -138,9 +136,35 @@ VOID WINAPI VMCheckESP() {
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI VMExit() {
+VOID WINAPI VMRetn() {
 	_asm {
-		//
+		xor eax, eax
+		mov ax, word ptr[edi]
+		add edi, 2
+		mov ebx, dword ptr[ebp] //ebp存放着刚开始进入VMEntry的由Call压栈的返回地址，此时ebx就是返回地址
+		add esp, 4 //释放空间（释放什么空间啊?）
+		add esp, eax
+		push ebx
+		push ebp
+
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
+		pop eax
+		pop ebx
+		pop ecx
+		pop edx
+		pop esi
+		pop edi
+		pop ebp
+		popfd
+		pop esp
+		retn
 	}
 }
 #endif
@@ -151,8 +175,9 @@ VOID WINAPI VMExit() {
 _declspec(naked)
 VOID WINAPI VMPushReg32(){
 	_asm {
-		mov eax, dword ptr[edi] //eax是VMContext中寄存器的偏移量
-		add edi, 4
+		xor eax, eax
+		movzx eax, byte ptr[edi] //eax是VMContext中寄存器的偏移量
+		add edi, 1
 		mov eax, dword ptr[esi + eax]
 		push eax
 		jmp VMCheckESP
@@ -164,8 +189,8 @@ VOID WINAPI VMPushReg32(){
 _declspec(naked)
 VOID WINAPI VMPushMem32(){
 	_asm {
-		mov edx, 0
-		mov ecx, 0
+		xor edx,edx
+		xor ecx,ecx
 		mov eax, dword ptr[esp]
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax]
@@ -175,7 +200,7 @@ VOID WINAPI VMPushMem32(){
 		imul ecx, dword ptr[esp + 8]
 		add ecx, dword ptr[esp + 0x0C]
 		add edx, ecx
-		add esp,0x10
+		add esp, 0x10
 		push edx
 		jmp VMCheckESP
 	}
@@ -198,8 +223,9 @@ VOID WINAPI VMPushImm32(){
 _declspec(naked)
 VOID WINAPI VMPopReg32(){
 	_asm {
-		mov eax, dword ptr[edi]
-		add edi, 4
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
 		pop dword ptr[esi + eax]
 		jmp VMCheckESP
 	}
@@ -208,11 +234,10 @@ VOID WINAPI VMPopReg32(){
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI VFree() {
+VOID WINAPI VMFree() {
 	_asm {
 		add esp, 4
 		jmp VMCheckESP
 	}
 }
 #endif
-

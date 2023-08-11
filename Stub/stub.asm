@@ -3,7 +3,7 @@ Call_Entry proto C
 share_info proto C
 VMEntry proto C
 VMDispatcher proto C
-VMExit proto C
+VMRetn proto C
 VMBegin proto C
 VMCheckESP proto C
 
@@ -29,12 +29,6 @@ add rsp, 4h
 ret
 VMDispatcher ENDP
 
-VMExit PROC
-add rsp, 4h
-ret
-VMExit ENDP
-
-
 VMBegin PROC
 add rsp, 4h
 ret
@@ -44,5 +38,11 @@ VMCheckESP PROC
 add rsp, 4h
 ret
 VMCheckESP ENDP
+
+VMRetn PROC
+add rsp, 4h
+ret
+VMRetn ENDP
+
 
 END
