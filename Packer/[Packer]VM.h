@@ -25,7 +25,7 @@ extern "C" {
 VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize);
 VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA);
 
-BYTE WINAPI GprGetRegOffset(OPTYPE optype);
+BYTE WINAPI GprGetRegOffset(Int64 gprValue);
 DWORD WINAPI OpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode);
 DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode);
 DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode);

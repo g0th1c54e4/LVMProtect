@@ -1,70 +1,68 @@
 #ifndef _LVMPROTECT_PUBLIC_INSTRUCTIONSET
 #define _LVMPROTECT_PUBLIC_INSTRUCTIONSET
 
-//-------内部Handler字节码
-/*
-#define VM_Entry 0x01
-#define VM_Begin 0x02
-#define VM_Exit 0x03
-*/
-//-------普通Handler字节码
+//VM虚拟机内部指令(核心)
+//        请注意：参数都是由VM栈传递的，如 BYTE reg_offset
+
+#define vPushReg32 0x01  //BYTE reg_offset
+//获取reg_offset并通过VM_Context来获取对应真实寄存器的值，并将此值压入VM栈中。
+
+#define vPushImm32 0x02  //DWORD ImmValue
+//将立即数压入VM栈中。
+
+#define vPushMem32 0x03  //DWORD Displacement, BYTE baseReg_offset, BYTE indexReg_offset, DWORD Scale, BYTE secRegIndex
+//先根据段寄存器和寻址参数来计算内存地址，并将从内存地址读取到的数据压入VM栈中。
+
+#define vPopReg32 0x04  //BYTE reg_offset
+//取出VM栈的第一个数值，并将此值写入到对应VM_Context的寄存器中
+
+#define vPopMem32 0x05  //DWORD Displacement, BYTE baseReg_offset, BYTE indexReg_offset, DWORD Scale, BYTE secRegIndex
+//取出VM栈的第一个数值，并将此值写入到对应的内存地址中
+
+#define vFree 0x06
+//释放VM栈的第一个数据
+
+//------------------------------------
 
 //无操作数类型
-#define VM_PUSHAD 0x61
-#define VM_POPAD 0x62
-#define VM_PUSHFD 0x63
-#define VM_POPFD 0x64
-#define VM_NOP 0x65
+#define VM_PUSHAD 0x07
+#define VM_POPAD 0x08
+#define VM_PUSHFD 0x09
+#define VM_POPFD 0x0A
+#define VM_NOP 0x0B
+#define VM_CLC 0x0C
+#define VM_STC 0x0D
+#define VM_CMC 0x0E
+#define VM_CLD 0x0F
+#define VM_STD 0x10
+#define VM_CLI 0x11
+#define VM_STI 0x12
 
 //单操作数类型
-#define VM_PUSH_MEM32 0x81
-#define VM_PUSH_REG32 0x82
-#define VM_PUSH_IMM32 0x83
+#define VM_PUSH 0x13
+//VM_PUSH只管在VM栈中取出第一个数据(因为数据是在VM栈中找好了的，所以只能是VM栈)并通过ebp寄存器压栈到真实栈就行了
+#define VM_POP_REG32 0x25 //BYTE reg_offset
+//VM_POP_REG32 只管通过ebp寄存器获取到数据并通过VMcontext写入到对应的寄存器就行了
+#define VM_POP_MEM32 0x26 //DWORD Displacement, BYTE baseReg_offset, BYTE indexReg_offset, DWORD Scale, BYTE secRegIndex
+//VM_POP_MEM32 只管通过ebp寄存器获取到数据并写入到对应的内存地址就行了
 
-#define VM_POP_MEM32 0x84
-#define VM_POP_REG32 0x85
-
-#define VM_INC_REG32 0x86
-#define VM_INC_MEM32 0x87
-
-#define VM_DEC_REG32 0x88
-#define VM_DEC_MEM32 0x89
-
-#define VM_CALL
-#define VM_JMP
-#define VM_JCC//
+#define VM_INC 0x15
+#define VM_DEC 0x16
+#define VM_CALL 0x17
+#define VM_JMP 0x18
 
 //双操作数类型
-#define VM_MOV_REG32_REG32 0xA1
-#define VM_MOV_REG32_IMM32 0xA2
-#define VM_MOV_REG32_MEM32 0xA3
-#define VM_MOV_MEM32_REG32 0xA4
-#define VM_MOV_MEM32_IMM32 0xA5
-
-#define VM_ADD_REG32_IMM32 0xA6
-#define VM_ADD_REG32_MEM32 0xA7
-#define VM_ADD_REG32_REG32 0xA8
-#define VM_ADD_MEM32_REG32 0xA9
-#define VM_ADD_MEM32_IMM32 0xAA
-
-#define VM_SUB_REG32_IMM32 0xAB
-#define VM_SUB_REG32_MEM32 0xAC
-#define VM_SUB_REG32_REG32 0xAD
-#define VM_SUB_MEM32_REG32 0xAE
-#define VM_SUB_MEM32_IMM32 0xAF
-
-#define VM_TEST_REG32_REG32 0xB0
-#define VM_TEST_REG32_IMM32 0xB1
-#define VM_TEST_MEM32_REG32 0xB2
-#define VM_TEST_MEM32_IMM32 0xB3
-
-#define VM_LEA
-#define VM_OR
-#define VM_SHL
-#define VM_SHR
-#define VM_CMP
-#define VM_AND
-#define VM_XOR
+#define VM_MOV 0x19
+#define VM_ADD 0x1A
+#define VM_SUB 0x1B
+#define VM_TEST 0x1C
+#define VM_LEA 0x1D
+#define VM_OR 0x1F
+#define VM_SHL 0x20
+#define VM_SHR 0x21
+#define VM_CMP 0x22
+#define VM_AND 0x23
+#define VM_XOR 0x24
 //多操作数类型
 
 

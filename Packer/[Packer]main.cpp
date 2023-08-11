@@ -695,61 +695,124 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 		*(pbVMBlockCode) = bVMOpcode;
 		return 0x1;
 	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "clc") == 0) {
+		BYTE bVMOpcode = VM_CLC;
+		*(pbVMBlockCode) = bVMOpcode;
+		return 0x1;
+	}
+	
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "stc") == 0) {
+		BYTE bVMOpcode = VM_STC;
+		*(pbVMBlockCode) = bVMOpcode;
+		return 0x1;
+	}
+
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "cmc") == 0) {
+		BYTE bVMOpcode = VM_CMC;
+		*(pbVMBlockCode) = bVMOpcode;
+		return 0x1;
+	}
+
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "cld") == 0) {
+		BYTE bVMOpcode = VM_CLD;
+		*(pbVMBlockCode) = bVMOpcode;
+		return 0x1;
+	}
+
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "std") == 0) {
+		BYTE bVMOpcode = VM_STD;
+		*(pbVMBlockCode) = bVMOpcode;
+		return 0x1;
+	}
+
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "cli") == 0) {
+		BYTE bVMOpcode = VM_CLI;
+		*(pbVMBlockCode) = bVMOpcode;
+		return 0x1;
+	}
+
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "sti") == 0) {
+		BYTE bVMOpcode = VM_STI;
+		*(pbVMBlockCode) = bVMOpcode;
+		return 0x1;
+	}
 
 	return 0;
 }
 
 //单操作数
 DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
+	//BeaEngine BUG:push的操作数保存到了Operand2而不是Operand1
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "push") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_PUSH_REG32;
-			*(pbVMBlockCode) = bVMOpcode;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-			return 0x2;
+			BYTE bVMOpcode = VM_PUSH;
+
+			*(pbVMBlockCode) = vPushReg32;
+			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+			*(pbVMBlockCode + 2) = bVMOpcode;
+			return 0x3;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_PUSH_MEM32;
-			*(pbVMBlockCode) = bVMOpcode;
+			BYTE bVMOpcode = VM_PUSH;
+
+			*(pbVMBlockCode) = vPushMem32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-			*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-			*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
+			*(pbVMBlockCode + 5) = (BYTE)GprGetRegOffset(pConDisasm->Operand1.Memory.BaseRegister);
+			*(pbVMBlockCode + 6) = (BYTE)GprGetRegOffset(pConDisasm->Operand1.Memory.IndexRegister);
 			*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-			return 0xB;
+			*(pbVMBlockCode + 11) = (BYTE)pConDisasm->Operand1.SegmentReg;
+
+			*(pbVMBlockCode + 12) = bVMOpcode;
+			return 0xD;
 		}
 		if (pConDisasm->Operand1.OpType == CONSTANT_TYPE) {
-			BYTE bVMOpcode = VM_PUSH_IMM32;
-			*(pbVMBlockCode) = bVMOpcode;
+			BYTE bVMOpcode = VM_PUSH;
+
+			*(pbVMBlockCode) = vPushImm32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
-			return 0x5;
+
+			*(pbVMBlockCode + 5) = bVMOpcode;
+			return 0x6;
 		}
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pop") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			BYTE bVMOpcode = VM_POP_REG32;
-			*(pbVMBlockCode) = bVMOpcode;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-			return 0x2;
+
+			*(pbVMBlockCode) = vPushImm32;
+			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+			//此时VM栈的第一个数据是reg_offset
+			//先通过ebp寄存器取出数据
+			//结合esi寄存器和reg_offset来获取要pop的真实寄存器，把数据写进去
+			*(pbVMBlockCode + 5) = bVMOpcode;
+			return 0x6;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			BYTE bVMOpcode = VM_POP_MEM32;
-			*(pbVMBlockCode) = bVMOpcode;
+			
+			*(pbVMBlockCode) = vPushImm32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-			*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-			*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-			*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-			return 0xB;
+			*(pbVMBlockCode + 5) = vPushImm32;
+			*(DWORD*)(pbVMBlockCode + 6) = (DWORD)GprGetRegOffset(pConDisasm->Operand1.Memory.BaseRegister);
+			*(pbVMBlockCode + 10) = vPushImm32;
+			*(DWORD*)(pbVMBlockCode + 11) = (DWORD)GprGetRegOffset(pConDisasm->Operand1.Memory.IndexRegister);
+			*(pbVMBlockCode + 15) = vPushImm32;
+			*(DWORD*)(pbVMBlockCode + 16) = (DWORD)pConDisasm->Operand1.Memory.Scale;
+
+			*(pbVMBlockCode + 20) = bVMOpcode;
+			return 0x15;
 		}
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "inc") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_INC_REG32;
+			BYTE bVMOpcode = VM_INC;
 			*(pbVMBlockCode) = bVMOpcode;
 			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 			return 0x2;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_INC_MEM32;
+			BYTE bVMOpcode = VM_INC;
 			*(pbVMBlockCode) = bVMOpcode;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 			*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -760,13 +823,13 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "dec") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_DEC_REG32;
+			BYTE bVMOpcode = VM_DEC;
 			*(pbVMBlockCode) = bVMOpcode;
 			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 			return 0x2;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_DEC_MEM32;
+			BYTE bVMOpcode = VM_DEC;
 			*(pbVMBlockCode) = bVMOpcode;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 			*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -784,14 +847,14 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "mov") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_MOV_REG32_REG32;
+				BYTE bVMOpcode = VM_MOV;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(pbVMBlockCode + 2) = GprGetRegOffset(pConDisasm->Operand2);
 				return 0x3;
 			}
 			if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
-				BYTE bVMOpcode = VM_MOV_REG32_MEM32;
+				BYTE bVMOpcode = VM_MOV;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Operand2.Memory.Displacement;
@@ -801,7 +864,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_MOV_REG32_IMM32;
+				BYTE bVMOpcode = VM_MOV;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Instruction.Immediat;
@@ -810,7 +873,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_MOV_MEM32_REG32;
+				BYTE bVMOpcode = VM_MOV;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -820,7 +883,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_MOV_MEM32_IMM32;
+				BYTE bVMOpcode = VM_MOV;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -835,14 +898,14 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "add") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_ADD_REG32_REG32;
+				BYTE bVMOpcode = VM_ADD;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(pbVMBlockCode + 2) = GprGetRegOffset(pConDisasm->Operand2);
 				return 0x3;
 			}
 			if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
-				BYTE bVMOpcode = VM_ADD_REG32_MEM32;
+				BYTE bVMOpcode = VM_ADD;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Operand2.Memory.Displacement;
@@ -852,7 +915,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_ADD_REG32_IMM32;
+				BYTE bVMOpcode = VM_ADD;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Instruction.Immediat;
@@ -861,7 +924,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_ADD_MEM32_REG32;
+				BYTE bVMOpcode = VM_ADD;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -871,7 +934,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_ADD_MEM32_IMM32;
+				BYTE bVMOpcode = VM_ADD;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -886,14 +949,14 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "sub") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_SUB_REG32_REG32;
+				BYTE bVMOpcode = VM_SUB;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(pbVMBlockCode + 2) = GprGetRegOffset(pConDisasm->Operand2);
 				return 0x3;
 			}
 			if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
-				BYTE bVMOpcode = VM_SUB_REG32_MEM32;
+				BYTE bVMOpcode = VM_SUB;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Operand2.Memory.Displacement;
@@ -904,7 +967,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_SUB_REG32_IMM32;
+				BYTE bVMOpcode = VM_SUB;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Instruction.Immediat;
@@ -913,7 +976,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_SUB_MEM32_REG32;
+				BYTE bVMOpcode = VM_SUB;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -923,7 +986,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_SUB_MEM32_IMM32;
+				BYTE bVMOpcode = VM_SUB;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -938,14 +1001,14 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "test") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_TEST_REG32_REG32;
+				BYTE bVMOpcode = VM_TEST;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(pbVMBlockCode + 2) = GprGetRegOffset(pConDisasm->Operand2);
 				return 0x3;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_TEST_REG32_IMM32;
+				BYTE bVMOpcode = VM_TEST;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
 				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Instruction.Immediat;
@@ -954,7 +1017,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_TEST_MEM32_REG32;
+				BYTE bVMOpcode = VM_TEST;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -964,7 +1027,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_TEST_MEM32_IMM32;
+				BYTE bVMOpcode = VM_TEST;
 				*(pbVMBlockCode) = bVMOpcode;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
@@ -978,8 +1041,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 	return 0;
 }
 
-BYTE WINAPI GprGetRegOffset(OPTYPE optype) {
-	Int64 gprValue = optype.Registers.gpr;
+BYTE WINAPI GprGetRegOffset(Int64 gprValue) {
 	BYTE RegOffset = 0;
 	switch (gprValue){
 	case REG0:

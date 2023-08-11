@@ -138,33 +138,7 @@ VOID WINAPI VMCheckESP() {
 _declspec(naked)
 VOID WINAPI VMRetn() {
 	_asm {
-		xor eax, eax
-		mov ax, word ptr[edi]
-		add edi, 2
-		mov ebx, dword ptr[ebp] //ebp存放着刚开始进入VMEntry的由Call压栈的返回地址，此时ebx就是返回地址
-		add esp, 4 //释放空间（释放什么空间啊?）
-		add esp, eax
-		push ebx
-		push ebp
 
-		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
-		pop eax
-		pop ebx
-		pop ecx
-		pop edx
-		pop esi
-		pop edi
-		pop ebp
-		popfd
-		pop esp
-		retn
 	}
 }
 #endif
