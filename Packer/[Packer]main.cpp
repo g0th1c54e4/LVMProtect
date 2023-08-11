@@ -673,68 +673,68 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushad") == 0) {
 		BYTE bVMOpcode = VM_PUSHAD;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushfd") == 0) {
 		BYTE bVMOpcode = VM_PUSHFD;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "popad") == 0) {
 		BYTE bVMOpcode = VM_POPAD;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "popfd") == 0) {
 		BYTE bVMOpcode = VM_POPFD;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "nop") == 0) {
 		BYTE bVMOpcode = VM_NOP;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "clc") == 0) {
 		BYTE bVMOpcode = VM_CLC;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 	
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "stc") == 0) {
 		BYTE bVMOpcode = VM_STC;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "cmc") == 0) {
 		BYTE bVMOpcode = VM_CMC;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "cld") == 0) {
 		BYTE bVMOpcode = VM_CLD;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "std") == 0) {
 		BYTE bVMOpcode = VM_STD;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "cli") == 0) {
 		BYTE bVMOpcode = VM_CLI;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "sti") == 0) {
 		BYTE bVMOpcode = VM_STI;
 		*(pbVMBlockCode) = bVMOpcode;
-		return 0x1;
+		return 1;
 	}
 
 	return 0;
@@ -752,7 +752,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 			*(pbVMBlockCode + 2) = bVMOpcode;
 			//VM_PUSH要做的工作:从VM栈中取出第一个数据，通过ebp寄存器压栈真实栈
-			return 0x3;
+			return 3;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			BYTE bVMOpcode = VM_PUSH;
@@ -766,7 +766,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 			*(pbVMBlockCode + 12) = bVMOpcode;
 			//VM_PUSH要做的工作:从VM栈中取出第一个数据，通过ebp寄存器压栈真实栈
-			return 0xD;
+			return 13;
 		}
 		if (pConDisasm->Operand1.OpType == CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_PUSH;
@@ -776,7 +776,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 			*(pbVMBlockCode + 5) = bVMOpcode;
 			//VM_PUSH要做的工作:从VM栈中取出第一个数据，通过ebp寄存器压栈真实栈
-			return 0x6;
+			return 6;
 		}
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pop") == 0) {
@@ -789,7 +789,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 			//先通过ebp寄存器取出数据
 			//结合esi寄存器和reg_offset来获取要pop的真实寄存器，把数据写进去
 			*(pbVMBlockCode + 5) = bVMOpcode;
-			return 0x6;
+			return 6;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			BYTE bVMOpcode = VM_POP_MEM32;
@@ -808,7 +808,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 			//VM_POP_MEM32要做的工作：
 			//先通过ebp寄存器取出数据
 			//结合传入的内存信息来计算要pop的内存地址，把数据写进去
-			return 0x16;
+			return 22;
 		}
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "inc") == 0) {
@@ -825,19 +825,34 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 			*(pbVMBlockCode + 8) = vPopReg32;
 			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			return 0xA;
+			//VM_INC要做的工作：
+			//取出VM栈的前两个数据并将数据相加，相加结果保存到VM栈里第一个数据
+			return 10;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			BYTE bVMOpcode = VM_INC;
 
-
-			*(pbVMBlockCode) = bVMOpcode;
+			*(pbVMBlockCode) = vPushMem32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 			*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
 			*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
 			*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-			return 0xB;
+			*(pbVMBlockCode + 11) = (BYTE)pConDisasm->Operand1.SegmentReg;
+
+			*(pbVMBlockCode + 12) = vPushImm32;
+			*(DWORD*)(pbVMBlockCode + 13) = (DWORD)1;
+
+			*(pbVMBlockCode + 17) = bVMOpcode;
+
+			*(pbVMBlockCode + 18) = vPopMem32;
+			*(DWORD*)(pbVMBlockCode + 19) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
+			*(pbVMBlockCode + 23) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
+			*(pbVMBlockCode + 24) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
+			*(DWORD*)(pbVMBlockCode + 25) = (DWORD)pConDisasm->Operand1.Memory.Scale;
+			*(pbVMBlockCode + 29) = (BYTE)pConDisasm->Operand1.SegmentReg;
+			//VM_INC要做的工作：
+			//取出VM栈的前两个数据并将数据相加，相加结果保存到VM栈里第一个数据
+			return 30;
 		}
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "dec") == 0) {
@@ -853,17 +868,34 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 			*(pbVMBlockCode + 8) = vPopReg32;
 			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			return 0x3;
+			//VM_DEC要做的工作：
+			//取出VM栈的前两个数据并将数据相减，相减结果保存到VM栈里第一个数据
+			return 10;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			BYTE bVMOpcode = VM_DEC;
-			*(pbVMBlockCode) = bVMOpcode;
+
+			*(pbVMBlockCode) = vPushMem32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
 			*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
 			*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
 			*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-			return 0xB;
+			*(pbVMBlockCode + 11) = (BYTE)pConDisasm->Operand1.SegmentReg;
+
+			*(pbVMBlockCode + 12) = vPushImm32;
+			*(DWORD*)(pbVMBlockCode + 13) = (DWORD)1;
+
+			*(pbVMBlockCode + 17) = bVMOpcode;
+
+			*(pbVMBlockCode + 18) = vPopMem32;
+			*(DWORD*)(pbVMBlockCode + 19) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
+			*(pbVMBlockCode + 23) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
+			*(pbVMBlockCode + 24) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
+			*(DWORD*)(pbVMBlockCode + 25) = (DWORD)pConDisasm->Operand1.Memory.Scale;
+			*(pbVMBlockCode + 29) = (BYTE)pConDisasm->Operand1.SegmentReg;
+			//VM_DEC要做的工作：
+			//取出VM栈的前两个数据并将数据相减，相减结果保存到VM栈里第一个数据
+			return 30;
 		}
 	}
 
@@ -875,50 +907,70 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "mov") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_MOV;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(pbVMBlockCode + 2) = GprGetRegOffset(pConDisasm->Operand2);
-				return 0x3;
+				//BYTE bVMOpcode = VM_MOV;
+
+				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
+
+				*(pbVMBlockCode + 2) = vPopReg32;
+				*(pbVMBlockCode + 3) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+				return 4;
 			}
 			if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
-				BYTE bVMOpcode = VM_MOV;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Operand2.Memory.Displacement;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 7) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 8) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-				return 0xC;
+				//BYTE bVMOpcode = VM_MOV;
+
+				*(pbVMBlockCode) = vPushMem32;
+				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand2.Memory.Displacement;
+				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand2.Memory.BaseRegister;
+				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand2.Memory.IndexRegister;
+				*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand2.Memory.Scale;
+				*(pbVMBlockCode + 11) = (BYTE)pConDisasm->Operand2.SegmentReg;
+
+				*(pbVMBlockCode + 12) = vPopReg32;
+				*(pbVMBlockCode + 13) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+				return 14;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_MOV;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Instruction.Immediat;
-				return 0x6;
+				//BYTE bVMOpcode = VM_MOV;
+
+				*(pbVMBlockCode) = vPushImm32;
+				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
+				
+				*(pbVMBlockCode + 5) = vPopReg32;
+				*(pbVMBlockCode + 6) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+				return 7;
 			}
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-				BYTE bVMOpcode = VM_MOV;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-				*(pbVMBlockCode + 11) = GprGetRegOffset(pConDisasm->Operand2);
-				return 0xC;
+				//BYTE bVMOpcode = VM_MOV;
+				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
+
+				*(pbVMBlockCode + 2) = vPopMem32;
+				*(DWORD*)(pbVMBlockCode + 3) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
+				*(pbVMBlockCode + 7) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
+				*(pbVMBlockCode + 8) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
+				*(DWORD*)(pbVMBlockCode + 9) = (DWORD)pConDisasm->Operand1.Memory.Scale;
+				*(pbVMBlockCode + 13) = (BYTE)pConDisasm->Operand1.SegmentReg;
+
+				return 14;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
-				BYTE bVMOpcode = VM_MOV;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-				*(DWORD*)(pbVMBlockCode + 11) = (DWORD)pConDisasm->Instruction.Immediat;
-				return 0xF;
+				//BYTE bVMOpcode = VM_MOV;
+				*(pbVMBlockCode) = vPushImm32;
+				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
+
+				*(pbVMBlockCode + 5) = vPopMem32;
+				*(DWORD*)(pbVMBlockCode + 6) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
+				*(pbVMBlockCode + 10) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
+				*(pbVMBlockCode + 11) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
+				*(DWORD*)(pbVMBlockCode + 12) = (DWORD)pConDisasm->Operand1.Memory.Scale;
+				*(pbVMBlockCode + 16) = (BYTE)pConDisasm->Operand1.SegmentReg;
+
+				return 17;
 			}
 		}
 	}
@@ -928,48 +980,69 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
 				BYTE bVMOpcode = VM_ADD;
 
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(pbVMBlockCode + 2) = GprGetRegOffset(pConDisasm->Operand2);
-				return 0x3;
+				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
+
+				*(pbVMBlockCode + 3) = vPushReg32;
+				*(pbVMBlockCode + 4) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+				*(pbVMBlockCode + 5) = bVMOpcode;
+
+				*(pbVMBlockCode + 6) = vPopReg32;
+				*(pbVMBlockCode + 7) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+				return 8;
 			}
 			if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
 				BYTE bVMOpcode = VM_ADD;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Operand2.Memory.Displacement;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 7) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 8) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-				return 0xC;
+
+				*(pbVMBlockCode) = vPushMem32;
+				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand2.Memory.Displacement;
+				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand2.Memory.BaseRegister;
+				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand2.Memory.IndexRegister;
+				*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand2.Memory.Scale;
+				*(pbVMBlockCode + 11) = (BYTE)pConDisasm->Operand2.SegmentReg;
+
+				*(pbVMBlockCode + 12) = vPushReg32;
+				*(pbVMBlockCode + 13) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+				*(pbVMBlockCode + 14) = bVMOpcode;
+
+				*(pbVMBlockCode + 15) = vPopReg32;
+				*(pbVMBlockCode + 16) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+				return 17;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_ADD;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Instruction.Immediat;
-				return 0x6;
+
+				*(pbVMBlockCode) = vPushImm32;
+				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
+
+				*(pbVMBlockCode + 5) = vPushReg32;
+				*(pbVMBlockCode + 6) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+				*(pbVMBlockCode + 7) = bVMOpcode;
+
+				*(pbVMBlockCode + 8) = vPopReg32;
+				*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+				return 10;
 			}
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
 				BYTE bVMOpcode = VM_ADD;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-				*(pbVMBlockCode + 11) = GprGetRegOffset(pConDisasm->Operand2);
+
+
+
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_ADD;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-				*(DWORD*)(pbVMBlockCode + 11) = (DWORD)pConDisasm->Instruction.Immediat;
+
+
+
 				return 0xF;
 			}
 		}
@@ -979,49 +1052,25 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
 				BYTE bVMOpcode = VM_SUB;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(pbVMBlockCode + 2) = GprGetRegOffset(pConDisasm->Operand2);
 				return 0x3;
 			}
 			if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
 				BYTE bVMOpcode = VM_SUB;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Operand2.Memory.Displacement;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 7) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 8) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-
+				
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_SUB;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1);
-				*(DWORD*)(pbVMBlockCode + 2) = (DWORD)pConDisasm->Instruction.Immediat;
 				return 0x6;
 			}
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
 				BYTE bVMOpcode = VM_SUB;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-				*(pbVMBlockCode + 11) = GprGetRegOffset(pConDisasm->Operand2);
 				return 0xC;
 			}
 			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_SUB;
-				*(pbVMBlockCode) = bVMOpcode;
-				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-				*(pbVMBlockCode + 5) = (BYTE)pConDisasm->Operand1.Memory.BaseRegister;
-				*(pbVMBlockCode + 6) = (BYTE)pConDisasm->Operand1.Memory.IndexRegister;
-				*(DWORD*)(pbVMBlockCode + 7) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-				*(DWORD*)(pbVMBlockCode + 11) = (DWORD)pConDisasm->Instruction.Immediat;
 				return 0xF;
 			}
 		}

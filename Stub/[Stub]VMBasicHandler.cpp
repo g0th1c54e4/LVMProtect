@@ -163,19 +163,7 @@ VOID WINAPI VMPushReg32(){
 _declspec(naked)
 VOID WINAPI VMPushMem32(){
 	_asm {
-		xor edx,edx
-		xor ecx,ecx
-		mov eax, dword ptr[esp]
-		test eax, eax
-		cmovge edx, dword ptr[esi + eax]
-		mov eax, dword ptr[esp + 4]
-		test eax, eax
-		cmovge ecx, dword ptr[esi + eax]
-		imul ecx, dword ptr[esp + 8]
-		add ecx, dword ptr[esp + 0x0C]
-		add edx, ecx
-		add esp, 0x10
-		push edx
+
 		jmp VMCheckESP
 	}
 }
