@@ -37,4 +37,8 @@ typedef struct _VM_CONTEXT32 {
 }VM_CONTEXT32;
 */
 
+#define 
+
+
+
 #endif

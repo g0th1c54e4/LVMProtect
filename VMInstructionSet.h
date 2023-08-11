@@ -2,10 +2,11 @@
 #define _LVMPROTECT_PUBLIC_INSTRUCTIONSET
 
 //-------内部Handler字节码
+/*
 #define VM_Entry 0x01
 #define VM_Begin 0x02
 #define VM_Exit 0x03
-
+*/
 //-------普通Handler字节码
 
 //无操作数类型
@@ -14,8 +15,6 @@
 #define VM_PUSHFD 0x63
 #define VM_POPFD 0x64
 #define VM_NOP 0x65
-
-
 
 //单操作数类型
 #define VM_PUSH_MEM32 0x81
