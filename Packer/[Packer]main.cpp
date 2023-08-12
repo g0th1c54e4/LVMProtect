@@ -768,7 +768,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 			//VM_PUSH要做的工作:从VM栈中取出第一个数据，通过ebp寄存器压栈真实栈
 			return 13;
 		}
-		if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+		if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_PUSH;
 
 			*(pbVMBlockCode) = vPushImm32;
@@ -934,7 +934,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 				return 14;
 			}
-			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+			if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 				//BYTE bVMOpcode = VM_MOV;
 
 				*(pbVMBlockCode) = vPushImm32;
@@ -960,7 +960,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				
 				return 14;
 			}
-			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+			if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 				//BYTE bVMOpcode = VM_MOV;
 				*(pbVMBlockCode) = vPushImm32;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
@@ -1015,7 +1015,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 				return 17;
 			}
-			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+			if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_ADD;
 
 				*(pbVMBlockCode) = vPushImm32;
@@ -1057,7 +1057,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 				return 27;
 			}
-			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+			if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_ADD;
 
 				*(pbVMBlockCode) = vPushImm32;
@@ -1121,7 +1121,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 				return 17;
 			}
-			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+			if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_SUB;
 
 				*(pbVMBlockCode) = vPushImm32;
@@ -1163,7 +1163,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 				return 27;
 			}
-			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+			if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_SUB;
 
 				*(pbVMBlockCode) = vPushImm32;
@@ -1196,7 +1196,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 
 				return 0x3;
 			}
-			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+			if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_TEST;
 				
 				return 0x6;
@@ -1208,7 +1208,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode) {
 				
 				return 0xC;
 			}
-			if (pConDisasm->Operand2.OpType == CONSTANT_TYPE) {
+			if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 				BYTE bVMOpcode = VM_TEST;
 				
 				return 0xF;
