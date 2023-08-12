@@ -557,8 +557,7 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 			cout << "________*VM起始标志*__" << endl;
 			INT len = 0, Error = 0;
 			conDisasm.EIP = (DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-			conDisasm.VirtualAddr = (DWORD64)address - (DWORD64)lpBuffer + (DWORD64)pNt->OptionalHeader.ImageBase;
-			//conDisasm.VirtualAddr = (DWORD64)pNt->OptionalHeader.ImageBase + LMVMPROTECT_BEGIN_SIGNATURE_SIZE;
+			conDisasm.VirtualAddr = (DWORD64)address - (DWORD64)lpBuffer + (DWORD64)pNt->OptionalHeader.ImageBase + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 			while ((!Error)) {
 				len = Disasm((LPDISASM)&conDisasm);
 				if (len != UNKNOWN_OPCODE) {
@@ -606,7 +605,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 				dwVMBlockCodeWriteOffset = 0;
 				INT len = 0, Error = 0;
 				conDisasm.EIP = (DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-				conDisasm.VirtualAddr = (DWORD64)address - (DWORD64)lpBuffer + (DWORD64)pNt->OptionalHeader.ImageBase;
+				conDisasm.VirtualAddr = (DWORD64)address - (DWORD64)lpBuffer + (DWORD64)pNt->OptionalHeader.ImageBase + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 				while ((!Error)) {
 					len = Disasm((LPDISASM)&conDisasm);
 					if (len != UNKNOWN_OPCODE) {
@@ -652,16 +651,16 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 }
 
 DWORD WINAPI VMOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
-	DWORD dwOperandNum = GetOperandNum(pConDisasm);
+	DWORD dwOperandNum = GetOperandNum(pConDisasm);//获取操作数数量
 	DWORD dwVMBlockCodeLen = 0;
 	switch (dwOperandNum){
-	case 0:
+	case 0://无操作数
 		dwVMBlockCodeLen = Opcode0OperandHandle(pConDisasm, pbVMBlockCode, onlyReturnLenght);
 		break;
-	case 1:
+	case 1://单操作数
 		dwVMBlockCodeLen = Opcode1OperandHandle(pConDisasm, pbVMBlockCode, onlyReturnLenght);
 		break;
-	case 2:
+	case 2://双操作数
 		dwVMBlockCodeLen = Opcode2OperandHandle(pConDisasm, pbVMBlockCode, onlyReturnLenght);
 		break;
 	}
