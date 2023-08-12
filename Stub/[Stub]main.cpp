@@ -16,6 +16,7 @@ SHARE_INFO share_info = { 0 };
 #endif
 
 HMODULE g_hCurrentModuleHandle = 0;
+extern VOID WINAPI VMInit();
 
 VOID WINAPI APIInit() {
 #ifdef _WIN64
@@ -62,6 +63,7 @@ _declspec(naked)
 VOID WINAPI StubEntry() {
 
 	APIInit();
+	VMInit();
 	Call_Entry();
 	_asm {
 		jmp share_info.OriginEntryPoint32
@@ -76,10 +78,8 @@ VOID WINAPI Call_Entry() {
 	}
 	_DisableThreadLibraryCalls(g_hCurrentModuleHandle);
 	//TODO：在此处随意编写你的壳代码-------------------------------
-
 	
 	_MessageBoxW(NULL, L"Welcome to LVMProtect.", L"LVMProtect:", MB_OK);
-	
 	
 	//-----------------------------------------------------------
 	return;

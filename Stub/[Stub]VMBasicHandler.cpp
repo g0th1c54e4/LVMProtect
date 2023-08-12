@@ -2,11 +2,13 @@
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
 
+extern DWORD JumpTable[255];
+extern VOID WINAPI VMBasicHandlerInit();
+
 #ifdef _WIN64
 extern "C" {
 	VOID WINAPI VMEntry();
 	VOID WINAPI VMDispatcher();
-	VOID WINAPI VMRetn();
 	VOID WINAPI VMBegin();
 	VOID WINAPI VMCheckESP();
 
@@ -14,12 +16,14 @@ extern "C" {
 	VOID WINAPI VMPushMem32();
 	VOID WINAPI VMPushImm32();
 	VOID WINAPI VMPopReg32();
+	VOID WINAPI VMPopMem32();
 	VOID WINAPI VMFree();
+	VOID WINAPI VMRetn();
 }
 #else
+
 VOID WINAPI VMEntry();
 VOID WINAPI VMDispatcher();
-VOID WINAPI VMRetn();
 VOID WINAPI VMBegin();
 VOID WINAPI VMCheckESP();
 
@@ -27,9 +31,21 @@ VOID WINAPI VMPushReg32();
 VOID WINAPI VMPushMem32();
 VOID WINAPI VMPushImm32();
 VOID WINAPI VMPopReg32();
+VOID WINAPI VMPopMem32();
 VOID WINAPI VMFree();
+VOID WINAPI VMRetn();
 #endif
 
+VOID WINAPI VMBasicHandlerInit() {
+	JumpTable[vPushImm32] = (DWORD)VMPushImm32;
+	JumpTable[vPushReg32] = (DWORD)VMPushReg32;
+	JumpTable[vPushMem32] = (DWORD)VMPushMem32;
+	JumpTable[vPopReg32] = (DWORD)VMPopReg32;
+	JumpTable[vPopMem32] = (DWORD)VMPopMem32;
+	JumpTable[vFree] = (DWORD)VMFree;
+	JumpTable[vRetn] = (DWORD)VMRetn;
+	return;
+}
 
 #ifndef _WIN64
 _declspec(naked)
@@ -44,7 +60,7 @@ VOID WINAPI VMEntry() {
 		push ebp
 		pushfd
 
-		mov edi, dword ptr[esp + 0x20] //edi指向字节码
+		mov edi, dword ptr[esp + 0x20] //edi指向字节码(edi ==> vm_eip)
 		mov ebp, esp
 		sub esp, 0x200
 		mov esi, esp //此时esi是VMContext
@@ -92,7 +108,7 @@ VOID WINAPI VMBegin() {
 		add ebp, 4
 
 		add ebp, 4 //释放字节码
-		jmp VMCheckESP
+		jmp VMDispatcher
 	}
 }
 #endif
@@ -104,7 +120,7 @@ VOID WINAPI VMDispatcher() {
 		movzx eax, byte ptr[edi]
 		lea edi, dword ptr[edi + 1]
 
-		//wait
+		jmp dword ptr[eax * 4 + JumpTable]
 	}
 }
 #endif
@@ -138,7 +154,36 @@ VOID WINAPI VMCheckESP() {
 _declspec(naked)
 VOID WINAPI VMRetn() {
 	_asm {
+		xor eax, eax
 
+		mov ax, word ptr[edi]
+		add edi, 2
+		mov ebx, dword ptr[ebp]
+		add ebp, 4
+		add ebp, eax
+
+		push ebx //压入返回地址
+		push ebp //压入原始栈指针
+
+		push dword ptr[edi + VM_CONTEXT_EFLAGS_OFFSET]
+		push dword ptr[edi + VM_CONTEXT_EBP_OFFSET]
+		push dword ptr[edi + VM_CONTEXT_EDI_OFFSET]
+		push dword ptr[edi + VM_CONTEXT_ESI_OFFSET]
+		push dword ptr[edi + VM_CONTEXT_EDX_OFFSET]
+		push dword ptr[edi + VM_CONTEXT_ECX_OFFSET]
+		push dword ptr[edi + VM_CONTEXT_EBX_OFFSET]
+		push dword ptr[edi + VM_CONTEXT_EAX_OFFSET]
+
+		pop eax
+		pop ebx
+		pop ecx
+		pop edx
+		pop esi
+		pop edi
+		pop ebp
+		popfd
+		pop esp
+		retn
 	}
 }
 #endif
@@ -149,9 +194,9 @@ VOID WINAPI VMRetn() {
 _declspec(naked)
 VOID WINAPI VMPushReg32(){
 	_asm {
-		xor eax, eax
+		xor eax, eax //清除eax
 		movzx eax, byte ptr[edi] //eax是VMContext中寄存器的偏移量
-		add edi, 1
+		add edi, 1 //vm_eip += 1
 		mov eax, dword ptr[esi + eax]
 		push eax
 		jmp VMCheckESP
@@ -161,9 +206,34 @@ VOID WINAPI VMPushReg32(){
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI VMPushMem32(){
+VOID WINAPI VMPushMem32(){//实在不行就抄书本了，反正实现是一样的
 	_asm {
+		xor edx, edx
+		xor ecx, ecx
 
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		test eax, eax
+		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
+
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		test eax, eax
+		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+
+		imul ecx, dword ptr[edi] //此时ecx = reg2 * Scale
+		add edi, 4
+
+		add ecx, dword ptr[edi] //此时ecx = reg2 * Scale + Displacement
+		add edi, 4
+		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+
+		//暂时不判断段寄存器(默认DS段寄存器)
+		add edi, 1
+
+		push edx
 		jmp VMCheckESP
 	}
 }
@@ -174,7 +244,7 @@ _declspec(naked)
 VOID WINAPI VMPushImm32(){
 	_asm {
 		mov eax, dword ptr[edi]
-		add edi, 4
+		add edi, 4 //vm_eip += 4
 		push eax
 		jmp VMCheckESP
 	}
@@ -189,6 +259,41 @@ VOID WINAPI VMPopReg32(){
 		movzx eax, byte ptr[edi]
 		add edi, 1
 		pop dword ptr[esi + eax]
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPopMem32() {
+	_asm {
+		xor edx, edx
+		xor ecx, ecx
+
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		test eax, eax
+		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
+
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		test eax, eax
+		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+
+		imul ecx, dword ptr[edi] //此时ecx = reg2 * Scale
+		add edi, 4
+
+		add ecx, dword ptr[edi] //此时ecx = reg2 * Scale + Displacement
+		add edi, 4
+		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+
+		//暂时不判断段寄存器(默认DS段寄存器)
+		add edi, 1
+
+		pop dword ptr[edx]
 		jmp VMCheckESP
 	}
 }

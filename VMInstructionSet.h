@@ -10,17 +10,20 @@
 #define vPushImm32 0x02  //DWORD ImmValue
 //将立即数压入VM栈中。
 
-#define vPushMem32 0x03  //DWORD Displacement, BYTE baseReg_offset, BYTE indexReg_offset, DWORD Scale, BYTE secRegIndex
+#define vPushMem32 0x03  //BYTE BaseReg_offset(无参则传-1), BYTE IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex
 //先根据段寄存器和寻址参数来计算内存地址，并将从内存地址读取到的数据压入VM栈中。
 
 #define vPopReg32 0x04  //BYTE reg_offset
 //取出VM栈的第一个数值，并将此值写入到对应VM_Context的寄存器中
 
-#define vPopMem32 0x05  //DWORD Displacement, BYTE baseReg_offset, BYTE indexReg_offset, DWORD Scale, BYTE secRegIndex
+#define vPopMem32 0x05  //BYTE BaseReg_offset(无参则传-1), BYTE IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
 //取出VM栈的第一个数值，并将此值写入到对应的内存地址中
 
 #define vFree 0x06
-//释放VM栈的第一个数据
+//直接释放VM栈的第一个数据
+
+#define vRetn 0x00  //WORD wdReleaseBytes(若不需释放则传0)
+//退出虚拟机
 
 //------------------------------------
 

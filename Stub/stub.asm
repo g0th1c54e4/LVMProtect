@@ -1,5 +1,6 @@
 APIInit proto C
 Call_Entry proto C
+VMInit proto C
 share_info proto C
 VMEntry proto C
 VMDispatcher proto C
@@ -13,6 +14,7 @@ StubEntry PROC
 sub rsp, 28h
 call APIInit
 call CALL_ENTRY
+call VMInit
 add rsp, 28h
 push qword ptr[share_info]
 ret

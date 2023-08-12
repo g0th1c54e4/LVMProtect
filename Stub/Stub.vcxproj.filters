@@ -27,6 +27,9 @@
     <ClCompile Include="[Stub]VMNormalHandler.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="[Stub]VMInit.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="[Stub]APIInit.h">

@@ -28,13 +28,14 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 BYTE WINAPI GprGetRegOffset(Int64 gprValue);
 DWORD WINAPI GetOperandNum(DISASM* pConDisasm);
 DWORD WINAPI VMOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
+//如果 onlyReturnLenght 为TRUE，则可以直接给pbVMBlockCode传NULL
 DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
-
+DWORD WINAPI FillMemParam(OPTYPE* pOpType, BYTE* pbVMBlockCode);//返回写入的大小
+//方便填写MEM传参
 
 DWORD g_dwAllVMBlockSize = 0;//所有VMBlock的大小总和
-
 
 
 #endif

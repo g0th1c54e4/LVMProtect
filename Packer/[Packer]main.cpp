@@ -8,8 +8,6 @@
 #include "../VMInstructionSet.h"
 using namespace std;
 
-
-
 DWORD g_dwStubSize32 = 0;//32位壳程序的文件大小
 DWORD g_dwStubSize64 = 0;//64位壳程序的文件大小
 LPVOID g_lpStubBuffer32 = 0;//保存32位壳程序的内存地址
@@ -542,6 +540,7 @@ DWORD WINAPI GetStubOriginEntryPointOffest64() {
 VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize) {
 	cout << endl;
 	BYTE* address = (BYTE*)(qwStartAddress);
+	DWORD dwVMBlockSize = 0;
 
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
@@ -551,6 +550,7 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 	while (address < (BYTE*)(qwEndAddress - LVMPROTECT_BEGIN_SIGNATURE_SIZE + 1)) {
 		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 			//---------------------------------------
+			dwVMBlockSize = 0;
 			static int count = 0;
 			count += 1;
 			cout << " 发现第" << count << "块VMBlock" << endl;
@@ -564,12 +564,18 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
 						//发现VM终止标志
 						cout << "--------*VM终止标志*--" << endl;
-						DWORD dwVMBlockCodeSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
-						cout << "        此VMBlock的大小为: 0x" << dwVMBlockCodeSize << " Bytes" << endl << endl;
-						dwVMBlockCodeSize = Align(dwVMBlockCodeSize, 0x10);
-						dwAllVMBlockSize += dwVMBlockCodeSize;
+						
+						DWORD dwOriginBlockSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
+						cout << "        原始代码区域的大小为: 0x" << dwOriginBlockSize << " Bytes" << endl;
+						cout << "        VM虚拟化后的大小为: 0x" << dwVMBlockSize << " Bytes" << endl << endl;
+						
+						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
+						dwAllVMBlockSize += dwVMBlockSize;
 						break;
 					}
+
+					dwVMBlockSize += VMOpcodeProcessor(&conDisasm, NULL, TRUE);
+
 					cout << "|" << conDisasm.CompleteInstr << endl;
 					conDisasm.EIP = conDisasm.EIP + len;
 					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
@@ -592,8 +598,8 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA) {
 		BYTE* address = (BYTE*)(qwStartAddress);
 
-		DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引
-		DWORD dwVMBlockCodeWriteOffset = 0;//写入VMBlock Code中具体字节位置的偏移
+		DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引(第1块VMBlock,第2块VMBlock...)
+		DWORD dwVMBlockCodeWriteOffset = 0;//写入VMBlock Code中具体字节位置的偏移(第1块VMBlock第1个字节,第1块VMBlock第2个字节...)
 
 		DISASM conDisasm = { 0 };
 		conDisasm.Archi = !bFileType;
@@ -611,10 +617,10 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 					if (len != UNKNOWN_OPCODE) {
 						if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
 							//此时已到达VM终止标志
-							DWORD dwVMBlockCodeSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
-
+							DWORD dwOriginBlockSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
+							
 							//1.清除原始VM区域的数据[包括起始及终止标志](数据全部设为0x90)
-							memset(address, 0x90, LVMPROTECT_BEGIN_SIGNATURE_SIZE + dwVMBlockCodeSize + LVMPROTECT_END_SIGNATURE_SIZE);
+							memset(address, 0x90, LVMPROTECT_BEGIN_SIGNATURE_SIZE + dwOriginBlockSize + LVMPROTECT_END_SIGNATURE_SIZE);
 
 							//2.构建VMStart引导代码并写入
 							//		push 字节码起始位置
@@ -625,7 +631,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 							*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddress; //VMEntry入口地址
 							RtlCopyMemory(address, code_VMEntryStub, sizeof(code_VMEntryStub));
 							//----------------------------------------------
-							dwVMBlockCodeIndex += dwVMBlockCodeSize;
+							dwVMBlockCodeIndex += dwVMBlockCodeWriteOffset;
 							break;
 						}
 						BYTE* pbvmCode = (BYTE*)(lpVMBlockAreaBuffer + dwVMBlockCodeIndex);
@@ -634,6 +640,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 						DWORD dwVMBlockCodeLen = VMOpcodeProcessor(&conDisasm, pbvmCode, FALSE);
 						
 						dwVMBlockCodeWriteOffset += dwVMBlockCodeLen;
+						
 						conDisasm.EIP = conDisasm.EIP + len;
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 					}
@@ -1266,6 +1273,30 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 	return 0;
 }
 
+DWORD WINAPI FillMemParam(OPTYPE* pOpType, BYTE* pbVMBlockCode) {
+	BYTE bBaseRegOffset = (BYTE)GprGetRegOffset(pOpType->Memory.BaseRegister);
+	BYTE bIndexRegOffset = (BYTE)GprGetRegOffset(pOpType->Memory.IndexRegister);
+	DWORD dwScale = (DWORD)pOpType->Memory.Scale;
+	DWORD dwDisplacement = (DWORD)pOpType->Memory.Displacement;
+	BYTE bSegReg = (BYTE)pOpType->SegmentReg;
+	if (bBaseRegOffset == 0) {
+		bBaseRegOffset = -1;
+	}
+	if (bIndexRegOffset == 0) {
+		bIndexRegOffset = -1;
+	}
+	if (dwScale == 0) {
+		dwScale = 1;
+	}
+	*(pbVMBlockCode) = bBaseRegOffset;
+	*(pbVMBlockCode + 1) = bIndexRegOffset;
+	*(DWORD*)(pbVMBlockCode + 2) = dwScale;
+	*(DWORD*)(pbVMBlockCode + 6) = dwDisplacement;
+	*(pbVMBlockCode + 10) = bSegReg;
+
+	return 11;
+}
+
 BYTE WINAPI GprGetRegOffset(Int64 gprValue) {
 	BYTE RegOffset = 0;
 	switch (gprValue){
@@ -1296,3 +1327,4 @@ BYTE WINAPI GprGetRegOffset(Int64 gprValue) {
 	}
 	return RegOffset;
 }
+
