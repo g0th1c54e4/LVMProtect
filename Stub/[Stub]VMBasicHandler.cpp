@@ -162,20 +162,19 @@ VOID WINAPI VMRetn() {
 		mov ax, word ptr[edi]
 		add edi, 2
 		mov ebx, dword ptr[ebp]
-		add ebp, 4
 		add ebp, eax
 
 		push ebx //压入返回地址
 		push ebp //压入原始栈指针
 
-		push dword ptr[edi + VM_CONTEXT_EFLAGS_OFFSET]
-		push dword ptr[edi + VM_CONTEXT_EBP_OFFSET]
-		push dword ptr[edi + VM_CONTEXT_EDI_OFFSET]
-		push dword ptr[edi + VM_CONTEXT_ESI_OFFSET]
-		push dword ptr[edi + VM_CONTEXT_EDX_OFFSET]
-		push dword ptr[edi + VM_CONTEXT_ECX_OFFSET]
-		push dword ptr[edi + VM_CONTEXT_EBX_OFFSET]
-		push dword ptr[edi + VM_CONTEXT_EAX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
 
 		pop eax
 		pop ebx

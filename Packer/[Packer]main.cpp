@@ -766,7 +766,14 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		*(pbVMBlockCode) = bVMOpcode;
 		return 1;
 	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "ret") == 0) {
+		BYTE bVMOpcode = VMD_RETN;
+		if (onlyReturnLenght == TRUE) { return 3; }
 
+		*(pbVMBlockCode) = VMD_RETN;
+		*(WORD*)(pbVMBlockCode + 1) = (WORD)0x0000;
+		return 3;
+		}
 	return 0;
 }
 
@@ -920,7 +927,16 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			return 30;
 		}
 	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "retn") == 0) {
+		if (pConDisasm->Operand1.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
+			BYTE bVMOpcode = VMD_RETN;
+			if (onlyReturnLenght == TRUE) { return 3; }
 
+			*(pbVMBlockCode) = VMD_RETN;
+			*(WORD*)(pbVMBlockCode + 1) = (WORD)pConDisasm->Instruction.Immediat;
+			return 3;
+		}
+	}
 	return 0;
 }
 
