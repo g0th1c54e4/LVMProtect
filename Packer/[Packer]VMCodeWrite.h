@@ -1,0 +1,36 @@
+#ifndef _LVMPROTECT_PACKER_VMCODEWRITE
+#define _LVMPROTECT_PACKER_VMCODEWRITE
+
+#include <Windows.h>
+#include "../VMInstructionSet.h"
+
+//------------BeaEngine--Load------------
+#define BEA_ENGINE_STATIC
+#define BEA_USE_STDCALL
+#ifdef __cplusplus
+extern "C" {
+#endif
+#include "..\BeaEngine\headers\BeaEngine.h"
+#pragma comment(lib, "..\\BeaEngine\\dll_x64\\BeaEngine.lib")
+#ifdef __cplusplus
+};
+#endif
+//---------------------------------------
+
+#define LVMPROTECT_BEGIN_SIGNATURE "\xEB\x11\x4C\x56\x4D\x50\x72\x6F\x74\x65\x63\x74\x20\x42\x65\x67\x69\x6E\x00"
+#define LVMPROTECT_BEGIN_SIGNATURE_SIZE 0x13
+#define LVMPROTECT_END_SIGNATURE "\xEB\x0F\x4C\x56\x4D\x50\x72\x6F\x74\x65\x63\x74\x20\x45\x6E\x64\x00"
+#define LVMPROTECT_END_SIGNATURE_SIZE 0x11
+
+
+BYTE WINAPI GprGetRegOffset(Int64 gprValue);
+DWORD WINAPI GetOperandNum(DISASM* pConDisasm);
+DWORD WINAPI VMOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
+//如果 onlyReturnLenght 为TRUE，则可以直接给pbVMBlockCode传NULL
+DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
+DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
+DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
+DWORD WINAPI FillMemParam(OPTYPE* pOpType, BYTE* pbVMBlockCode);//返回写入的大小
+//方便填写MEM传参
+
+#endif

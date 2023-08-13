@@ -21,6 +21,9 @@
     <ClCompile Include="[Packer]basic.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="[Packer]VMCodeWrite.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\StubInfo_Public.h">
@@ -31,6 +34,9 @@
     </ClInclude>
     <ClInclude Include="..\VMInstructionSet.h">
       <Filter>资源文件</Filter>
+    </ClInclude>
+    <ClInclude Include="[Packer]VMCodeWrite.h">
+      <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="[Packer]VM.h">
       <Filter>头文件</Filter>
