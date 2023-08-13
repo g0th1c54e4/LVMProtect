@@ -201,7 +201,6 @@ VOID WINAPI VMFree() {
 }
 #endif
 
-
 //-----------
 
 #ifndef _WIN64
@@ -211,7 +210,13 @@ VOID WINAPI VMPushReg32(){
 		xor eax, eax //清除eax
 		movzx eax, byte ptr[edi] //eax是VMContext中寄存器的偏移量
 		add edi, 1 //vm_eip += 1
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp
 		mov eax, dword ptr[esi + eax]
+		push eax
+		jmp VMCheckESP
+		IsEsp:
+		mov eax, ebp
 		push eax
 		jmp VMCheckESP
 	}
@@ -224,12 +229,12 @@ VOID WINAPI VMPushMem32(){
 	_asm {
 		xor edx, edx
 		xor ecx, ecx
-
+		
 		xor eax, eax
 		movzx eax, byte ptr[edi]
 		add edi, 1
 		test eax, eax
-		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
+		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
 
 		xor eax, eax
 		movzx eax, byte ptr[edi]
@@ -272,7 +277,12 @@ VOID WINAPI VMPopReg32(){
 		xor eax, eax
 		movzx eax, byte ptr[edi]
 		add edi, 1
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp
 		pop dword ptr[esi + eax]
+		jmp VMCheckESP
+		IsEsp:
+		pop ebp
 		jmp VMCheckESP
 	}
 }

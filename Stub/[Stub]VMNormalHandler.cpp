@@ -1,8 +1,10 @@
 #include <Windows.h>
 #include "../VMInstructionSet.h"
+#include "../StubInfo_Public.h"
 
 extern DWORD JumpTable[255];
 extern VOID WINAPI VMNormalHandlerInit();
+extern VOID WINAPI VMDispatcher();
 
 //基本Handler使用VM作为前缀，普通Handler使用v作为前缀
 
@@ -36,8 +38,8 @@ extern "C" {
 	VOID WINAPI vCmp();
 	VOID WINAPI vXor();
 	VOID WINAPI vPush();
-	VOID WINAPI VMD_POP_MEM32();
-	VOID WINAPI VMD_POP_REG32();
+	VOID WINAPI vPopMem32();
+	VOID WINAPI vPopReg32();
 	VOID WINAPI vCall();
 }
 #else
@@ -69,13 +71,20 @@ VOID WINAPI vShr();
 VOID WINAPI vCmp();
 VOID WINAPI vXor();
 VOID WINAPI vPush();
-VOID WINAPI VMD_POP_MEM32();
-VOID WINAPI VMD_POP_REG32();
+VOID WINAPI vPopMem32();
+VOID WINAPI vPopReg32();
 VOID WINAPI vCall();
 #endif
 
 extern VOID WINAPI VMNormalHandlerInit() {
 	JumpTable[VM_JMP] = (DWORD)vJmp;
+	JumpTable[VM_PUSH] = (DWORD)vPush;
+	JumpTable[VM_ADD] = (DWORD)vAdd;
+	JumpTable[VM_SUB] = (DWORD)vSub;
+	JumpTable[VM_POP_MEM32] = (DWORD)vPopMem32;
+	JumpTable[VM_POP_REG32] = (DWORD)vPopReg32;
+	JumpTable[VM_CALL] = (DWORD)vCall;
+	JumpTable[VM_NOP] = (DWORD)vNop;
 	return;
 }
 
@@ -84,7 +93,8 @@ extern VOID WINAPI VMNormalHandlerInit() {
 _declspec(naked)
 VOID WINAPI vJmp() {
 	_asm {
-		
+		pop eax //此时eax是将要跳转的地址
+		//未完
 	}
 }
 #endif
@@ -93,7 +103,11 @@ VOID WINAPI vJmp() {
 _declspec(naked)
 VOID WINAPI vAdd() {
 	_asm {
-
+		pop eax
+		pop ebx
+		add eax, ebx
+		push eax
+		jmp VMDispatcher
 	}
 }
 #endif
@@ -102,7 +116,13 @@ VOID WINAPI vAdd() {
 _declspec(naked)
 VOID WINAPI vSub() {
 	_asm {
+		pop eax //被减数
+		pop ebx //减数
 
+		sub eax, ebx
+		push eax
+
+		jmp VMDispatcher
 	}
 }
 #endif
@@ -111,25 +131,63 @@ VOID WINAPI vSub() {
 _declspec(naked)
 VOID WINAPI vPush() {
 	_asm {
+		xor eax, eax
+		pop eax
 
+		sub ebp, 4
+		mov dword ptr[ebp], eax
+		jmp VMDispatcher
 	}
 }
 #endif
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI VMD_POP_REG32() {
+VOID WINAPI vPopReg32() { //如果失败就按照书上说的，全部参数换成DWORD型
 	_asm {
+		mov eax, dword ptr[ebp] //此时eax就是从真实栈获取的数据
+		add ebp, 4
 
+		pop ebx //此时ebx是reg_offset
+		cmp ebx, VM_CONTEXT_ESP
+		je IsEsp
+		mov dword ptr[esi + ebx], ecx
+		jmp VMDispatcher
+		IsEsp:
+		mov ebp, ecx
+		jmp VMDispatcher
 	}
 }
 #endif
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI VMD_POP_MEM32() {
+VOID WINAPI vPopMem32() { //如果失败就按照书上说的，全部参数换成DWORD型
 	_asm {
+		mov eax, dword ptr[esp + 0x10] //eax = BaseReg_offset
+		test eax, eax
+		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
 
+		mov eax, dword ptr[esp + 0xC] //eax = IndexReg_offset
+		test eax, eax
+		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+
+		mov eax, dword ptr[esp + 0x8] //eax = Scale
+		imul ecx, eax //此时ecx = reg2 * Scale
+		add ecx, dword ptr[esp + 0x4] //此时ecx = reg2 * Scale + Displacement
+
+		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+
+		//暂时不判断段寄存器(默认DS段寄存器)
+
+		add esp, 0x10
+
+		xor eax, eax
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[edx], eax
+
+		jmp VMDispatcher
 	}
 }
 #endif
@@ -138,7 +196,16 @@ VOID WINAPI VMD_POP_MEM32() {
 _declspec(naked)
 VOID WINAPI vCall() {
 	_asm {
+		//TODO
+	}
+}
+#endif
 
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vNop() {
+	_asm {
+		jmp VMDispatcher
 	}
 }
 #endif

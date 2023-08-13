@@ -45,7 +45,7 @@
 //VM_PUSH只管在VM栈中取出第一个数据(因为数据是在VM栈中找好了的，所以只能是VM栈)并通过ebp寄存器压栈到真实栈就行了
 #define VM_POP_REG32 0x25 //BYTE reg_offset
 //VM_POP_REG32 只管通过ebp寄存器获取到数据并通过VMcontext写入到对应的寄存器就行了
-#define VM_POP_MEM32 0x26 //DWORD Displacement, BYTE baseReg_offset, BYTE indexReg_offset, DWORD Scale, BYTE secRegIndex
+#define VM_POP_MEM32 0x26 //BYTE BaseReg_offset(无参则传-1), BYTE IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
 //VM_POP_MEM32 只管通过ebp寄存器获取到数据并写入到对应的内存地址就行了
 
 #define VM_INC 0x15
@@ -66,6 +66,4 @@
 #define VM_AND 0x23
 #define VM_XOR 0x24
 //多操作数类型
-
-
 #endif

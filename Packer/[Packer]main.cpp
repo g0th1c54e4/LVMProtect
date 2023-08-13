@@ -574,9 +574,10 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 						break;
 					}
 
-					dwVMBlockSize += VMOpcodeProcessor(&conDisasm, NULL, TRUE);
+					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
+					dwVMBlockSize += dwVMOpcodeLen;
 
-					cout << "|" << conDisasm.CompleteInstr << endl;
+					cout << "|" << conDisasm.CompleteInstr << "                 原始长度: 0x" << len << "  虚拟化长度: 0x" << dwVMOpcodeLen << endl;
 					conDisasm.EIP = conDisasm.EIP + len;
 					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 				}
@@ -676,10 +677,10 @@ DWORD WINAPI VMOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onl
 
 DWORD WINAPI GetOperandNum(DISASM* pConDisasm) {
 	DWORD dwNum = 0;
-	if (pConDisasm->Operand1.OpType != NO_ARGUMENT) {
+	if (strcmp(pConDisasm->Operand1.OpMnemonic, "") != 0) {
 		dwNum += 1;
 	}
-	if (pConDisasm->Operand2.OpType != NO_ARGUMENT) {
+	if (strcmp(pConDisasm->Operand2.OpMnemonic, "") != 0) {
 		dwNum += 1;
 	}
 	return dwNum;
