@@ -4,27 +4,26 @@
 //VM虚拟机内部指令(核心)
 //        请注意：参数都是由VM栈传递的，如 BYTE reg_offset
 
-#define vPushReg32 0x01  //BYTE reg_offset
+#define VMD_PUSH_REG32 0x01  //BYTE reg_offset
 //获取reg_offset并通过VM_Context来获取对应真实寄存器的值，并将此值压入VM栈中。
 
-#define vPushImm32 0x02  //DWORD ImmValue
+#define VMD_PUSH_IMM32 0x02  //DWORD ImmValue
 //将立即数压入VM栈中。
 
-#define vPushMem32 0x03  //BYTE BaseReg_offset(无参则传-1), BYTE IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex
+#define VMD_PUSH_MEM32 0x03  //BYTE BaseReg_offset(无参则传-1), BYTE IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex
 //先根据段寄存器和寻址参数来计算内存地址，并将从内存地址读取到的数据压入VM栈中。
 
-#define vPopReg32 0x04  //BYTE reg_offset
+#define VMD_POP_REG32 0x04  //BYTE reg_offset
 //取出VM栈的第一个数值，并将此值写入到对应VM_Context的寄存器中
 
-#define vPopMem32 0x05  //BYTE BaseReg_offset(无参则传-1), BYTE IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
+#define VMD_POP_MEM32 0x05  //BYTE BaseReg_offset(无参则传-1), BYTE IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
 //取出VM栈的第一个数值，并将此值写入到对应的内存地址中
 
-#define vFree 0x06
+#define VMD_FREE 0x06
 //直接释放VM栈的第一个数据
 
-#define vRetn 0x00  //WORD wdReleaseBytes(若不需释放则传0)
+#define VMD_RETN 0x00  //WORD wdReleaseBytes(若不需释放则传0)
 //退出虚拟机
-
 //------------------------------------
 
 //无操作数类型
@@ -55,7 +54,7 @@
 #define VM_JMP 0x18
 
 //双操作数类型
-#define VM_MOV 0x19
+//#define VM_MOV 0x19
 #define VM_ADD 0x1A
 #define VM_SUB 0x1B
 #define VM_TEST 0x1C

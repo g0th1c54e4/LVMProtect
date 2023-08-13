@@ -2,6 +2,8 @@
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
 
+//基本Handler使用VM作为前缀，普通Handler使用v作为前缀
+
 extern DWORD JumpTable[255];
 extern VOID WINAPI VMBasicHandlerInit();
 
@@ -11,14 +13,14 @@ extern "C" {
 	VOID WINAPI VMDispatcher();
 	VOID WINAPI VMBegin();
 	VOID WINAPI VMCheckESP();
-
+	VOID WINAPI VMFree();
+	VOID WINAPI VMRetn();
 	VOID WINAPI VMPushReg32();
 	VOID WINAPI VMPushMem32();
 	VOID WINAPI VMPushImm32();
 	VOID WINAPI VMPopReg32();
 	VOID WINAPI VMPopMem32();
-	VOID WINAPI VMFree();
-	VOID WINAPI VMRetn();
+	
 }
 #else
 
@@ -26,24 +28,24 @@ VOID WINAPI VMEntry();
 VOID WINAPI VMDispatcher();
 VOID WINAPI VMBegin();
 VOID WINAPI VMCheckESP();
-
+VOID WINAPI VMFree();
+VOID WINAPI VMRetn();
 VOID WINAPI VMPushReg32();
 VOID WINAPI VMPushMem32();
 VOID WINAPI VMPushImm32();
 VOID WINAPI VMPopReg32();
 VOID WINAPI VMPopMem32();
-VOID WINAPI VMFree();
-VOID WINAPI VMRetn();
 #endif
 
+//基本Handler初始化
 VOID WINAPI VMBasicHandlerInit() {
-	JumpTable[vPushImm32] = (DWORD)VMPushImm32;
-	JumpTable[vPushReg32] = (DWORD)VMPushReg32;
-	JumpTable[vPushMem32] = (DWORD)VMPushMem32;
-	JumpTable[vPopReg32] = (DWORD)VMPopReg32;
-	JumpTable[vPopMem32] = (DWORD)VMPopMem32;
-	JumpTable[vFree] = (DWORD)VMFree;
-	JumpTable[vRetn] = (DWORD)VMRetn;
+	JumpTable[VMD_PUSH_IMM32] = (DWORD)VMPushImm32;
+	JumpTable[VMD_PUSH_REG32] = (DWORD)VMPushReg32;
+	JumpTable[VMD_PUSH_MEM32] = (DWORD)VMPushMem32;
+	JumpTable[VMD_POP_REG32] = (DWORD)VMPopReg32;
+	JumpTable[VMD_POP_MEM32] = (DWORD)VMPopMem32;
+	JumpTable[VMD_FREE] = (DWORD)VMFree;
+	JumpTable[VMD_RETN] = (DWORD)VMRetn;
 	return;
 }
 
@@ -117,6 +119,7 @@ VOID WINAPI VMBegin() {
 _declspec(naked)
 VOID WINAPI VMDispatcher() {
 	_asm {
+		xor eax, eax
 		movzx eax, byte ptr[edi]
 		lea edi, dword ptr[edi + 1]
 
@@ -188,6 +191,17 @@ VOID WINAPI VMRetn() {
 }
 #endif
 
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMFree() {
+	_asm {
+		add esp, 4
+		jmp VMCheckESP
+	}
+}
+#endif
+
+
 //-----------
 
 #ifndef _WIN64
@@ -206,7 +220,7 @@ VOID WINAPI VMPushReg32(){
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI VMPushMem32(){//实在不行就抄书本了，反正实现是一样的
+VOID WINAPI VMPushMem32(){
 	_asm {
 		xor edx, edx
 		xor ecx, ecx
@@ -294,16 +308,6 @@ VOID WINAPI VMPopMem32() {
 		add edi, 1
 
 		pop dword ptr[edx]
-		jmp VMCheckESP
-	}
-}
-#endif
-
-#ifndef _WIN64
-_declspec(naked)
-VOID WINAPI VMFree() {
-	_asm {
-		add esp, 4
 		jmp VMCheckESP
 	}
 }

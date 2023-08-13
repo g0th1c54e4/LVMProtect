@@ -7,6 +7,7 @@ extern "C" {
 #else
 VOID WINAPI VMInit();
 #endif
+
 VOID WINAPI VMBasicHandlerInit();
 VOID WINAPI VMNormalHandlerInit();
 

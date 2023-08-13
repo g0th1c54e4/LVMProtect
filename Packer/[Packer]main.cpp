@@ -777,7 +777,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			BYTE bVMOpcode = VM_PUSH;
 			if (onlyReturnLenght == TRUE) { return 3; }
 
-			*(pbVMBlockCode) = vPushReg32;
+			*(pbVMBlockCode) = VMD_PUSH_REG32;
 			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
 
 			*(pbVMBlockCode + 2) = bVMOpcode;
@@ -788,7 +788,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			BYTE bVMOpcode = VM_PUSH;
 			if (onlyReturnLenght == TRUE) { return 13; }
 
-			*(pbVMBlockCode) = vPushMem32;
+			*(pbVMBlockCode) = VMD_PUSH_MEM32;
 			FillMemParam(&pConDisasm->Operand2, pbVMBlockCode + 1);
 
 			*(pbVMBlockCode + 12) = bVMOpcode;
@@ -799,7 +799,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			BYTE bVMOpcode = VM_PUSH;
 			if (onlyReturnLenght == TRUE) { return 6; }
 
-			*(pbVMBlockCode) = vPushImm32;
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 
 			*(pbVMBlockCode + 5) = bVMOpcode;
@@ -814,7 +814,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			BYTE bVMOpcode = VM_POP_REG32;
 			if (onlyReturnLenght == TRUE) { return 6; }
 
-			*(pbVMBlockCode) = vPushImm32;
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 			//VM_POP_REG32要做的工作：(此时VM栈的第一个数据是reg_offset)
 			//先通过ebp寄存器取出数据
@@ -826,15 +826,15 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			BYTE bVMOpcode = VM_POP_MEM32;
 			if (onlyReturnLenght == TRUE) { return 26; }
 			
-			*(pbVMBlockCode) = vPushImm32;
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)GprGetRegOffset(pConDisasm->Operand1.Memory.BaseRegister);
-			*(pbVMBlockCode + 5) = vPushImm32;
+			*(pbVMBlockCode + 5) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 6) = (DWORD)GprGetRegOffset(pConDisasm->Operand1.Memory.IndexRegister);
-			*(pbVMBlockCode + 10) = vPushImm32;
+			*(pbVMBlockCode + 10) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 11) = (DWORD)pConDisasm->Operand1.Memory.Scale;
-			*(pbVMBlockCode + 15) = vPushImm32;
+			*(pbVMBlockCode + 15) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 16) = (DWORD)pConDisasm->Operand1.Memory.Displacement;
-			*(pbVMBlockCode + 20) = vPushImm32;
+			*(pbVMBlockCode + 20) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 21) = (DWORD)pConDisasm->Operand1.SegmentReg;
 
 			*(pbVMBlockCode + 25) = bVMOpcode;
@@ -849,15 +849,15 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			BYTE bVMOpcode = VM_INC;
 			if (onlyReturnLenght == TRUE) { return 10; }
 
-			*(pbVMBlockCode) = vPushReg32;
+			*(pbVMBlockCode) = VMD_PUSH_REG32;
 			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
-			*(pbVMBlockCode + 2) = vPushImm32;
+			*(pbVMBlockCode + 2) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 3) = (DWORD)1;
 
 			*(pbVMBlockCode + 7) = bVMOpcode;
 
-			*(pbVMBlockCode + 8) = vPopReg32;
+			*(pbVMBlockCode + 8) = VMD_POP_REG32;
 			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 			//VM_INC要做的工作：
 			//取出VM栈的前两个数据并将数据相加，相加结果保存到VM栈里第一个数据
@@ -867,15 +867,15 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			BYTE bVMOpcode = VM_INC;
 			if (onlyReturnLenght == TRUE) { return 30; }
 
-			*(pbVMBlockCode) = vPushMem32;
+			*(pbVMBlockCode) = VMD_PUSH_MEM32;
 			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
 
-			*(pbVMBlockCode + 12) = vPushImm32;
+			*(pbVMBlockCode + 12) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 13) = (DWORD)1;
 
 			*(pbVMBlockCode + 17) = bVMOpcode;
 
-			*(pbVMBlockCode + 18) = vPopMem32;
+			*(pbVMBlockCode + 18) = VMD_POP_MEM32;
 			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 19);
 			//VM_INC要做的工作：
 			//取出VM栈的前两个数据并将数据相加，相加结果保存到VM栈里第一个数据
@@ -886,15 +886,15 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			BYTE bVMOpcode = VM_DEC;
 			if (onlyReturnLenght == TRUE) { return 10; }
-			*(pbVMBlockCode) = vPushReg32;
+			*(pbVMBlockCode) = VMD_PUSH_REG32;
 			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
-			*(pbVMBlockCode + 2) = vPushImm32;
+			*(pbVMBlockCode + 2) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 3) = (DWORD)1;
 
 			*(pbVMBlockCode + 7) = bVMOpcode;
 
-			*(pbVMBlockCode + 8) = vPopReg32;
+			*(pbVMBlockCode + 8) = VMD_POP_REG32;
 			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 			//VM_DEC要做的工作：
 			//取出VM栈的前两个数据并将数据相减，相减结果保存到VM栈里第一个数据
@@ -904,15 +904,15 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			BYTE bVMOpcode = VM_DEC;
 			if (onlyReturnLenght == TRUE) { return 30; }
 
-			*(pbVMBlockCode) = vPushMem32;
+			*(pbVMBlockCode) = VMD_PUSH_MEM32;
 			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
 
-			*(pbVMBlockCode + 12) = vPushImm32;
+			*(pbVMBlockCode + 12) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 13) = (DWORD)1;
 
 			*(pbVMBlockCode + 17) = bVMOpcode;
 
-			*(pbVMBlockCode + 18) = vPopMem32;
+			*(pbVMBlockCode + 18) = VMD_POP_MEM32;
 			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 19);
 			//VM_DEC要做的工作：
 			//取出VM栈的前两个数据并将数据相减，相减结果保存到VM栈里第一个数据
@@ -931,10 +931,10 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				//BYTE bVMOpcode = VM_MOV;
 				if (onlyReturnLenght == TRUE) { return 4; }
 
-				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
 
-				*(pbVMBlockCode + 2) = vPopReg32;
+				*(pbVMBlockCode + 2) = VMD_POP_REG32;
 				*(pbVMBlockCode + 3) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				return 4;
@@ -943,10 +943,10 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				//BYTE bVMOpcode = VM_MOV;
 				if (onlyReturnLenght == TRUE) { return 14; }
 
-				*(pbVMBlockCode) = vPushMem32;
+				*(pbVMBlockCode) = VMD_PUSH_MEM32;
 				FillMemParam(&pConDisasm->Operand2, pbVMBlockCode + 1);
 
-				*(pbVMBlockCode + 12) = vPopReg32;
+				*(pbVMBlockCode + 12) = VMD_POP_REG32;
 				*(pbVMBlockCode + 13) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				return 14;
@@ -955,10 +955,10 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				//BYTE bVMOpcode = VM_MOV;
 				if (onlyReturnLenght == TRUE) { return 7; }
 
-				*(pbVMBlockCode) = vPushImm32;
+				*(pbVMBlockCode) = VMD_PUSH_IMM32;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 				
-				*(pbVMBlockCode + 5) = vPopReg32;
+				*(pbVMBlockCode + 5) = VMD_POP_REG32;
 				*(pbVMBlockCode + 6) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 				return 7;
 			}
@@ -968,10 +968,10 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				//BYTE bVMOpcode = VM_MOV;
 				if (onlyReturnLenght == TRUE) { return 14; }
 
-				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
 
-				*(pbVMBlockCode + 2) = vPopMem32;
+				*(pbVMBlockCode + 2) = VMD_POP_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 3);
 				
 				return 14;
@@ -980,10 +980,10 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				//BYTE bVMOpcode = VM_MOV;
 				if (onlyReturnLenght == TRUE) { return 17; }
 
-				*(pbVMBlockCode) = vPushImm32;
+				*(pbVMBlockCode) = VMD_PUSH_IMM32;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 
-				*(pbVMBlockCode + 5) = vPopMem32;
+				*(pbVMBlockCode + 5) = VMD_POP_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 6);
 
 				return 17;
@@ -997,15 +997,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_ADD;
 				if (onlyReturnLenght == TRUE) { return 8; }
 
-				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
 
-				*(pbVMBlockCode + 3) = vPushReg32;
+				*(pbVMBlockCode + 3) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 4) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 				
 				*(pbVMBlockCode + 5) = bVMOpcode;
 
-				*(pbVMBlockCode + 6) = vPopReg32;
+				*(pbVMBlockCode + 6) = VMD_POP_REG32;
 				*(pbVMBlockCode + 7) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				return 8;
@@ -1014,15 +1014,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_ADD;
 				if (onlyReturnLenght == TRUE) { return 17; }
 
-				*(pbVMBlockCode) = vPushMem32;
+				*(pbVMBlockCode) = VMD_PUSH_MEM32;
 				FillMemParam(&pConDisasm->Operand2, pbVMBlockCode + 1);
 
-				*(pbVMBlockCode + 12) = vPushReg32;
+				*(pbVMBlockCode + 12) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 13) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				*(pbVMBlockCode + 14) = bVMOpcode;
 
-				*(pbVMBlockCode + 15) = vPopReg32;
+				*(pbVMBlockCode + 15) = VMD_POP_REG32;
 				*(pbVMBlockCode + 16) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				return 17;
@@ -1031,15 +1031,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_ADD;
 				if (onlyReturnLenght == TRUE) { return 10; }
 
-				*(pbVMBlockCode) = vPushImm32;
+				*(pbVMBlockCode) = VMD_PUSH_IMM32;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 
-				*(pbVMBlockCode + 5) = vPushReg32;
+				*(pbVMBlockCode + 5) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 6) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				*(pbVMBlockCode + 7) = bVMOpcode;
 
-				*(pbVMBlockCode + 8) = vPopReg32;
+				*(pbVMBlockCode + 8) = VMD_POP_REG32;
 				*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				return 10;
@@ -1050,15 +1050,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_ADD;
 				if (onlyReturnLenght == TRUE) { return 27; }
 
-				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
 
-				*(pbVMBlockCode + 2) = vPushMem32;
+				*(pbVMBlockCode + 2) = VMD_PUSH_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 3);
 
 				*(pbVMBlockCode + 14) = VM_ADD;
 
-				*(pbVMBlockCode + 15) = vPopMem32;
+				*(pbVMBlockCode + 15) = VMD_POP_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 16);
 
 				return 27;
@@ -1067,15 +1067,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_ADD;
 				if (onlyReturnLenght == TRUE) { return 30; }
 
-				*(pbVMBlockCode) = vPushImm32;
+				*(pbVMBlockCode) = VMD_PUSH_IMM32;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 
-				*(pbVMBlockCode + 5) = vPushMem32;
+				*(pbVMBlockCode + 5) = VMD_PUSH_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 6);
 
 				*(pbVMBlockCode + 17) = VM_ADD;
 
-				*(pbVMBlockCode + 18) = vPopMem32;
+				*(pbVMBlockCode + 18) = VMD_POP_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 19);
 
 				return 30;
@@ -1089,15 +1089,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_SUB;
 				if (onlyReturnLenght == TRUE) { return 8; }
 
-				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
 
-				*(pbVMBlockCode + 3) = vPushReg32;
+				*(pbVMBlockCode + 3) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 4) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				*(pbVMBlockCode + 5) = bVMOpcode;
 
-				*(pbVMBlockCode + 6) = vPopReg32;
+				*(pbVMBlockCode + 6) = VMD_POP_REG32;
 				*(pbVMBlockCode + 7) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				return 8;
@@ -1106,15 +1106,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_SUB;
 				if (onlyReturnLenght == TRUE) { return 17; }
 				
-				*(pbVMBlockCode) = vPushMem32;
+				*(pbVMBlockCode) = VMD_PUSH_MEM32;
 				FillMemParam(&pConDisasm->Operand2, pbVMBlockCode + 1);
 
-				*(pbVMBlockCode + 12) = vPushReg32;
+				*(pbVMBlockCode + 12) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 13) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				*(pbVMBlockCode + 14) = bVMOpcode;
 
-				*(pbVMBlockCode + 15) = vPopReg32;
+				*(pbVMBlockCode + 15) = VMD_POP_REG32;
 				*(pbVMBlockCode + 16) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				return 17;
@@ -1123,15 +1123,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_SUB;
 				if (onlyReturnLenght == TRUE) { return 10; }
 
-				*(pbVMBlockCode) = vPushImm32;
+				*(pbVMBlockCode) = VMD_PUSH_IMM32;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 
-				*(pbVMBlockCode + 5) = vPushReg32;
+				*(pbVMBlockCode + 5) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 6) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				*(pbVMBlockCode + 7) = bVMOpcode;
 
-				*(pbVMBlockCode + 8) = vPopReg32;
+				*(pbVMBlockCode + 8) = VMD_POP_REG32;
 				*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 				return 10;
@@ -1142,15 +1142,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_SUB;
 				if (onlyReturnLenght == TRUE) { return 27; }
 
-				*(pbVMBlockCode) = vPushReg32;
+				*(pbVMBlockCode) = VMD_PUSH_REG32;
 				*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
 
-				*(pbVMBlockCode + 2) = vPushMem32;
+				*(pbVMBlockCode + 2) = VMD_PUSH_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 3);
 
 				*(pbVMBlockCode + 14) = VM_ADD;
 
-				*(pbVMBlockCode + 15) = vPopMem32;
+				*(pbVMBlockCode + 15) = VMD_POP_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 16);
 
 				return 27;
@@ -1159,15 +1159,15 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 				BYTE bVMOpcode = VM_SUB;
 				if (onlyReturnLenght == TRUE) { return 30; }
 
-				*(pbVMBlockCode) = vPushImm32;
+				*(pbVMBlockCode) = VMD_PUSH_IMM32;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 
-				*(pbVMBlockCode + 5) = vPushMem32;
+				*(pbVMBlockCode + 5) = VMD_PUSH_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 6);
 
 				*(pbVMBlockCode + 17) = VM_ADD;
 
-				*(pbVMBlockCode + 18) = vPopMem32;
+				*(pbVMBlockCode + 18) = VMD_POP_MEM32;
 				FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 19);
 				return 30;
 			}
