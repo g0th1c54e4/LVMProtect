@@ -92,7 +92,7 @@ int __cdecl main() {
 	//CHAR szTargetFilePath[MAX_PATH] = { 0 };
 	CHAR szTargetFilePath[MAX_PATH] = "C:\\Users\\LingMo\\Desktop\\LMStub\\LVMProtect\\tmp.exe";
 	//cin >> szTargetFilePath;
-	cout << hex << endl;
+	cout << hex << uppercase << endl;
 	if (PrePacker(szTargetFilePath)) {
 		cout << "[+]程序加壳成功。" << endl;
 	}
@@ -541,7 +541,7 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
-	conDisasm.Options = MasmSyntax;
+	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	PIMAGE_DOS_HEADER pDos = (PIMAGE_DOS_HEADER)lpBuffer;
 	PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD64)lpBuffer + pDos->e_lfanew);
 	while (address < (BYTE*)(qwEndAddress - LVMPROTECT_BEGIN_SIGNATURE_SIZE + 1)) {
@@ -550,8 +550,8 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 			dwVMBlockSize = 0;
 			static int count = 0;
 			count += 1;
-			cout << " 发现第" << count << "块VMBlock" << endl;
-			cout << "________*VM起始标志*__" << endl;
+			cout << " 发现第" << count << "块VMBlock!" << endl;
+			cout << "_____________________________________" << endl;
 			INT len = 0, Error = 0;
 			conDisasm.EIP = (DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 			conDisasm.VirtualAddr = (DWORD64)address - (DWORD64)lpBuffer + (DWORD64)pNt->OptionalHeader.ImageBase + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
@@ -560,11 +560,11 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 				if (len != UNKNOWN_OPCODE) {
 					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
 						//发现VM终止标志
-						cout << "--------*VM终止标志*--" << endl;
+						cout << "_____________________________________" << endl;
 						
 						DWORD dwOriginBlockSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
 						cout << "        原始代码区域的大小为: 0x" << dwOriginBlockSize << " Bytes" << endl;
-						cout << "        VM虚拟化后的大小为: 0x" << dwVMBlockSize << " Bytes" << endl << endl;
+						cout << "        VM虚拟化后的大小为: 0x" << dwVMBlockSize << " Bytes" << endl << endl << endl;
 						
 						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
 						dwAllVMBlockSize += dwVMBlockSize;
@@ -574,7 +574,7 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
 					dwVMBlockSize += dwVMOpcodeLen;
 
-					cout << "|" << conDisasm.CompleteInstr << "                 原始长度: 0x" << len << "  虚拟化长度: 0x" << dwVMOpcodeLen << endl;
+					cout << "|0x" << conDisasm.VirtualAddr << " | " << conDisasm.CompleteInstr << "              VirtualSize: 0x" << dwVMOpcodeLen << " Bytes" << endl;
 					conDisasm.EIP = conDisasm.EIP + len;
 					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 				}
@@ -601,7 +601,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 
 		DISASM conDisasm = { 0 };
 		conDisasm.Archi = !bFileType;
-		conDisasm.Options = MasmSyntax;
+		conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 		while (address < (BYTE*)(qwEndAddress - LVMPROTECT_BEGIN_SIGNATURE_SIZE + 1)) {
 			if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 				//---------------------------------------
