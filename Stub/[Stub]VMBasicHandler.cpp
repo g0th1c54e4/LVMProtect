@@ -230,14 +230,14 @@ VOID WINAPI VMPushMem32(){
 		xor ecx, ecx
 		
 		xor eax, eax
-		movzx eax, byte ptr[edi]
-		add edi, 1
+		mov eax, dword ptr[edi]
+		add edi, 4
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
 
 		xor eax, eax
-		movzx eax, byte ptr[edi]
-		add edi, 1
+		mov eax, dword ptr[edi]
+		add edi, 4
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
 
@@ -247,11 +247,12 @@ VOID WINAPI VMPushMem32(){
 		add ecx, dword ptr[edi] //此时ecx = reg2 * Scale + Displacement
 		add edi, 4
 		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+		//注意:edx此时还是地址，不是地址中的数据
 
 		//暂时不判断段寄存器(默认DS段寄存器)
 		add edi, 1
 
-		push edx
+		push dword ptr[edx]
 		jmp VMCheckESP
 	}
 }
@@ -295,14 +296,14 @@ VOID WINAPI VMPopMem32() {
 		xor ecx, ecx
 
 		xor eax, eax
-		movzx eax, byte ptr[edi]
-		add edi, 1
+		mov eax, dword ptr[edi]
+		add edi, 4
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
 
 		xor eax, eax
-		movzx eax, byte ptr[edi]
-		add edi, 1
+		mov eax, dword ptr[edi]
+		add edi, 4
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
 
