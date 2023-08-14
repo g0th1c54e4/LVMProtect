@@ -282,6 +282,29 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			return 3;
 		}
 	}
+
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "call") == 0) {
+		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
+			BYTE bVMOpcode = VM_CALL;
+			if (onlyReturnLenght == TRUE) { return 3; }
+
+
+			return 3;
+		}
+		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
+			BYTE bVMOpcode = VM_CALL;
+			if (onlyReturnLenght == TRUE) { return 19; }
+
+			return 19;
+		}
+		if (pConDisasm->Operand1.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
+			BYTE bVMOpcode = VM_CALL;
+			if (onlyReturnLenght == TRUE) { return 6; }
+
+			return 6;
+		}
+
+	}
 	return 0;
 }
 

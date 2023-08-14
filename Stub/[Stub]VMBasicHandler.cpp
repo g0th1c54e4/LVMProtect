@@ -162,6 +162,8 @@ VOID WINAPI VMRetn() {
 		mov ax, word ptr[edi]
 		add edi, 2
 		mov ebx, dword ptr[ebp]
+
+		mov dword ptr[ebp + eax], ebx
 		add ebp, eax
 
 		push ebx //—π»Î∑µªÿµÿ÷∑
@@ -175,7 +177,6 @@ VOID WINAPI VMRetn() {
 		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
 		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
 		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
-
 		pop eax
 		pop ebx
 		pop ecx
@@ -185,6 +186,7 @@ VOID WINAPI VMRetn() {
 		pop ebp
 		popfd
 		pop esp
+
 		retn
 	}
 }
