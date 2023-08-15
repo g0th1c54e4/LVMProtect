@@ -196,7 +196,38 @@ VOID WINAPI vPopMem32() { //如果失败就按照书上说的，全部参数换成DWORD型
 _declspec(naked)
 VOID WINAPI vCall() {
 	_asm {
-		//TODO
+		nop
+		pop eax //eax是返回地址
+		pop ebx //ebx是跳转地址
+
+		sub ebp, 8
+		mov dword ptr[ebp], ebx
+		mov dword ptr[ebp + 4], eax
+
+		//push eax
+		//push ebx
+
+		push ebp //压入原始栈指针
+
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
+		pop eax
+		pop ebx
+		pop ecx
+		pop edx
+		pop esi
+		pop edi
+		pop ebp
+		popfd
+		pop esp
+		
+		ret
 	}
 }
 #endif

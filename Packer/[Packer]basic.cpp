@@ -331,3 +331,31 @@ DWORD WINAPI Align(DWORD dwAlignValue, DWORD Value) {
 	}
 	return ((Value / dwAlignValue) + 1) * dwAlignValue;
 }
+
+DWORD WINAPI FOAToRVA32(PIMAGE_NT_HEADERS32 pNt, DWORD targetFOA) {
+	if (targetFOA <= pNt->OptionalHeader.SizeOfHeaders) {
+		return targetFOA;
+	}
+	PIMAGE_SECTION_HEADER pFirstSec = IMAGE_FIRST_SECTION32(pNt);
+	for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
+		if (targetFOA >= pFirstSec[i].PointerToRawData && targetFOA <= pFirstSec[i].PointerToRawData + pFirstSec[i].SizeOfRawData) {
+			DWORD ret = (targetFOA - pFirstSec[i].PointerToRawData) + pFirstSec[i].VirtualAddress;
+			return ret;
+		}
+	}
+	return 0;
+}
+
+DWORD WINAPI FOAToRVA64(PIMAGE_NT_HEADERS64 pNt, DWORD targetFOA) {
+	if (targetFOA <= pNt->OptionalHeader.SizeOfHeaders) {
+		return targetFOA;
+	}
+	PIMAGE_SECTION_HEADER pFirstSec = IMAGE_FIRST_SECTION64(pNt);
+	for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
+		if (targetFOA >= pFirstSec[i].PointerToRawData && targetFOA <= pFirstSec[i].PointerToRawData + pFirstSec[i].SizeOfRawData) {
+			DWORD ret = (targetFOA - pFirstSec[i].PointerToRawData) + pFirstSec[i].VirtualAddress;
+			return ret;
+		}
+	}
+	return 0;
+}

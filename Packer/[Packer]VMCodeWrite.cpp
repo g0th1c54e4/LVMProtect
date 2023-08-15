@@ -1,5 +1,6 @@
 #include <Windows.h>
 #include "[Packer]VMCodeWrite.h"
+#include "[Packer]basic_define.h"
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
 
@@ -283,28 +284,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "call") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_CALL;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_CALL;
-			if (onlyReturnLenght == TRUE) { return 19; }
-
-			return 19;
-		}
-		if (pConDisasm->Operand1.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
-			BYTE bVMOpcode = VM_CALL;
-			if (onlyReturnLenght == TRUE) { return 6; }
-
-			return 6;
-		}
-
-	}
 	return 0;
 }
 
@@ -641,4 +620,94 @@ BYTE WINAPI GprGetRegOffset(Int64 gprValue) {
 		break;
 	}
 	return RegOffset;
+}
+
+DWORD WINAPI VMSpecialOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, PIMAGE_NT_HEADERS32 pNt, BOOL onlyReturnLenght) {
+	DWORD dwOperandNum = GetOperandNum(pConDisasm);//获取操作数数量
+	DWORD dwVMBlockCodeLen = 0;
+	switch (dwOperandNum) {
+	case 0://无操作数
+		dwVMBlockCodeLen = SpecialOpcode0OperandHandle(pConDisasm, pbVMBlockCode, dwVMBlockCodeVirtualAddress, dwOriginCodelen, lpVMBlockAreaBuffer, dwVMEntryAddr, pNt,onlyReturnLenght);
+		break;
+	case 1://单操作数
+		dwVMBlockCodeLen = SpecialOpcode1OperandHandle(pConDisasm, pbVMBlockCode, dwVMBlockCodeVirtualAddress, dwOriginCodelen, lpVMBlockAreaBuffer, dwVMEntryAddr, pNt, onlyReturnLenght);
+		break;
+	case 2://双操作数
+		dwVMBlockCodeLen = SpecialOpcode2OperandHandle(pConDisasm, pbVMBlockCode, dwVMBlockCodeVirtualAddress, dwOriginCodelen, lpVMBlockAreaBuffer, dwVMEntryAddr, pNt, onlyReturnLenght);
+		break;
+	}
+	return dwVMBlockCodeLen;
+}
+
+DWORD WINAPI SpecialOpcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, PIMAGE_NT_HEADERS32 pNt, BOOL onlyReturnLenght) {
+	
+	return 0;
+}
+DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, PIMAGE_NT_HEADERS32 pNt, BOOL onlyReturnLenght) {
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "call") == 0) {
+		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
+			BYTE bVMOpcode = VM_CALL;
+			BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
+			if (onlyReturnLenght == TRUE) { return 8 + sizeof(code_VMEntryStub); }
+			
+			*(pbVMBlockCode) = VMD_PUSH_REG32;
+			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+			*(pbVMBlockCode + 2) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 3) = (DWORD)(dwVMBlockCodeVirtualAddress + 8);
+
+			*(pbVMBlockCode + 7) = bVMOpcode;
+
+			*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 8 + sizeof(code_VMEntryStub));//字节码起始位置
+			*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
+			RtlCopyMemory((pbVMBlockCode + 8), code_VMEntryStub, sizeof(code_VMEntryStub));
+
+			return 8 + sizeof(code_VMEntryStub);
+		}
+		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
+			BYTE bVMOpcode = VM_CALL;
+			BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
+			if (onlyReturnLenght == TRUE) { return 24 + sizeof(code_VMEntryStub); }
+
+			*(pbVMBlockCode) = VMD_PUSH_MEM32;
+			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
+
+			*(pbVMBlockCode + 18) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 19) = (DWORD)(dwVMBlockCodeVirtualAddress + 24);
+
+			*(pbVMBlockCode + 23) = bVMOpcode;
+
+			*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 24 + sizeof(code_VMEntryStub)); //字节码起始位置
+			*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
+			RtlCopyMemory((pbVMBlockCode + 24), code_VMEntryStub, sizeof(code_VMEntryStub));
+
+			return 24 + sizeof(code_VMEntryStub);
+
+		}
+		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
+			BYTE bVMOpcode = VM_CALL;
+			BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
+			if (onlyReturnLenght == TRUE) { return 11 + sizeof(code_VMEntryStub); }
+
+			*(pbVMBlockCode + 0) = VMD_PUSH_IMM32;
+			
+			*(DWORD*)(pbVMBlockCode + 1) = FOAToRVA32(pNt, (DWORD)pConDisasm->Instruction.AddrValue - pNt->OptionalHeader.ImageBase) + pNt->OptionalHeader.ImageBase;
+
+			*(pbVMBlockCode + 5) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 6) = (DWORD)(dwVMBlockCodeVirtualAddress + 11);
+
+			*(pbVMBlockCode + 10) = bVMOpcode;
+
+			*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 11 + sizeof(code_VMEntryStub)); //字节码起始位置
+			*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
+			RtlCopyMemory((pbVMBlockCode + 11), code_VMEntryStub, sizeof(code_VMEntryStub));
+
+			return 11 + sizeof(code_VMEntryStub);
+		}
+
+	}
+	return 0;
+}
+DWORD WINAPI SpecialOpcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, PIMAGE_NT_HEADERS32 pNt, BOOL onlyReturnLenght) {
+	return 0;
 }
