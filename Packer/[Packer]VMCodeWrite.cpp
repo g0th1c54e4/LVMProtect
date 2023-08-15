@@ -691,7 +691,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 
 			*(pbVMBlockCode + 0) = VMD_PUSH_IMM32;
 			
-			*(DWORD*)(pbVMBlockCode + 1) = FOAToRVA32(pNt, (DWORD)pConDisasm->Instruction.AddrValue - pNt->OptionalHeader.ImageBase) + pNt->OptionalHeader.ImageBase;
+			//*(DWORD*)(pbVMBlockCode + 1) = FOAToRVA32(pNt, (DWORD)pConDisasm->Instruction.AddrValue - pNt->OptionalHeader.ImageBase) + pNt->OptionalHeader.ImageBase;
+			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.AddrValue;
 
 			*(pbVMBlockCode + 5) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 6) = (DWORD)(dwVMBlockCodeVirtualAddress + 11);

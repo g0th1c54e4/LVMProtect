@@ -197,17 +197,14 @@ _declspec(naked)
 VOID WINAPI vCall() {
 	_asm {
 		nop
-		pop eax //eax是返回地址
-		pop ebx //ebx是跳转地址
+		pop eax
+		pop ebx
 
 		sub ebp, 8
 		mov dword ptr[ebp], ebx
 		mov dword ptr[ebp + 4], eax
 
-		//push eax
-		//push ebx
-
-		push ebp //压入原始栈指针
+		push ebp
 
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]

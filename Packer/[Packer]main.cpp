@@ -554,7 +554,8 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 			cout << "_____________________________________" << endl;
 			INT len = 0, Error = 0;
 			conDisasm.EIP = (DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-			conDisasm.VirtualAddr = (DWORD64)address - (DWORD64)lpBuffer + (DWORD64)pNt->OptionalHeader.ImageBase + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+			
+			conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)((DWORD64)address - (DWORD64)lpBuffer) + LVMPROTECT_BEGIN_SIGNATURE_SIZE) + (DWORD64)pNt->OptionalHeader.ImageBase;
 			while ((!Error)) {
 				len = Disasm((LPDISASM)&conDisasm);
 				if (len != UNKNOWN_OPCODE) {
@@ -612,7 +613,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 				dwVMBlockCodeWriteOffset = 0;
 				INT len = 0, Error = 0;
 				conDisasm.EIP = (DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-				conDisasm.VirtualAddr = (DWORD64)address - (DWORD64)lpBuffer + (DWORD64)pNt->OptionalHeader.ImageBase + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)((DWORD64)address - (DWORD64)lpBuffer) + LVMPROTECT_BEGIN_SIGNATURE_SIZE) + (DWORD64)pNt->OptionalHeader.ImageBase;
 				while ((!Error)) {
 					len = Disasm((LPDISASM)&conDisasm);
 					if (len != UNKNOWN_OPCODE) {
