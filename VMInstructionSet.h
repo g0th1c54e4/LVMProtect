@@ -52,6 +52,7 @@
 #define VM_DEC 0x16
 #define VM_CALL 0x17
 #define VM_JMP 0x18
+#define VM_JMP_OFFSET 0x27
 
 //双操作数类型
 //#define VM_MOV 0x19

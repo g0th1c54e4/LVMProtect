@@ -1,8 +1,12 @@
 #include <Windows.h>
+
 #include "[Packer]VMCodeWrite.h"
 #include "[Packer]basic_define.h"
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
+
+#include <iostream>
+using namespace std;
 
 DWORD WINAPI VMOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
 	DWORD dwOperandNum = GetOperandNum(pConDisasm);//获取操作数数量
@@ -707,8 +711,87 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 
 	}
+
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "jmp") == 0) {
+		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
+			BYTE bVMOpcode = VM_JMP;
+			if (onlyReturnLenght == TRUE) { return 3; }
+
+			*(pbVMBlockCode) = VMD_PUSH_REG32;
+			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+
+			*(pbVMBlockCode + 2) = bVMOpcode;
+			//退出虚拟机再跳转
+			return 3;
+		}
+		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
+			BYTE bVMOpcode = VM_JMP;
+			if (onlyReturnLenght == TRUE) { return 19; }
+			*(pbVMBlockCode) = VMD_PUSH_MEM32;
+			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
+
+			*(pbVMBlockCode + 18) = bVMOpcode;
+			//退出虚拟机再跳转
+			return 19;
+		}
+		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE){
+			BYTE bVMOpcode = VM_JMP_OFFSET;
+			if (onlyReturnLenght == TRUE) { return 6; }
+			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
+
+
+			// pConDisasm->Instruction.AddrValue 目标跳转VA地址
+			// pConDisasm->VirtualAddr 当前地址
+			// dwOriginCodelen 当前地址的原始指令长度
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
+
+			*(pbVMBlockCode + 5) = bVMOpcode;
+			return 6;
+		}
+	}
 	return 0;
 }
 DWORD WINAPI SpecialOpcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, PIMAGE_NT_HEADERS32 pNt, BOOL onlyReturnLenght) {
 	return 0;
+}
+
+signed long WINAPI JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtualAddr, DWORD dwCurrentCodeLen) {
+	DISASM conDisasm = { 0 };
+	RtlCopyMemory(&conDisasm, conCurrentDisasm, sizeof(DISASM));
+	signed long dwOffset = 0;//返回值
+	
+	DWORD64 qwCurrenDisasmEIP = conDisasm.EIP + dwCurrentCodeLen;
+	DWORD dwCurrenDisasmtVirtualAddr = conDisasm.VirtualAddr + dwCurrentCodeLen;
+	signed long dwSubValue = dwTargetVirtualAddr - dwCurrenDisasmtVirtualAddr;
+	DWORD64 qwTargetDisasmEIP = qwCurrenDisasmEIP + dwSubValue;
+
+	INT len = 0, Error = 0;
+	conDisasm.EIP = min(qwCurrenDisasmEIP, qwTargetDisasmEIP);
+	conDisasm.VirtualAddr = min(dwCurrenDisasmtVirtualAddr, dwTargetVirtualAddr);
+	while ((!Error)) {
+		len = Disasm(&conDisasm);
+		if (len != UNKNOWN_OPCODE) {
+			if (conDisasm.VirtualAddr == max(dwCurrenDisasmtVirtualAddr, dwTargetVirtualAddr)) {
+				break;
+			}
+			DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
+			DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
+			dwOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen;
+
+			//cout << "DEBUG   [" << conDisasm.CompleteInstr << "]" << endl;
+			conDisasm.EIP = conDisasm.EIP + len;
+			conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
+		}
+		else {
+			Error = 1;
+		}
+	}
+	if (dwTargetVirtualAddr > dwCurrenDisasmtVirtualAddr) {
+		return dwOffset;
+	}
+	else {
+		return -dwOffset;
+	}
 }

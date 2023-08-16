@@ -166,7 +166,7 @@ VOID WINAPI VMRetn() {
 		mov dword ptr[ebp + eax], ebx
 		add ebp, eax
 
-		push ebx //压入返回地址
+		push ebx //压入返回地址 可以省略?
 		push ebp //压入原始栈指针
 
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]

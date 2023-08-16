@@ -11,6 +11,7 @@ extern VOID WINAPI VMDispatcher();
 #ifdef _WIN64
 extern "C" {
 	VOID WINAPI vJmp();
+	VOID WINAPI vJmpOffset();
 	VOID WINAPI vAdd();
 	VOID WINAPI vSub();
 	VOID WINAPI vInc();
@@ -44,6 +45,7 @@ extern "C" {
 }
 #else
 VOID WINAPI vJmp();
+VOID WINAPI vJmpOffset();
 VOID WINAPI vAdd();
 VOID WINAPI vSub();
 VOID WINAPI vInc();
@@ -78,6 +80,7 @@ VOID WINAPI vCall();
 
 extern VOID WINAPI VMNormalHandlerInit() {
 	JumpTable[VM_JMP] = (DWORD)vJmp;
+	JumpTable[VM_JMP_OFFSET] = (DWORD)vJmpOffset;
 	JumpTable[VM_PUSH] = (DWORD)vPush;
 	JumpTable[VM_ADD] = (DWORD)vAdd;
 	JumpTable[VM_SUB] = (DWORD)vSub;
@@ -93,8 +96,44 @@ extern VOID WINAPI VMNormalHandlerInit() {
 _declspec(naked)
 VOID WINAPI vJmp() {
 	_asm {
-		pop eax //此时eax是将要跳转的地址
-		//未完
+		pop eax //此时eax是要跳转的地址
+
+		sub ebp, 4
+		mov dword ptr[ebp], eax
+
+		push ebp
+
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
+		pop eax
+		pop ebx
+		pop ecx
+		pop edx
+		pop esi
+		pop edi
+		pop ebp
+		popfd
+		pop esp
+
+		ret
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJmpOffset() {
+	_asm {
+		pop eax //此时eax是要跳转的偏移地址
+		add edi, eax
+
+		jmp VMDispatcher
 	}
 }
 #endif
