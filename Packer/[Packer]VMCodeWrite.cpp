@@ -757,7 +757,7 @@ DWORD WINAPI SpecialOpcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	return 0;
 }
 
-signed long WINAPI JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtualAddr, DWORD dwCurrentCodeLen) {
+DWORD WINAPI JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtualAddr, DWORD dwCurrentCodeLen) {
 	DISASM conDisasm = { 0 };
 	RtlCopyMemory(&conDisasm, conCurrentDisasm, sizeof(DISASM));
 	signed long dwOffset = 0;//返回值
@@ -780,7 +780,6 @@ signed long WINAPI JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTarge
 			DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
 			dwOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen;
 
-			//cout << "DEBUG   [" << conDisasm.CompleteInstr << "]" << endl;
 			conDisasm.EIP = conDisasm.EIP + len;
 			conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 		}
