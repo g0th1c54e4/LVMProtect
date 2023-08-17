@@ -527,6 +527,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		}
 	}
 	// ----------------------
+	/*
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "test") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
@@ -553,6 +554,7 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			}
 		}
 	}
+	*/
 	return 0;
 }
 
