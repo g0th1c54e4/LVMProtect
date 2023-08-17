@@ -166,7 +166,6 @@ VOID WINAPI VMRetn() {
 		mov dword ptr[ebp + eax], ebx
 		add ebp, eax
 
-		push ebx //压入返回地址 可以省略?
 		push ebp //压入原始栈指针
 
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
@@ -230,7 +229,7 @@ VOID WINAPI VMPushMem32(){
 	_asm {
 		xor edx, edx
 		xor ecx, ecx
-		
+
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		add edi, 4
@@ -251,10 +250,22 @@ VOID WINAPI VMPushMem32(){
 		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
 		//注意:edx此时还是地址，不是地址中的数据
 
-		//暂时不判断段寄存器(默认DS段寄存器)
+		xor eax, eax
+		movzx eax, byte ptr[edi]
 		add edi, 1
-
+		cmp eax, FSSecReg
+		je FS_MODE
+		cmp eax, GSSecReg
+		je GS_MODE
 		push dword ptr[edx]
+		jmp VMCheckESP
+
+		FS_MODE:
+		push dword ptr fs:[edx]
+		jmp VMCheckESP
+
+		GS_MODE :
+		push dword ptr gs:[edx]
 		jmp VMCheckESP
 	}
 }
@@ -316,10 +327,22 @@ VOID WINAPI VMPopMem32() {
 		add edi, 4
 		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
 
-		//暂时不判断段寄存器(默认DS段寄存器)
+		xor eax, eax
+		movzx eax, byte ptr[edi]
 		add edi, 1
-
+		cmp eax, FSSecReg
+		je FS_MODE
+		cmp eax, GSSecReg
+		je GS_MODE
 		pop dword ptr[edx]
+		jmp VMCheckESP
+
+		FS_MODE:
+		pop dword ptr fs:[edx]
+		jmp VMCheckESP
+
+		GS_MODE:
+		pop dword ptr gs:[edx]
 		jmp VMCheckESP
 	}
 }

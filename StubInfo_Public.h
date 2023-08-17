@@ -24,12 +24,13 @@ typedef struct _SHARE_INFO {
 #define VM_CONTEXT_EFLAGS_OFFSET 0x1C
 #define VM_CONTEXT_ESP 0x20 //读取ebp真实寄存器，所以对于esp的读写应该是对ebp真实寄存器而不是VMContext来操作
 
-#define ESSecReg 0x1
-#define DSSecReg 0x2
+//  只判断FS和GS
+//#define ESSecReg 0x1
+//#define DSSecReg 0x2
 #define FSSecReg 0x4
 #define GSSecReg 0x8
-#define CSSecReg 0x10
-#define SSSecReg 0x20
+//#define CSSecReg 0x10
+//#define SSSecReg 0x20
 
 /*
 typedef struct _VM_CONTEXT32 {

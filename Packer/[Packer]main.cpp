@@ -574,11 +574,15 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 
 					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
 					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
+					DWORD dwVMUnknownOpcodeLen = 0;
+					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
+						dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, NULL, NULL, NULL, len, TRUE);
+					}
 
-					dwVMBlockSize += dwVMOpcodeLen;
-					dwVMBlockSize += dwVMSpecialOpcodeLen;
+					dwVMBlockSize += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
+					
 
-					cout << "|0x" << conDisasm.VirtualAddr << " | " << conDisasm.CompleteInstr << "              VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen << " Bytes" << endl;
+					cout << "|0x" << conDisasm.VirtualAddr << " | " << conDisasm.CompleteInstr << "              VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << endl;
 					conDisasm.EIP = conDisasm.EIP + len;
 					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 				}
@@ -643,9 +647,13 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 						DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, pbvmCode, FALSE); //指令虚拟化后的长度
 						DWORD dwVMBlockCodeVirtualAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)pbvmCode - lpBuffer)) + pNt->OptionalHeader.ImageBase; //字节码指针的VA
 						DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, pbvmCode, dwVMBlockCodeVirtualAddr, len, lpVMBlockAreaBuffer, dwVMEntryAddress, pNt, FALSE);//特殊指令所构建的代码占用的字节数(包括VMOpcode)
+						
+						DWORD dwVMUnknownOpcodeLen = 0;
+						if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
+							dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, pbvmCode, dwVMEntryAddress, dwVMBlockCodeVirtualAddr, len, FALSE);
+						}
 
-						dwVMBlockCodeWriteOffset += dwVMOpcodeLen;
-						dwVMBlockCodeWriteOffset += dwVMSpecialOpcodeLen;
+						dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
 						
 						conDisasm.EIP = conDisasm.EIP + len;
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;

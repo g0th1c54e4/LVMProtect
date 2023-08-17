@@ -38,6 +38,7 @@ DWORD WINAPI GetOperandNum(DISASM* pConDisasm) {
 
 //无操作数
 DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
+	/*
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushad") == 0) {
 		BYTE bVMOpcode = VM_PUSHAD;
 		if (onlyReturnLenght == TRUE) { return 1; }
@@ -62,6 +63,7 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		*(pbVMBlockCode) = bVMOpcode;
 		return 1;
 	}
+	*/
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "nop") == 0) {
 		BYTE bVMOpcode = VM_NOP;
 		if (onlyReturnLenght == TRUE) { return 1; }
@@ -778,7 +780,14 @@ DWORD WINAPI JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtu
 			}
 			DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
 			DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
-			dwOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen;
+			
+			if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
+				//不可模拟指令
+				dwOffset += VMUnknownOpcodeProcessor(&conDisasm, NULL, NULL, NULL, len, TRUE);
+			}
+			else {
+				dwOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen;
+			}
 
 			conDisasm.EIP = conDisasm.EIP + len;
 			conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
@@ -793,4 +802,25 @@ DWORD WINAPI JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtu
 	else {
 		return -dwOffset;
 	}
+}
+
+DWORD WINAPI VMUnknownOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMEntryAddr, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, BOOL onlyReturnLenght){
+	BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
+	if (onlyReturnLenght == TRUE) { return (11 + sizeof(code_VMEntryStub) + dwOriginCodelen + 1); }
+
+	*(pbVMBlockCode) = VMD_PUSH_IMM32;
+	*(DWORD*)(pbVMBlockCode + 1) = (DWORD)(dwVMBlockCodeVirtualAddress + 11 + sizeof(code_VMEntryStub)); //要跳转的地址
+
+	*(pbVMBlockCode + 5) = VMD_PUSH_IMM32;
+	*(DWORD*)(pbVMBlockCode + 6) = (DWORD)(dwVMBlockCodeVirtualAddress + 11); //返回地址
+
+	*(pbVMBlockCode + 10) = VM_CALL;  //VM_UNKNOWNOPCODE
+
+	*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 11 + sizeof(code_VMEntryStub) + dwOriginCodelen + 1); //指示字节码的位置
+	*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
+	RtlCopyMemory((pbVMBlockCode + 11), code_VMEntryStub, sizeof(code_VMEntryStub));
+	memcpy((LPVOID)(pbVMBlockCode + 11 + sizeof(code_VMEntryStub)), (LPVOID)pConDisasm->EIP, dwOriginCodelen);
+	*(pbVMBlockCode + 11 + sizeof(code_VMEntryStub) + dwOriginCodelen) = 0xC3;
+
+	return (11 + sizeof(code_VMEntryStub) + dwOriginCodelen + 1);
 }

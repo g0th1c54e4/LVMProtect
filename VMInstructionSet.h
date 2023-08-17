@@ -32,6 +32,7 @@
 #define VM_PUSHFD 0x09
 #define VM_POPFD 0x0A
 #define VM_NOP 0x0B
+
 #define VM_CLC 0x0C
 #define VM_STC 0x0D
 #define VM_CMC 0x0E
@@ -50,9 +51,38 @@
 
 #define VM_INC 0x15
 #define VM_DEC 0x16
+
 #define VM_CALL 0x17
-#define VM_JMP 0x18
-#define VM_JMP_OFFSET 0x27
+#define VM_JMP 0x18 //退出虚拟机的跳转
+#define VM_JMP_OFFSET 0x27 //字节码VM_EIP转移
+#define VM_JO 0x28
+#define VM_JNO 0x29
+#define VM_JB 0x2A
+//   JB/JC/JNAE
+#define VM_JAE 0x2B
+//   JAE/JNB/JNC
+#define VM_JE 0x2C
+//   JE/JZ
+#define VM_JNE 0x2D
+//   JNE/JNZ
+#define VM_JBE 0x2E
+//   JBE/JNA
+#define VM_JA 0x2F
+//   JA/JNBE
+#define VM_JS 0x30
+#define VM_JNS 0x31
+#define VM_JP 0x32
+//   JP/JPE
+#define VM_JNP 0x33
+//   JNP/JPO
+#define VM_JL 0x34
+//   JL/JNGE
+#define VM_JGE 0x35
+//   JGE/JNL
+#define VM_JLE 0x36
+//   JLE/JNG
+#define VM_JG 0x37
+//   JG/JNLE
 
 //双操作数类型
 //#define VM_MOV 0x19
@@ -66,5 +96,12 @@
 #define VM_CMP 0x22
 #define VM_AND 0x23
 #define VM_XOR 0x24
-//多操作数类型
+
+#define VM_MOVSX 0x38
+#define VM_MOVZX 0x39
+
+//#define VM_UNKNOWNOPCODE 0x39
+//未被模拟的指令(采取与vCall一样的做法)
+
+
 #endif
