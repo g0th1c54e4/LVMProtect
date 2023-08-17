@@ -77,6 +77,9 @@ VOID WINAPI vPopMem32();
 VOID WINAPI vPopReg32();
 VOID WINAPI vCall();
 
+VOID WINAPI vJe();
+VOID WINAPI vJne();
+
 #endif
 
 VOID WINAPI VMNormalHandlerInit() {
@@ -98,7 +101,8 @@ VOID WINAPI VMNormalHandlerInit() {
 	JumpTable[VM_CLI] = (DWORD)vCli;
 	JumpTable[VM_STI] = (DWORD)vSti;
 
-
+	JumpTable[VM_JE] = (DWORD)vJe;
+	JumpTable[VM_JNE] = (DWORD)vJne;
 	return;
 }
 
@@ -151,6 +155,49 @@ VOID WINAPI vJmpOffset() {
 
 #ifndef _WIN64
 _declspec(naked)
+VOID WINAPI vJe() {
+	_asm {
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+
+		xor ebx, ebx
+		cmove ebx, dword ptr[esp]
+		add esp, 4
+		add edi, ebx
+
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJne() {
+	_asm {
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+
+		xor ebx, ebx
+		cmovne ebx, dword ptr[esp]
+		add esp, 4
+
+		add edi, ebx
+
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+
+#ifndef _WIN64
+_declspec(naked)
 VOID WINAPI vAdd() {
 	_asm {
 		pop eax
@@ -200,10 +247,10 @@ VOID WINAPI vPopReg32() { //如果失败就按照书上说的，全部参数换成DWORD型
 		pop ebx //此时ebx是reg_offset
 		cmp ebx, VM_CONTEXT_ESP
 		je IsEsp
-		mov dword ptr[esi + ebx], ecx
+		mov dword ptr[esi + ebx], eax
 		jmp VMDispatcher
 		IsEsp:
-		mov ebp, ecx
+		mov ebp, eax
 		jmp VMDispatcher
 	}
 }
