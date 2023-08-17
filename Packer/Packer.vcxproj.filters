@@ -24,6 +24,9 @@
     <ClCompile Include="[Packer]VMCodeWrite.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="[Packer]BeaEngine_Asm.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\StubInfo_Public.h">
@@ -39,6 +42,9 @@
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="[Packer]VM.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="[Packer]BeaEngine_Asm.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>

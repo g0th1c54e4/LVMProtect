@@ -7,6 +7,8 @@
 #include "[Packer]VM.h"
 #include "../StubInfo_Public.h"
 #include "../VMInstructionSet.h"
+#include "[Packer]BeaEngine_Asm.h"
+
 using namespace std;
 
 DWORD g_dwStubSize32 = 0;//32位壳程序的文件大小
@@ -163,7 +165,11 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 			CloseHandle(hFile);
 			return FALSE;
 		}
-		GetAllVMBlockSize32((DWORD64)lpBuffer, (DWORD64)lpBuffer, (DWORD64)lpBuffer + dwFileSize, bFileType, g_dwAllVMBlockSize);
+		//GetAllVMBlockSize32((DWORD64)lpBuffer, (DWORD64)lpBuffer, (DWORD64)lpBuffer + dwFileSize, bFileType, g_dwAllVMBlockSize);
+		
+		PIMAGE_SECTION_HEADER pText = GetSectionData32(pNt, ".text");
+		GetAllVMBlockSize32New((DWORD64)lpBuffer + pText->PointerToRawData, pText->SizeOfRawData, (DWORD64)lpBuffer, (DWORD64)lpBuffer + dwFileSize, bFileType, g_dwAllVMBlockSize);
+		
 		dwFileAlignValue = pNt->OptionalHeader.FileAlignment;
 		HeapFree(GetProcessHeap(), NULL, lpBuffer);
 	}//------------------------------------------
@@ -562,11 +568,11 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
 						//发现VM终止标志
 						cout << "_____________________________________" << endl;
-						
+
 						DWORD dwOriginBlockSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
 						cout << "        原始代码区域的大小为: 0x" << dwOriginBlockSize << " Bytes" << endl;
 						cout << "        VM虚拟化后的大小为: 0x" << dwVMBlockSize << " Bytes" << endl << endl << endl;
-						
+
 						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
 						dwAllVMBlockSize += dwVMBlockSize;
 						break;
@@ -580,7 +586,7 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 					}
 
 					dwVMBlockSize += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-					
+
 
 					cout << "|0x" << conDisasm.VirtualAddr << " | " << conDisasm.CompleteInstr << "              VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << endl;
 					conDisasm.EIP = conDisasm.EIP + len;
@@ -589,7 +595,7 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 				else {
 					Error = 1;
 				}
-			};
+			}
 			//---------------------------------------
 			address += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 		}
@@ -671,3 +677,81 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 		}
 }
 
+
+VOID WINAPI GetAllVMBlockSize32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize) {
+	cout << endl;
+	BYTE* address = (BYTE*)(qwSectionStartAddress);
+	DWORD dwVMBlockSize = 0;
+
+	DISASM conDisasm = { 0 };
+	conDisasm.Archi = !bFileType;
+	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
+	PIMAGE_DOS_HEADER pDos = (PIMAGE_DOS_HEADER)lpBuffer;
+	PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD64)lpBuffer + pDos->e_lfanew);
+	while (address < (BYTE*)(qwEndAddress - LVMPROTECT_BEGIN_SIGNATURE_SIZE + 1)) {
+		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+			DWORD64 qwFuncHeadAddr = FindSDKFunctionHead((DWORD64)address, qwSectionStartAddress, dwSectionSize, (DWORD64)address, bFileType);
+			DWORD64 qwFuncTailAddr = FindSDKFunctionTail((DWORD64)address, dwSectionSize, bFileType);
+			
+			dwVMBlockSize = 0;
+			static int count = 0;
+			count += 1;
+			cout << " 发现第" << count << "块VMBlock!" << endl;
+			cout << "_____________________________________" << endl;
+
+			conDisasm.EIP = qwFuncHeadAddr;
+			conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)(qwFuncHeadAddr - (DWORD64)lpBuffer)) + (DWORD64)pNt->OptionalHeader.ImageBase;
+			INT len = 0, Error = 0;
+			while ((!Error)) {
+				len = Disasm((LPDISASM)&conDisasm);
+				if (len != UNKNOWN_OPCODE) {
+					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+						continue;
+					}
+					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
+						continue;
+					}
+					if (conDisasm.EIP == qwFuncTailAddr) {
+						cout << "_____________________________________" << endl;
+
+						DWORD dwOriginBlockSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
+						cout << "        原始代码区域的大小为: 0x" << dwOriginBlockSize << " Bytes" << endl;
+						cout << "        VM虚拟化后的大小为: 0x" << dwVMBlockSize << " Bytes" << endl << endl << endl;
+
+						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
+						dwAllVMBlockSize += dwVMBlockSize;
+						break;
+					}
+					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
+					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
+					DWORD dwVMUnknownOpcodeLen = 0;
+					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
+						dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, NULL, NULL, NULL, len, TRUE);
+					}
+
+					dwVMBlockSize += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
+					cout << "|0x" << conDisasm.VirtualAddr << " | " << conDisasm.CompleteInstr << "              VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << endl;
+
+					conDisasm.EIP = conDisasm.EIP + len;
+					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
+				}
+				else {
+					Error = 1;
+				}
+			}
+			address += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+		}
+		else {
+			address++;
+		}
+	}
+}
+
+
+VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA) {
+
+}

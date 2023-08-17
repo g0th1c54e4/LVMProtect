@@ -141,7 +141,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
 
 			*(pbVMBlockCode + 2) = bVMOpcode;
-			//VM_PUSH要做的工作:从VM栈中取出第一个数据，通过ebp寄存器压栈真实栈
 			return 3;
 		}
 		if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
@@ -152,7 +151,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			FillMemParam(&pConDisasm->Operand2, pbVMBlockCode + 1);
 
 			*(pbVMBlockCode + 18) = bVMOpcode;
-			//VM_PUSH要做的工作:从VM栈中取出第一个数据，通过ebp寄存器压栈真实栈
 			return 19;
 		}
 		if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
@@ -163,7 +161,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 
 			*(pbVMBlockCode + 5) = bVMOpcode;
-			//VM_PUSH要做的工作:从VM栈中取出第一个数据，通过ebp寄存器压栈真实栈
 			return 6;
 		}
 	}
@@ -176,9 +173,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-			//VM_POP_REG32要做的工作：(此时VM栈的第一个数据是reg_offset)
-			//先通过ebp寄存器取出数据
-			//结合esi寄存器和reg_offset来获取要pop的真实寄存器，把数据写进去
 			*(pbVMBlockCode + 5) = bVMOpcode;
 			return 6;
 		}
@@ -198,9 +192,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			*(DWORD*)(pbVMBlockCode + 21) = (DWORD)pConDisasm->Operand1.SegmentReg;
 
 			*(pbVMBlockCode + 25) = bVMOpcode;
-			//VM_POP_MEM32要做的工作：
-			//先通过ebp寄存器取出数据
-			//结合传入的内存信息来计算要pop的内存地址，把数据写进去
 			return 26;
 		}
 	}
@@ -219,8 +210,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 
 			*(pbVMBlockCode + 8) = VMD_POP_REG32;
 			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-			//VM_INC要做的工作：
-			//取出VM栈的前两个数据并将数据相加，相加结果保存到VM栈里第一个数据
 			return 10;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
@@ -237,8 +226,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 
 			*(pbVMBlockCode + 24) = VMD_POP_MEM32;
 			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 25);
-			//VM_INC要做的工作：
-			//取出VM栈的前两个数据并将数据相加，相加结果保存到VM栈里第一个数据
 			return 42;
 		}
 	}
@@ -256,8 +243,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 
 			*(pbVMBlockCode + 8) = VMD_POP_REG32;
 			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-			//VM_DEC要做的工作：
-			//取出VM栈的前两个数据并将数据相减，相减结果保存到VM栈里第一个数据
 			return 10;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
@@ -274,8 +259,6 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 
 			*(pbVMBlockCode + 24) = VMD_POP_MEM32;
 			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 25);
-			//VM_DEC要做的工作：
-			//取出VM栈的前两个数据并将数据相减，相减结果保存到VM栈里第一个数据
 			return 42;
 		}
 	}
@@ -740,11 +723,7 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			BYTE bVMOpcode = VM_JMP_OFFSET;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
-
-
-			// pConDisasm->Instruction.AddrValue 目标跳转VA地址
-			// pConDisasm->VirtualAddr 当前地址
-			// dwOriginCodelen 当前地址的原始指令长度
+			
 			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
@@ -814,7 +793,7 @@ DWORD WINAPI VMUnknownOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, D
 	*(pbVMBlockCode + 5) = VMD_PUSH_IMM32;
 	*(DWORD*)(pbVMBlockCode + 6) = (DWORD)(dwVMBlockCodeVirtualAddress + 11); //返回地址
 
-	*(pbVMBlockCode + 10) = VM_CALL;  //VM_UNKNOWNOPCODE
+	*(pbVMBlockCode + 10) = VM_CALL;
 
 	*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 11 + sizeof(code_VMEntryStub) + dwOriginCodelen + 1); //指示字节码的位置
 	*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
