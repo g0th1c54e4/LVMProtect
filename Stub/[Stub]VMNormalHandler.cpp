@@ -77,9 +77,6 @@ VOID WINAPI vPopMem32();
 VOID WINAPI vPopReg32();
 VOID WINAPI vCall();
 
-VOID WINAPI vUnknownOpCode();
-
-
 #endif
 
 VOID WINAPI VMNormalHandlerInit() {
@@ -100,8 +97,6 @@ VOID WINAPI VMNormalHandlerInit() {
 	JumpTable[VM_STD] = (DWORD)vStd;
 	JumpTable[VM_CLI] = (DWORD)vCli;
 	JumpTable[VM_STI] = (DWORD)vSti;
-
-	//JumpTable[VM_UNKNOWNOPCODE] = (DWORD)vUnknownOpCode;
 
 
 	return;
@@ -232,15 +227,28 @@ VOID WINAPI vPopMem32() { //如果失败就按照书上说的，全部参数换成DWORD型
 
 		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
 
-		//暂时不判断段寄存器(默认DS段寄存器)
-
+		mov eax, dword ptr[esp]
 		add esp, 0x10
-
+		cmp eax, FSSecReg
+		je FS_MODE
+		cmp eax, GSSecReg
+		je GS_MODE
 		xor eax, eax
 		mov eax, dword ptr[ebp]
 		add ebp, 4
 		mov dword ptr[edx], eax
-
+		jmp VMDispatcher
+		FS_MODE:
+		xor eax, eax
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr fs:[edx], eax
+		jmp VMDispatcher
+		GS_MODE:
+		xor eax, eax
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr gs:[edx], eax
 		jmp VMDispatcher
 	}
 }
@@ -291,42 +299,6 @@ VOID WINAPI vNop() {
 	}
 }
 #endif
-
-/*
-#ifndef _WIN64
-_declspec(naked)
-VOID WINAPI vUnknownOpCode() {
-	_asm {
-		pop eax
-
-		sub ebp, 4
-		mov dword ptr[ebp], eax
-
-		push ebp
-
-		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
-		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
-		pop eax
-		pop ebx
-		pop ecx
-		pop edx
-		pop esi
-		pop edi
-		pop ebp
-		popfd
-		pop esp
-
-		ret
-	}
-}
-#endif
-*/
 
 #ifndef _WIN64
 _declspec(naked)

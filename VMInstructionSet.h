@@ -100,8 +100,7 @@
 #define VM_MOVSX 0x38
 #define VM_MOVZX 0x39
 
-//#define VM_UNKNOWNOPCODE 0x39
-//未被模拟的指令(采取与vCall一样的做法)
+
 
 
 #endif
