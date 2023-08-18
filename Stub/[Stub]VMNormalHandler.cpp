@@ -157,16 +157,16 @@ VOID WINAPI vJmpOffset() {
 _declspec(naked)
 VOID WINAPI vJe() {
 	_asm {
+		xor eax, eax
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
-
-		xor ebx, ebx
-		cmove ebx, dword ptr[esp]
-		add esp, 4
-		add edi, ebx
+		
+		cmove eax, dword ptr[esp]
 
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+		add edi, eax
 
 		jmp VMDispatcher
 	}
@@ -178,17 +178,15 @@ VOID WINAPI vJe() {
 _declspec(naked)
 VOID WINAPI vJne() {
 	_asm {
+		xor eax, eax
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
-
-		xor ebx, ebx
-		cmovne ebx, dword ptr[esp]
-		add esp, 4
-
-		add edi, ebx
-
+		cmovne eax, dword ptr[esp]
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
 
 		jmp VMDispatcher
 	}
@@ -202,7 +200,11 @@ VOID WINAPI vAdd() {
 	_asm {
 		pop eax
 		pop ebx
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
 		add eax, ebx
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		push eax
 		jmp VMDispatcher
 	}
@@ -216,7 +218,12 @@ VOID WINAPI vSub() {
 		pop eax //瓜受方
 		pop ebx //受方
 
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
 		sub eax, ebx
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+
 		push eax
 
 		jmp VMDispatcher
@@ -351,13 +358,11 @@ VOID WINAPI vNop() {
 _declspec(naked)
 VOID WINAPI vClc () {
 	_asm {
-		pushfd
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
 		clc
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
 		jmp VMDispatcher
 	}
 }
@@ -368,13 +373,11 @@ VOID WINAPI vClc () {
 _declspec(naked)
 VOID WINAPI vStc() {
 	_asm {
-		pushfd
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
 		stc
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
 		jmp VMDispatcher
 	}
 }
@@ -385,13 +388,11 @@ VOID WINAPI vStc() {
 _declspec(naked)
 VOID WINAPI vCmc() {
 	_asm {
-		pushfd
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
 		cmc
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
 		jmp VMDispatcher
 	}
 }
@@ -402,13 +403,11 @@ VOID WINAPI vCmc() {
 _declspec(naked)
 VOID WINAPI vCld() {
 	_asm {
-		pushfd
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
 		cld
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
 		jmp VMDispatcher
 	}
 }
@@ -419,13 +418,11 @@ VOID WINAPI vCld() {
 _declspec(naked)
 VOID WINAPI vStd() {
 	_asm {
-		pushfd
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
 		std
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
 		jmp VMDispatcher
 	}
 }
@@ -436,13 +433,11 @@ VOID WINAPI vStd() {
 _declspec(naked)
 VOID WINAPI vCli() {
 	_asm {
-		pushfd
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
 		cli
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
 		jmp VMDispatcher
 	}
 }
@@ -453,13 +448,11 @@ VOID WINAPI vCli() {
 _declspec(naked)
 VOID WINAPI vSti() {
 	_asm {
-		pushfd
 		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		popfd
 		sti
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
 		jmp VMDispatcher
 	}
 }
