@@ -731,7 +731,7 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 			
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -739,34 +739,14 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			return 6;
 		}
 	}
+
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "je") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jz") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JE;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			//退出虚拟机再跳转
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JE;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			//退出虚拟机再跳转
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JE;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -775,33 +755,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jne") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnz") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JNE;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			//退出虚拟机再跳转
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JNE;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			//退出虚拟机再跳转
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JNE;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -811,31 +770,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 	//
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jg") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnle") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JG;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JG;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JG;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -845,31 +785,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "ja") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnbe") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JA;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JA;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JA;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -879,31 +800,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jae") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnb") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnc") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JAE;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JAE;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JAE;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -913,31 +815,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jb") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jc") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnae") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JB;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JB;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JB;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -947,31 +830,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jle") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jng") == 0 ) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JLE;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JLE;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JLE;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -981,31 +845,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jge") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnl") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JGE;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JGE;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JGE;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1015,31 +860,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jl") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnge") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JL;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JL;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JL;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1049,31 +875,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jnp") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jpo") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JNP;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JNP;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JNP;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1083,31 +890,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jp") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jpe") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JP;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JP;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JP;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1117,31 +905,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jbe") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jna") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JBE;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JBE;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JBE;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1151,31 +920,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jo") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JO;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JO;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JO;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1185,31 +935,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jno") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JNO;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JNO;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JNO;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1219,31 +950,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "js") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JS;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JS;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JS;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1253,31 +965,12 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "jns") == 0) {
-		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_JNS;
-			if (onlyReturnLenght == TRUE) { return 3; }
-
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			*(pbVMBlockCode + 2) = bVMOpcode;
-			return 3;
-		}
-		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_JNS;
-			if (onlyReturnLenght == TRUE) { return 19; }
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
-
-			*(pbVMBlockCode + 18) = bVMOpcode;
-			return 19;
-		}
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JNS;
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
@@ -1311,7 +1004,7 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			if (onlyReturnLenght == TRUE) { return 6; }
 			//得要判断要跳转的地址是在VMBlock内还是VMBlock外，这里先不写先，假设是在VMBlock内
 
-			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
 
