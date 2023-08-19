@@ -55,6 +55,7 @@
 #define VM_CALL 0x17
 #define VM_JMP 0x18 //退出虚拟机的跳转
 #define VM_JMP_OFFSET 0x27 //字节码VM_EIP转移
+
 #define VM_JO 0x28
 #define VM_JNO 0x29
 #define VM_JB 0x2A
@@ -83,6 +84,7 @@
 //   JLE/JNG
 #define VM_JG 0x37
 //   JG/JNLE
+#define VM_JECXZ 0x3B
 
 //双操作数类型
 //#define VM_MOV 0x19

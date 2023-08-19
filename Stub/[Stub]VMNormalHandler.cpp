@@ -41,6 +41,18 @@ extern "C" {
 	VOID WINAPI vPopReg32();
 	VOID WINAPI vCall();
 	VOID WINAPI vUnknown_Opcode();
+
+	VOID WINAPI vJo();
+	VOID WINAPI vJno();
+	VOID WINAPI vJbe();
+	VOID WINAPI vJs();
+	VOID WINAPI vJns();
+	VOID WINAPI vJp();
+	VOID WINAPI vJnp();
+	VOID WINAPI vJl();
+	VOID WINAPI vJle();
+	VOID WINAPI vJge();
+	VOID WINAPI vJecxz();
 }
 #else
 VOID WINAPI vJmp();
@@ -76,6 +88,23 @@ VOID WINAPI vCall();
 
 VOID WINAPI vJe();
 VOID WINAPI vJne();
+VOID WINAPI vJb();
+VOID WINAPI vJae();
+VOID WINAPI vJa();
+VOID WINAPI vJg();
+//
+VOID WINAPI vJo();
+VOID WINAPI vJno();
+VOID WINAPI vJbe();
+VOID WINAPI vJs();
+VOID WINAPI vJns();
+VOID WINAPI vJp();
+VOID WINAPI vJnp();
+VOID WINAPI vJl();
+VOID WINAPI vJle();
+VOID WINAPI vJge();
+VOID WINAPI vJecxz();
+//
 VOID WINAPI vUnknown_Opcode();
 
 #endif
@@ -90,7 +119,7 @@ VOID WINAPI VMNormalHandlerInit() {
 	JumpTable[VM_POP_REG32] = (DWORD)vPopReg32;
 	JumpTable[VM_CALL] = (DWORD)vCall;
 	JumpTable[VM_NOP] = (DWORD)vNop;
-	//
+	
 	JumpTable[VM_CLC] = (DWORD)vClc;
 	JumpTable[VM_STC] = (DWORD)vStc;
 	JumpTable[VM_CMC] = (DWORD)vCmc;
@@ -98,11 +127,26 @@ VOID WINAPI VMNormalHandlerInit() {
 	JumpTable[VM_STD] = (DWORD)vStd;
 	JumpTable[VM_CLI] = (DWORD)vCli;
 	JumpTable[VM_STI] = (DWORD)vSti;
-
+	
 	JumpTable[VM_JE] = (DWORD)vJe;
 	JumpTable[VM_JNE] = (DWORD)vJne;
-	JumpTable[VM_JNE] = (DWORD)vJne;
+	JumpTable[VM_JB] = (DWORD)vJb;
+	JumpTable[VM_JAE] = (DWORD)vJae;
+	JumpTable[VM_JA] = (DWORD)vJa;
+	JumpTable[VM_JG] = (DWORD)vJg;
 
+	JumpTable[VM_JO] = (DWORD)vJo;
+	JumpTable[VM_JNO] = (DWORD)vJno;
+	JumpTable[VM_JBE] = (DWORD)vJbe;
+	JumpTable[VM_JS] = (DWORD)vJs;
+	JumpTable[VM_JNS] = (DWORD)vJns;
+	JumpTable[VM_JP] = (DWORD)vJp;
+	JumpTable[VM_JNP] = (DWORD)vJnp;
+	JumpTable[VM_JL] = (DWORD)vJl;
+	JumpTable[VM_JLE] = (DWORD)vJle;
+	JumpTable[VM_JGE] = (DWORD)vJge;
+	JumpTable[VM_JECXZ] = (DWORD)vJecxz;
+	
 	JumpTable[VM_UNKNOWN_OPCODE] = (DWORD)vUnknown_Opcode;
 
 
@@ -196,6 +240,290 @@ VOID WINAPI vJne() {
 }
 #endif
 
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJb() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovb eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJae() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovae eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJa() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmova eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJg() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovg eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJo() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovo eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJno() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovno eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJbe() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovbe eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJs() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovs eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJns() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovns eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJp() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovp eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJnp() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovnp eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJl() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovl eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJle() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovle eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJge() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovge eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJecxz() {
+	_asm {
+		xor eax, eax
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovz eax, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		add esp, 4
+
+		add edi, eax
+
+		jmp VMDispatcher
+	}
+}
+#endif
 
 #ifndef _WIN64
 _declspec(naked)
