@@ -14,8 +14,6 @@ extern "C" {
 	VOID WINAPI vJmpOffset();
 	VOID WINAPI vAdd();
 	VOID WINAPI vSub();
-	VOID WINAPI vInc();
-	VOID WINAPI vDec();
 	VOID WINAPI vNop();
 	VOID WINAPI vPushad();
 	VOID WINAPI vPopad();
@@ -42,14 +40,13 @@ extern "C" {
 	VOID WINAPI vPopMem32();
 	VOID WINAPI vPopReg32();
 	VOID WINAPI vCall();
+	VOID WINAPI vUnknown_Opcode();
 }
 #else
 VOID WINAPI vJmp();
 VOID WINAPI vJmpOffset();
 VOID WINAPI vAdd();
 VOID WINAPI vSub();
-VOID WINAPI vInc();
-VOID WINAPI vDec();
 VOID WINAPI vNop();
 VOID WINAPI vPushad();
 VOID WINAPI vPopad();
@@ -79,6 +76,7 @@ VOID WINAPI vCall();
 
 VOID WINAPI vJe();
 VOID WINAPI vJne();
+VOID WINAPI vUnknown_Opcode();
 
 #endif
 
@@ -103,6 +101,11 @@ VOID WINAPI VMNormalHandlerInit() {
 
 	JumpTable[VM_JE] = (DWORD)vJe;
 	JumpTable[VM_JNE] = (DWORD)vJne;
+	JumpTable[VM_JNE] = (DWORD)vJne;
+
+	JumpTable[VM_UNKNOWN_OPCODE] = (DWORD)vUnknown_Opcode;
+
+
 	return;
 }
 
@@ -454,6 +457,41 @@ VOID WINAPI vSti() {
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vUnknown_Opcode() {
+	_asm {
+		nop
+		pop eax //要跳转的地址
+
+		sub ebp, 4
+		mov dword ptr[ebp], eax
+
+		push ebp
+
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
+		pop eax
+		pop ebx
+		pop ecx
+		pop edx
+		pop esi
+		pop edi
+		pop ebp
+		popfd
+		pop esp
+
+		ret
 	}
 }
 #endif

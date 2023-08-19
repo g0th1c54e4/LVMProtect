@@ -49,8 +49,8 @@
 #define VM_POP_MEM32 0x26 //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
 //VM_POP_MEM32 只管通过ebp寄存器获取到数据并写入到对应的内存地址就行了
 
-#define VM_INC 0x15
-#define VM_DEC 0x16
+//#define VM_INC 0x15
+//#define VM_DEC 0x16
 
 #define VM_CALL 0x17
 #define VM_JMP 0x18 //退出虚拟机的跳转
@@ -100,6 +100,7 @@
 #define VM_MOVSX 0x38
 #define VM_MOVZX 0x39
 
+#define VM_UNKNOWN_OPCODE 0x3A
 
 
 

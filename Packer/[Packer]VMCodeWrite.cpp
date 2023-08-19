@@ -197,68 +197,73 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "inc") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_INC;
+			BYTE bVMOpcode = VM_ADD;
 			if (onlyReturnLenght == TRUE) { return 10; }
 
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)1;
 
-			*(pbVMBlockCode + 2) = VMD_PUSH_IMM32;
-			*(DWORD*)(pbVMBlockCode + 3) = (DWORD)1;
+			*(pbVMBlockCode + 5) = VMD_PUSH_REG32;
+			*(pbVMBlockCode + 6) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 			*(pbVMBlockCode + 7) = bVMOpcode;
 
 			*(pbVMBlockCode + 8) = VMD_POP_REG32;
 			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+			
 			return 10;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_INC;
+			BYTE bVMOpcode = VM_ADD;
 			if (onlyReturnLenght == TRUE) { return 42; }
 
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)1;
 
-			*(pbVMBlockCode + 18) = VMD_PUSH_IMM32;
-			*(DWORD*)(pbVMBlockCode + 19) = (DWORD)1;
+			*(pbVMBlockCode + 5) = VMD_PUSH_MEM32;
+			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 6);
 
-			*(pbVMBlockCode + 23) = bVMOpcode;
+			*(pbVMBlockCode + 23) = VM_ADD;
 
 			*(pbVMBlockCode + 24) = VMD_POP_MEM32;
 			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 25);
+
 			return 42;
 		}
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "dec") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-			BYTE bVMOpcode = VM_DEC;
+			BYTE bVMOpcode = VM_SUB;
 			if (onlyReturnLenght == TRUE) { return 10; }
-			*(pbVMBlockCode) = VMD_PUSH_REG32;
-			*(pbVMBlockCode + 1) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
-			*(pbVMBlockCode + 2) = VMD_PUSH_IMM32;
-			*(DWORD*)(pbVMBlockCode + 3) = (DWORD)1;
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)1;
+
+			*(pbVMBlockCode + 5) = VMD_PUSH_REG32;
+			*(pbVMBlockCode + 6) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 
 			*(pbVMBlockCode + 7) = bVMOpcode;
 
 			*(pbVMBlockCode + 8) = VMD_POP_REG32;
 			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+			
 			return 10;
 		}
 		if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-			BYTE bVMOpcode = VM_DEC;
+			BYTE bVMOpcode = VM_SUB;
 			if (onlyReturnLenght == TRUE) { return 42; }
 
-			*(pbVMBlockCode) = VMD_PUSH_MEM32;
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 1);
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)1;
 
-			*(pbVMBlockCode + 18) = VMD_PUSH_IMM32;
-			*(DWORD*)(pbVMBlockCode + 19) = (DWORD)1;
+			*(pbVMBlockCode + 5) = VMD_PUSH_MEM32;
+			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 6);
 
-			*(pbVMBlockCode + 23) = bVMOpcode;
+			*(pbVMBlockCode + 23) = VM_ADD;
 
 			*(pbVMBlockCode + 24) = VMD_POP_MEM32;
 			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 25);
+
 			return 42;
 		}
 	}
@@ -651,7 +656,7 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 
 			*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 8 + sizeof(code_VMEntryStub));//字节码起始位置
 			*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
-			RtlCopyMemory((pbVMBlockCode + 8), code_VMEntryStub, sizeof(code_VMEntryStub));
+			RtlCopyMemory((pbVMBlockCode + 8), code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
 
 			return 8 + sizeof(code_VMEntryStub);
 		}
@@ -670,7 +675,7 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 
 			*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 24 + sizeof(code_VMEntryStub)); //字节码起始位置
 			*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
-			RtlCopyMemory((pbVMBlockCode + 24), code_VMEntryStub, sizeof(code_VMEntryStub));
+			RtlCopyMemory((pbVMBlockCode + 24), code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
 
 			return 24 + sizeof(code_VMEntryStub);
 
@@ -692,7 +697,7 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 
 			*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 11 + sizeof(code_VMEntryStub)); //字节码起始位置
 			*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
-			RtlCopyMemory((pbVMBlockCode + 11), code_VMEntryStub, sizeof(code_VMEntryStub));
+			RtlCopyMemory((pbVMBlockCode + 11), code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
 
 			return 11 + sizeof(code_VMEntryStub);
 		}
@@ -857,21 +862,17 @@ DWORD WINAPI JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtu
 
 DWORD WINAPI VMUnknownOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMEntryAddr, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, BOOL onlyReturnLenght){
 	BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
-	if (onlyReturnLenght == TRUE) { return (11 + sizeof(code_VMEntryStub) + dwOriginCodelen + 1); }
+	if (onlyReturnLenght == TRUE) { return (6 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1); }
 
 	*(pbVMBlockCode) = VMD_PUSH_IMM32;
-	*(DWORD*)(pbVMBlockCode + 1) = (DWORD)(dwVMBlockCodeVirtualAddress + 11 + sizeof(code_VMEntryStub)); //要跳转的地址
+	*(DWORD*)(pbVMBlockCode + 1) = (DWORD)(dwVMBlockCodeVirtualAddress + 6); //要跳转的地址
 
-	*(pbVMBlockCode + 5) = VMD_PUSH_IMM32;
-	*(DWORD*)(pbVMBlockCode + 6) = (DWORD)(dwVMBlockCodeVirtualAddress + 11); //返回地址
+	*(pbVMBlockCode + 5) = VM_UNKNOWN_OPCODE;
 
-	*(pbVMBlockCode + 10) = VM_CALL;
-
-	*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 11 + sizeof(code_VMEntryStub) + dwOriginCodelen + 1); //指示字节码的位置
+	*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 6 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1); //指示字节码的位置
 	*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
-	RtlCopyMemory((pbVMBlockCode + 11), code_VMEntryStub, sizeof(code_VMEntryStub));
-	memcpy((LPVOID)(pbVMBlockCode + 11 + sizeof(code_VMEntryStub)), (LPVOID)pConDisasm->EIP, dwOriginCodelen);
-	*(pbVMBlockCode + 11 + sizeof(code_VMEntryStub) + dwOriginCodelen) = 0xC3;
+	RtlCopyMemory((pbVMBlockCode + 6 + dwOriginCodelen), code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
+	memcpy((LPVOID)(pbVMBlockCode + 6), (LPVOID)pConDisasm->EIP, dwOriginCodelen);
 
-	return (11 + sizeof(code_VMEntryStub) + dwOriginCodelen + 1);
+	return (6 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1);
 }
