@@ -5,9 +5,6 @@
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
 
-#include <iostream>
-using namespace std;
-
 DWORD WINAPI VMOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
 	DWORD dwOperandNum = GetOperandNum(pConDisasm);//获取操作数数量
 	DWORD dwVMBlockCodeLen = 0;
