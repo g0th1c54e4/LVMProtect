@@ -92,7 +92,6 @@ VOID WINAPI vJb();
 VOID WINAPI vJae();
 VOID WINAPI vJa();
 VOID WINAPI vJg();
-//
 VOID WINAPI vJo();
 VOID WINAPI vJno();
 VOID WINAPI vJbe();
@@ -104,7 +103,8 @@ VOID WINAPI vJl();
 VOID WINAPI vJle();
 VOID WINAPI vJge();
 VOID WINAPI vJecxz();
-//
+
+
 VOID WINAPI vUnknown_Opcode();
 
 #endif
@@ -599,13 +599,29 @@ _declspec(naked)
 VOID WINAPI vPopMem32() { //如果失败就按照书上说的，全部参数换成DWORD型
 	_asm {
 		mov eax, dword ptr[esp + 0x10] //eax = BaseReg_offset
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg1
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
+		jmp NEXT1
+		IsEsp_reg1:
+		test eax, eax
+		cmovge edx, ebp
+		jmp NEXT1
 
+		NEXT1:
 		mov eax, dword ptr[esp + 0xC] //eax = IndexReg_offset
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+		jmp NEXT2
+		IsEsp_reg2:
+		test eax, eax
+		cmovge ecx, ebp //此时ecx = reg2
+		jmp NEXT2
 
+		NEXT2:
 		mov eax, dword ptr[esp + 0x8] //eax = Scale
 		imul ecx, eax //此时ecx = reg2 * Scale
 		add ecx, dword ptr[esp + 0x4] //此时ecx = reg2 * Scale + Displacement

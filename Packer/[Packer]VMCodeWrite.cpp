@@ -133,6 +133,7 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
 	//BeaEngine BUG:push的操作数保存到了Operand2而不是Operand1
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "push") == 0) {
+		//if (pConDisasm->Operand2.OpSize != 32) { return 0; }
 		if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
 			BYTE bVMOpcode = VM_PUSH;
 			if (onlyReturnLenght == TRUE) { return 3; }
@@ -165,7 +166,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		}
 	}
 
-
+	//if (pConDisasm->Operand1.OpSize != 32) { return 0; }
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pop") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			BYTE bVMOpcode = VM_POP_REG32;
@@ -283,6 +284,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 
 //双操作数
 DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
+	//if (pConDisasm->Operand1.OpSize != 32 || pConDisasm->Operand2.OpSize != 32) { return 0; }
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "mov") == 0) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
@@ -569,12 +571,6 @@ DWORD WINAPI FillMemParam(OPTYPE* pOpType, BYTE* pbVMBlockCode) { //长度:17 Byte
 	DWORD dwScale = (DWORD)pOpType->Memory.Scale;
 	DWORD dwDisplacement = (DWORD)pOpType->Memory.Displacement;
 	BYTE bSegReg = (BYTE)pOpType->SegmentReg;
-	if (bBaseRegOffset == 0) {
-		bBaseRegOffset = -1;
-	}
-	if (bIndexRegOffset == 0) {
-		bIndexRegOffset = -1;
-	}
 	if (dwScale == 0) {
 		dwScale = 1;
 	}
@@ -587,8 +583,8 @@ DWORD WINAPI FillMemParam(OPTYPE* pOpType, BYTE* pbVMBlockCode) { //长度:17 Byte
 	return 17;
 }
 
-BYTE WINAPI GprGetRegOffset(Int64 gprValue) {
-	BYTE RegOffset = 0;
+DWORD WINAPI GprGetRegOffset(Int64 gprValue) {
+	DWORD RegOffset = 0xFFFFFFFF;
 	switch (gprValue) {
 	case REG0:
 		RegOffset = VM_CONTEXT_EAX_OFFSET;

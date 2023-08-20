@@ -23,7 +23,7 @@ extern "C" {
 #define LVMPROTECT_END_SIGNATURE_SIZE 0x11
 
 
-BYTE WINAPI GprGetRegOffset(Int64 gprValue);
+DWORD WINAPI GprGetRegOffset(Int64 gprValue);
 DWORD WINAPI GetOperandNum(DISASM* pConDisasm);
 DWORD WINAPI VMOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 //如果 onlyReturnLenght 为TRUE，则可以直接给pbVMBlockCode传NULL

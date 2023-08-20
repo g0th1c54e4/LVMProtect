@@ -53,8 +53,7 @@
 //#define VM_DEC 0x16
 
 #define VM_CALL 0x17
-#define VM_JMP 0x18 //退出虚拟机的跳转
-#define VM_JMP_OFFSET 0x27 //字节码VM_EIP转移
+#define VM_JMP 0x18
 
 #define VM_JO 0x28
 #define VM_JNO 0x29
@@ -103,7 +102,7 @@
 #define VM_MOVZX 0x39
 
 #define VM_UNKNOWN_OPCODE 0x3A
-
+#define VM_JMP_OFFSET 0x27 //字节码VM_EIP转移
 
 
 #endif

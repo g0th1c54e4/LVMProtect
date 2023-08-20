@@ -233,15 +233,31 @@ VOID WINAPI VMPushMem32(){
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg1
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
+		jmp NEXT1
+		IsEsp_reg1:
+		test eax, eax
+		cmovge edx, ebp
+		jmp NEXT1
 
+		NEXT1:
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+		jmp NEXT2
+		IsEsp_reg2:
+		test eax, eax
+		cmovge ecx, ebp
+		jmp NEXT2
 
+		NEXT2:
 		imul ecx, dword ptr[edi] //此时ecx = reg2 * Scale
 		add edi, 4
 
@@ -311,15 +327,31 @@ VOID WINAPI VMPopMem32() {
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg1
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
+		jmp NEXT1
+		IsEsp_reg1:
+		test eax, eax
+		cmovge edx, ebp
+		jmp NEXT1
 
+		NEXT1:
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+		jmp NEXT2
+		IsEsp_reg2:
+		test eax, eax
+		cmovge ecx, ebp
+		jmp NEXT2
 
+		NEXT2:
 		imul ecx, dword ptr[edi] //此时ecx = reg2 * Scale
 		add edi, 4
 
