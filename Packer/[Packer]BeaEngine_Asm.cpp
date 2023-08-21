@@ -10,7 +10,7 @@ DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 	conDisasm.EIP = qwSectionStartAddress;
 	INT len = 0, Error = 0;
 	DWORD64 qwReturnValue = 0;
-	while((!Error)){
+	while((conDisasm.EIP <= (qwSectionStartAddress + dwSectionSize)) && (!Error)){
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
 			if ((strcmp(conDisasm.Instruction.Mnemonic,"push") == 0) && (conDisasm.Operand2.Registers.gpr == REG5)) { //push ebp
@@ -38,17 +38,18 @@ DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 	return qwReturnValue;
 }
 
-DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD dwSectionSize, BOOL bFileType) {
+DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, BOOL bFileType) {
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	conDisasm.EIP = qwLVMPBeginAddress + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 	INT len = 0, Error = 0;
 	DWORD64 qwReturnValue = 0;
-	while ((!Error)) {
+	while ((conDisasm.EIP <= (qwSectionStartAddress + dwSectionSize)) && (!Error)) {
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
-			if ((strcmp(conDisasm.Instruction.Mnemonic, "ret") == 0) || (strcmp(conDisasm.Instruction.Mnemonic, "retn") == 0)) {
+			//if ((strcmp(conDisasm.Instruction.Mnemonic, "ret") == 0) || (strcmp(conDisasm.Instruction.Mnemonic, "retn") == 0)) {
+			if (conDisasm.Instruction.BranchType == RetType) {
 				qwReturnValue = conDisasm.EIP + len;
 				break;
 			}
