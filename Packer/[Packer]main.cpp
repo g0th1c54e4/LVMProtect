@@ -23,10 +23,16 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
 
 int __cdecl main() {
-	cout << "* By LingMo\n2023-08-10" << endl;
-	cout << "  特别感谢[小曾]，[ChatGPT]以及[论坛各大VM技术文章]的帮助能够协助我编写此VM加壳器" << endl;
-	cout << "  请注意:需要加壳的程序不能有除了LVMP标志外的其他VM标志，否则内存搜索会崩溃." << endl << endl;
-
+	cout << "*        ___________________________________        *" << endl;
+	cout << "*        |                                 |        *" << endl;
+	cout << "*        |      欢迎使用 LVMProtect        |        *" << endl;
+	cout << "*        |      Version: [Beta  1.0.0]     |        *" << endl;
+	cout << "*        |_________________________________|        *" << endl;
+	cout << "* By LingMo\n* QQ:909656889\n  2023-08-10" << endl;
+	cout << "* 在此特别感谢[小曾 QQ255788439]，[ChatGPT]以及[CSDN,看雪及吾爱等论坛各大VM技术文章]的帮助能够协助我编写此VM加壳器" << endl;
+	cout << "* 请注意:需要加壳的程序不能有除了LVMP标志外的其他VM标志，否则内存搜索会崩溃." << endl;
+	cout << "* 目前仅可以对32位的exe文件进行VM虚拟化.(还没写重定位修复和64位程序的处理)" << endl;
+	cout << "___________________________________________________________________________________________" << endl << endl;
 	/* 首先进行壳程序的加载 */
 	WCHAR szStub32Path[MAX_PATH] = { 0 };//32位壳程序的文件路径
 	WCHAR szStub64Path[MAX_PATH] = { 0 };//64位壳程序的文件路径
@@ -277,7 +283,7 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	IMAGE_SECTION_HEADER newSec = { 0 };
 	//CONST BYTE pSecName[8] = SECTION_NAME_32;
 	//BYTE pSecName[8] = { 0 };
-	BYTE pSecName[] = ".LVMP";
+	BYTE pSecName[] = ".lvmp";
 	//cout << "[*]请输入你的区块名(限定最多8个字节)(例如\".LVMP\"): .LVMP";
 	//cin >> pSecName;
 
@@ -771,8 +777,8 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 			dwVMBlockCodeWriteOffset = 0;
 			static int count = 0;
 			count += 1;
-			cout << " 发现第" << count << "块VMBlock!" << endl;
-			cout << "_____________________________________" << endl;
+			cout << " 发现第" << count << "块VMBlock" << endl;
+			cout << "_________________________________________________________________________" << endl;
 
 			conDisasm.EIP = qwFuncHeadAddr;
 			conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)(qwFuncHeadAddr - (DWORD64)lpBuffer)) + (DWORD64)pNt->OptionalHeader.ImageBase;
@@ -806,7 +812,7 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 						RtlCopyMemory((LPVOID)qwFuncHeadAddr, code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
 						//----------------------------------------------
 
-						cout << "_____________________________________" << endl;
+						cout << "|________________________________________________________________________" << endl;
 
 						cout << "        原始代码区域的大小为: 0x" << dwOriginBlockSize << " Bytes" << endl;
 						cout << "        VM虚拟化后的大小为: 0x" << dwVMBlockCodeWriteOffset << " Bytes" << endl << endl << endl;
