@@ -115,14 +115,8 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		*(pbVMBlockCode) = bVMOpcode;
 		return 1;
 	}
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "ret") == 0) {
-		BYTE bVMOpcode = VMD_RETN;
-		if (onlyReturnLenght == TRUE) { return 3; }
+	
 
-		*(pbVMBlockCode) = VMD_RETN;
-		*(WORD*)(pbVMBlockCode + 1) = (WORD)0x0000;
-		return 3;
-	}
 	return 0;
 }
 
@@ -265,16 +259,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 			return 42;
 		}
 	}
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "retn") == 0) {
-		if (pConDisasm->Operand1.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
-			BYTE bVMOpcode = VMD_RETN;
-			if (onlyReturnLenght == TRUE) { return 3; }
 
-			*(pbVMBlockCode) = VMD_RETN;
-			*(WORD*)(pbVMBlockCode + 1) = (WORD)pConDisasm->Instruction.Immediat;
-			return 3;
-		}
-	}
 
 	return 0;
 }
@@ -660,11 +645,21 @@ DWORD WINAPI VMSpecialOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, D
 }
 
 DWORD WINAPI SpecialOpcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, PIMAGE_NT_HEADERS32 pNt, BOOL onlyReturnLenght) {
-	
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "ret") == 0) {
+	if (pConDisasm->Instruction.BranchType == RetType) {
+		BYTE bVMOpcode = VMD_RETN;
+		if (onlyReturnLenght == TRUE) { return 3; }
+
+		*(pbVMBlockCode) = VMD_RETN;
+		*(WORD*)(pbVMBlockCode + 1) = (WORD)0x0000;
+		return 3;
+	}
+
 	return 0;
 }
 DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, PIMAGE_NT_HEADERS32 pNt, BOOL onlyReturnLenght) {
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "call") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "call") == 0) {
+	if (pConDisasm->Instruction.BranchType == CallType) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			BYTE bVMOpcode = VM_CALL;
 			BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
@@ -727,8 +722,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 
 	}
-
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jmp") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jmp") == 0) {
+	if (pConDisasm->Instruction.BranchType == JmpType) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 			BYTE bVMOpcode = VM_JMP;
 			if (onlyReturnLenght == TRUE) { return 3; }
@@ -764,7 +759,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "je") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jz") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "je") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jz") == 0) {
+	if (pConDisasm->Instruction.BranchType == JE) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JE;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -778,7 +774,9 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			return 6;
 		}
 	}
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jne") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnz") == 0) {
+
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jne") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnz") == 0) {
+	if (pConDisasm->Instruction.BranchType == JNE) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JNE;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -792,8 +790,9 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			return 6;
 		}
 	}
-	//
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jg") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnle") == 0) {
+	
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jg") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnle") == 0) {
+	if (pConDisasm->Instruction.BranchType == JG) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JG;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -808,7 +807,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "ja") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnbe") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "ja") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnbe") == 0) {
+	if (pConDisasm->Instruction.BranchType == JA) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JA;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -823,7 +823,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jae") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnb") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnc") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jae") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnb") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnc") == 0) {
+	if (pConDisasm->Instruction.BranchType == JNB) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JAE;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -838,7 +839,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jb") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jc") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnae") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jb") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jc") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnae") == 0) {
+	if (pConDisasm->Instruction.BranchType == JB) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JB;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -853,7 +855,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jle") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jng") == 0 ) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jle") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jng") == 0 ) {
+	if (pConDisasm->Instruction.BranchType == JNG) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JLE;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -868,7 +871,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jge") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnl") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jge") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnl") == 0) {
+	if (pConDisasm->Instruction.BranchType == JNL) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JGE;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -883,7 +887,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jl") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnge") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jl") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jnge") == 0) {
+	if (pConDisasm->Instruction.BranchType == JL) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JL;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -898,7 +903,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jnp") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jpo") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jnp") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jpo") == 0) {
+	if (pConDisasm->Instruction.BranchType == JNP) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JNP;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -913,7 +919,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jp") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jpe") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jp") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jpe") == 0) {
+	if (pConDisasm->Instruction.BranchType == JP) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JP;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -928,7 +935,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jbe") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jna") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jbe") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "jna") == 0) {
+	if (pConDisasm->Instruction.BranchType == JNA) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JBE;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -943,7 +951,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jo") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jo") == 0) {
+	if (pConDisasm->Instruction.BranchType == JO) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JO;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -958,7 +967,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jno") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jno") == 0) {
+	if (pConDisasm->Instruction.BranchType == JNO) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JNO;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -973,7 +983,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "js") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "js") == 0) {
+	if (pConDisasm->Instruction.BranchType == JS) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JS;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -988,7 +999,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jns") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jns") == 0) {
+	if (pConDisasm->Instruction.BranchType == JNS) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JNS;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -1002,8 +1014,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			return 6;
 		}
 	}
-
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "jecxz") == 0) {
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jecxz") == 0) {
+	if (pConDisasm->Instruction.BranchType == JECXZ) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JECXZ;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -1017,7 +1029,17 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			return 6;
 		}
 	}
+	//if (strcmp(pConDisasm->Instruction.Mnemonic, "retn") == 0) {
+	if (pConDisasm->Instruction.BranchType == RetType) {
+		if (pConDisasm->Operand1.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
+			BYTE bVMOpcode = VMD_RETN;
+			if (onlyReturnLenght == TRUE) { return 3; }
 
+			*(pbVMBlockCode) = VMD_RETN;
+			*(WORD*)(pbVMBlockCode + 1) = (WORD)pConDisasm->Instruction.Immediat;
+			return 3;
+		}
+	}
 	return 0;
 }
 DWORD WINAPI SpecialOpcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, PIMAGE_NT_HEADERS32 pNt, BOOL onlyReturnLenght) {

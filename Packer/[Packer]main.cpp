@@ -91,9 +91,9 @@ int __cdecl main() {
 	//---------
 	
 	cout << "[*]请输入需要加壳的程序的路径: ";
-	//CHAR szTargetFilePath[MAX_PATH] = { 0 };
-	CHAR szTargetFilePath[MAX_PATH] = "C:\\Users\\LingMo\\Desktop\\LMStub\\LVMProtect\\tmp.exe";
-	//cin >> szTargetFilePath;
+	CHAR szTargetFilePath[MAX_PATH] = { 0 };
+	//CHAR szTargetFilePath[MAX_PATH] = "C:\\Users\\LingMo\\Desktop\\LMStub\\LVMProtect\\tmp.exe";
+	cin >> szTargetFilePath;
 	cout << hex << uppercase << endl;
 	if (PrePacker(szTargetFilePath)) {
 		cout << "[+]程序加壳成功。" << endl;
