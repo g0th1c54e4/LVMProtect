@@ -3,14 +3,14 @@
 #include "[Packer]VMCodeWrite.h"
 #include "../StubInfo_Public.h"
 
-DWORD64 WINAPI FindSDKFunctionHead(DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, CONST DWORD64 qwLVMPBeginSignAddr, BOOL bFileType) {
+DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, BOOL bFileType) {
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	conDisasm.EIP = qwSectionStartAddress;
 	INT len = 0, Error = 0;
 	DWORD64 qwReturnValue = 0;
-	for (int i = 0; (i < dwSectionSize) && (!Error); i++){
+	while((!Error)){
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
 			if ((strcmp(conDisasm.Instruction.Mnemonic,"push") == 0) && (conDisasm.Operand2.Registers.gpr == REG5)) { //push ebp
@@ -30,6 +30,7 @@ DWORD64 WINAPI FindSDKFunctionHead(DWORD64 qwLVMPBeginAddress, DWORD64 qwSection
 			conDisasm.EIP = conDisasm.EIP + len;
 		}
 		else {
+			qwReturnValue = 0; //有可能检测到其他的VM标志.
 			Error = 1;
 		}
 	}
@@ -37,29 +38,33 @@ DWORD64 WINAPI FindSDKFunctionHead(DWORD64 qwLVMPBeginAddress, DWORD64 qwSection
 	return qwReturnValue;
 }
 
-DWORD64 WINAPI FindSDKFunctionTail(DWORD64 qwLVMPBeginAddress, DWORD dwSectionSize, BOOL bFileType) {
+DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD dwSectionSize, BOOL bFileType) {
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	conDisasm.EIP = qwLVMPBeginAddress + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 	INT len = 0, Error = 0;
 	DWORD64 qwReturnValue = 0;
-	for (int i = 0; (i < dwSectionSize) && (!Error); i++) {
+	while ((!Error)) {
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
 			if ((strcmp(conDisasm.Instruction.Mnemonic, "ret") == 0) || (strcmp(conDisasm.Instruction.Mnemonic, "retn") == 0)) {
 				qwReturnValue = conDisasm.EIP + len;
 				break;
 			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
 			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
 				continue;
 			}
-
 			
 			conDisasm.EIP = conDisasm.EIP + len;
 		}
 		else {
+			qwReturnValue = 0; //有可能检测到其他的VM标志.
 			Error = 1;
 		}
 	}
