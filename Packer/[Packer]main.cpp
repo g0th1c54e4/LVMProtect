@@ -559,7 +559,7 @@ DWORD WINAPI GetStubOriginEntryPointOffest64() {
 	HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
 	return dwOffest;
 }
-
+/*
 VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize) {
 	cout << endl;
 	BYTE* address = (BYTE*)(qwStartAddress);
@@ -599,7 +599,7 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 					}
 
 					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
-					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
+					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
 					DWORD dwVMUnknownOpcodeLen = 0;
 					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
 						dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, NULL, NULL, NULL, len, TRUE);
@@ -626,7 +626,8 @@ VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD6
 	cout << endl;
 
 }
-
+*/
+/*
 VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA) {
 	BYTE* address = (BYTE*)(qwStartAddress);
 
@@ -672,7 +673,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 
 					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, pbvmCode, FALSE); //指令虚拟化后的长度
 					DWORD dwVMBlockCodeVirtualAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)pbvmCode - lpBuffer)) + pNt->OptionalHeader.ImageBase; //字节码指针的VA
-					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, pbvmCode, dwVMBlockCodeVirtualAddr, len, lpVMBlockAreaBuffer, dwVMEntryAddress, pNt, FALSE);//特殊指令所构建的代码占用的字节数(包括VMOpcode)
+					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, pbvmCode, dwVMBlockCodeVirtualAddr, len, lpVMBlockAreaBuffer, dwVMEntryAddress, NULL, NULL, FALSE);//特殊指令所构建的代码占用的字节数(包括VMOpcode)
 
 					DWORD dwVMUnknownOpcodeLen = 0;
 					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
@@ -696,7 +697,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 		}
 	}
 }
-
+*/
 
 VOID WINAPI GetAllVMBlockSize32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize) {
 	cout << endl;
@@ -710,6 +711,8 @@ VOID WINAPI GetAllVMBlockSize32New(DWORD64 qwSectionStartAddress, DWORD dwSectio
 		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 			DWORD64 qwFuncHeadAddr = FindSDKFunctionHead((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
 			DWORD64 qwFuncTailAddr = FindSDKFunctionTail((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
+			DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
+			DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 
 			dwVMBlockSize = 0;
 
@@ -730,13 +733,12 @@ VOID WINAPI GetAllVMBlockSize32New(DWORD64 qwSectionStartAddress, DWORD dwSectio
 						continue;
 					}
 					if (conDisasm.EIP == qwFuncTailAddr) {
-
 						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
 						dwAllVMBlockSize += dwVMBlockSize;
 						break;
 					}
 					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
-					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
+					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, dwFuncHeadAddrVA, dwFuncTailAddrVA, TRUE);//特殊指令所构建的代码占用的字节数
 					DWORD dwVMUnknownOpcodeLen = 0;
 					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
 						dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, NULL, NULL, NULL, len, TRUE);
@@ -773,6 +775,8 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 			DWORD64 qwFuncHeadAddr = FindSDKFunctionHead((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
 			DWORD64 qwFuncTailAddr = FindSDKFunctionTail((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
+			DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
+			DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 
 			dwVMBlockCodeWriteOffset = 0;
 			static int count = 0;
@@ -826,7 +830,7 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 
 					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, pbvmCode, FALSE); //指令虚拟化后的长度
 					DWORD dwVMBlockCodeVirtualAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)pbvmCode - lpBuffer)) + pNt->OptionalHeader.ImageBase; //字节码指针的VA
-					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, pbvmCode, dwVMBlockCodeVirtualAddr, len, lpVMBlockAreaBuffer, dwVMEntryAddress, pNt, FALSE);//特殊指令所构建的代码占用的字节数(包括VMOpcode)
+					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, pbvmCode, dwVMBlockCodeVirtualAddr, len, lpVMBlockAreaBuffer, dwVMEntryAddress, dwFuncHeadAddrVA, dwFuncTailAddrVA, FALSE);//特殊指令所构建的代码占用的字节数(包括VMOpcode)
 
 					DWORD dwVMUnknownOpcodeLen = 0;
 					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
@@ -836,8 +840,9 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
 					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
 					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
+					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
 					cout << conDisasm.CompleteInstr  << endl;;
-					//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+					
 					
 					conDisasm.EIP = conDisasm.EIP + len;
 					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;

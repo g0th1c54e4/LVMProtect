@@ -54,6 +54,7 @@
 
 #define VM_CALL 0x17
 #define VM_JMP 0x18
+#define VM_JMP_OUT 0x40 //DWORD dwTargetAddr
 
 #define VM_JO 0x28
 #define VM_JNO 0x29
@@ -85,6 +86,38 @@
 //   JG/JNLE
 #define VM_JECXZ 0x3B
 
+#define VM_JO_OUT 0x41
+#define VM_JNO_OUT 0x42
+#define VM_JB_OUT 0x43
+//   JB/JC/JNAE
+#define VM_JAE_OUT 0x44
+//   JAE/JNB/JNC
+#define VM_JE_OUT 0x45
+//   JE/JZ
+#define VM_JNE_OUT 0x46
+//   JNE/JNZ
+#define VM_JBE_OUT 0x47
+//   JBE/JNA
+#define VM_JA_OUT 0x48
+//   JA/JNBE
+#define VM_JS_OUT 0x49
+#define VM_JNS_OUT 0x4A
+#define VM_JP_OUT 0x4B
+//   JP/JPE
+#define VM_JNP_OUT 0x4C
+//   JNP/JPO
+#define VM_JL_OUT 0x4D
+//   JL/JNGE
+#define VM_JGE_OUT 0x4E
+//   JGE/JNL
+#define VM_JLE_OUT 0x4F
+//   JLE/JNG
+#define VM_JG_OUT 0x50
+//   JG/JNLE
+#define VM_JECXZ_OUT 0x51
+
+
+
 //双操作数类型
 //#define VM_MOV 0x19
 #define VM_ADD 0x1A
@@ -102,7 +135,8 @@
 #define VM_MOVZX 0x39
 
 #define VM_UNKNOWN_OPCODE 0x3A
-#define VM_JMP_OFFSET 0x27 //字节码VM_EIP转移
+
+
 
 
 #endif

@@ -10,10 +10,12 @@ VOID WINAPI VMInit();
 
 VOID WINAPI VMBasicHandlerInit();
 VOID WINAPI VMNormalHandlerInit();
+VOID WINAPI VMControlHandlerInit();
 
 DWORD JumpTable[255] = { 0 };
 
 VOID WINAPI VMInit() {
 	VMBasicHandlerInit();
 	VMNormalHandlerInit();
+	VMControlHandlerInit();
 }

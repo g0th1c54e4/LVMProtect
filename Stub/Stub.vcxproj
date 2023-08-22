@@ -107,6 +107,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="[Stub]VMBasicHandler.cpp" />
+    <ClCompile Include="[Stub]VMControlHandler.cpp" />
     <ClCompile Include="[Stub]VMInit.cpp" />
     <ClCompile Include="[Stub]VMNormalHandler.cpp" />
     <MASM Include="stub.asm">

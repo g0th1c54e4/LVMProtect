@@ -8,6 +8,7 @@ DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	conDisasm.EIP = qwSectionStartAddress;
+	
 	INT len = 0, Error = 0;
 	DWORD64 qwReturnValue = 0;
 	while((conDisasm.EIP <= (qwSectionStartAddress + dwSectionSize)) && (!Error)){
@@ -43,6 +44,8 @@ DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	conDisasm.EIP = qwLVMPBeginAddress + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+	//conDisasm.VirtualAddr = qwLVMPBeginAddress + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+
 	INT len = 0, Error = 0;
 	DWORD64 qwReturnValue = 0;
 	while ((conDisasm.EIP <= (qwSectionStartAddress + dwSectionSize)) && (!Error)) {
