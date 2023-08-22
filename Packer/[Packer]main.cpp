@@ -30,7 +30,7 @@ int __cdecl main() {
 	cout << "*        |_________________________________|        *" << endl;
 	cout << "* By LingMo\n* QQ:909656889\n  2023-08-10" << endl;
 	cout << "* 在此特别感谢[小曾 QQ255788439]，[ChatGPT]以及[CSDN,看雪及吾爱等论坛各大VM技术文章]的帮助能够协助我编写此VM加壳器" << endl;
-	cout << "* 请注意:需要加壳的程序不能有除了LVMP标志外的其他VM标志，否则内存搜索会崩溃." << endl;
+	//cout << "* 请注意:需要加壳的程序不能有除了LVMP标志外的其他VM标志，否则内存搜索会崩溃." << endl;
 	cout << "* 目前仅可以对32位的exe文件进行VM虚拟化.(还没写重定位修复和64位程序的处理)" << endl;
 	cout << "___________________________________________________________________________________________" << endl << endl;
 	/* 首先进行壳程序的加载 */
@@ -734,6 +734,18 @@ VOID WINAPI GetAllVMBlockSize32New(DWORD64 qwSectionStartAddress, DWORD dwSectio
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
 						continue;
 					}
+					
+					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+						continue;
+					}
+					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
+						continue;
+					}
+					
 					if (conDisasm.EIP == qwFuncTailAddr) {
 						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
 						dwAllVMBlockSize += dwVMBlockSize;
@@ -801,6 +813,18 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
 						continue;
 					}
+					
+					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+						continue;
+					}
+					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
+						continue;
+					}
+					
 					if (conDisasm.EIP == qwFuncTailAddr) {
 						DWORD dwOriginBlockSize = qwFuncTailAddr - qwFuncHeadAddr;
 
