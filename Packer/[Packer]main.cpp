@@ -328,11 +328,13 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	dwVMStartFuncAddr = dwVMStartFuncAddr - pSecText->VirtualAddress + pNewSec->VirtualAddress + pNt->OptionalHeader.ImageBase;
 	//SetVMBlock32((DWORD64)lpBuffer, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)dwFileSize, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA);
 	PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
+	DWORD dwVMBlockNum = 0;
 	for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 		if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-			SetVMBlock32New(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA);
+			SetVMBlock32New(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
 		}
 	}
+	cout << "[#]总计处理了VMBlock共 " << dec << dwVMBlockNum << hex << " 块。" << endl;
 	cout << "[#]所有VMBlock虚拟化后的总计大小为: 0x" << g_dwAllVMBlockSize << " Bytes" << endl;
 	
 	cout << "[+]处理VM代码完成。" << endl;
@@ -762,7 +764,7 @@ VOID WINAPI GetAllVMBlockSize32New(DWORD64 qwSectionStartAddress, DWORD dwSectio
 }
 
 
-VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA) {
+VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum) {
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 
 	DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引(第1块VMBlock,第2块VMBlock...)
@@ -779,9 +781,8 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 			DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 
 			dwVMBlockCodeWriteOffset = 0;
-			static int count = 0;
-			count += 1;
-			cout << " 发现第" << count << "块VMBlock" << endl;
+			dwEchoVMBlockNum += 1;
+			cout << " 发现第" << dwEchoVMBlockNum << "块VMBlock" << endl;
 			cout << "_________________________________________________________________________" << endl;
 
 			conDisasm.EIP = qwFuncHeadAddr;
@@ -840,7 +841,7 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
 					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
 					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+					//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
 					cout << conDisasm.CompleteInstr  << endl;;
 					
 					
