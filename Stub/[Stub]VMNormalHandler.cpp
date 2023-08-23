@@ -83,7 +83,9 @@ VOID WINAPI VMNormalHandlerInit() {
 	JumpTable[VM_ADD] = (DWORD)vAdd;
 	JumpTable[VM_SUB] = (DWORD)vSub;
 	JumpTable[VM_POP_MEM32] = (DWORD)vPopMem32;
+	JumpTable[VM_POP_MEM16] = (DWORD)vPopMem16;
 	JumpTable[VM_POP_REG32] = (DWORD)vPopReg32;
+	JumpTable[VM_POP_REG16] = (DWORD)vPopReg16;
 
 	JumpTable[VM_NOP] = (DWORD)vNop;
 	
