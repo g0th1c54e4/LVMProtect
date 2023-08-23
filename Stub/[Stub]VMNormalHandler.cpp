@@ -36,7 +36,9 @@ extern "C" {
 	VOID WINAPI vXor();
 	VOID WINAPI vPush();
 	VOID WINAPI vPopMem32();
+	VOID WINAPI vPopMem16();
 	VOID WINAPI vPopReg32();
+	VOID WINAPI vPopReg16();
 	VOID WINAPI vUnknown_Opcode();
 
 }
@@ -67,7 +69,9 @@ VOID WINAPI vCmp();
 VOID WINAPI vXor();
 VOID WINAPI vPush();
 VOID WINAPI vPopMem32();
+VOID WINAPI vPopMem16();
 VOID WINAPI vPopReg32();
+VOID WINAPI vPopReg16();
 
 VOID WINAPI vUnknown_Opcode();
 
@@ -149,7 +153,7 @@ VOID WINAPI vPush() {
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI vPopReg32() { //如果失败就按照书上说的，全部参数换成DWORD型
+VOID WINAPI vPopReg32() {
 	_asm {
 		mov eax, dword ptr[ebp] //此时eax就是从真实栈获取的数据
 		add ebp, 4
@@ -168,7 +172,26 @@ VOID WINAPI vPopReg32() { //如果失败就按照书上说的，全部参数换成DWORD型
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI vPopMem32() { //如果失败就按照书上说的，全部参数换成DWORD型
+VOID WINAPI vPopReg16() {
+	_asm {
+		mov eax, dword ptr[ebp] //此时eax就是从真实栈获取的数据
+		add ebp, 4
+
+		pop ebx //此时ebx是reg_offset
+		cmp ebx, VM_CONTEXT_ESP
+		je IsEsp
+		mov word ptr[esi + ebx], ax
+		jmp VMDispatcher
+		IsEsp :
+		mov bp, ax
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vPopMem32() {
 	_asm {
 		mov eax, dword ptr[esp + 0x10] //eax = BaseReg_offset
 		cmp eax, VM_CONTEXT_ESP
@@ -227,6 +250,72 @@ VOID WINAPI vPopMem32() { //如果失败就按照书上说的，全部参数换成DWORD型
 }
 #endif
 
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vPopMem16() {
+	_asm {
+		mov eax, dword ptr[esp + 0x10] //eax = BaseReg_offset
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg1
+		test eax, eax
+		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
+		jmp NEXT1
+		IsEsp_reg1 :
+		test eax, eax
+		cmovge edx, ebp
+		jmp NEXT1
+
+		NEXT1 :
+		mov eax, dword ptr[esp + 0xC] //eax = IndexReg_offset
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg2
+		test eax, eax
+		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+		jmp NEXT2
+		IsEsp_reg2 :
+		test eax, eax
+		cmovge ecx, ebp //此时ecx = reg2
+		jmp NEXT2
+
+		NEXT2 :
+		mov eax, dword ptr[esp + 0x8] //eax = Scale
+		imul ecx, eax //此时ecx = reg2 * Scale
+		add ecx, dword ptr[esp + 0x4] //此时ecx = reg2 * Scale + Displacement
+
+		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+
+		mov eax, dword ptr[esp]
+		add esp, 0x10
+		cmp eax, FSSecReg
+		je FS_MODE
+		cmp eax, GSSecReg
+		je GS_MODE
+		//DS_MODE:
+
+		xor eax, eax
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov word ptr[edx], ax
+		jmp VMDispatcher
+
+		FS_MODE :
+
+		xor eax, eax
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov word ptr fs : [edx] , ax
+		jmp VMDispatcher
+
+		GS_MODE :
+
+		xor eax, eax
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov word ptr gs : [edx] , ax
+		jmp VMDispatcher
+	}
+}
+#endif
 
 #ifndef _WIN64
 _declspec(naked)

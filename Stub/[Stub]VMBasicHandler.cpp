@@ -15,11 +15,26 @@ extern "C" {
 	VOID WINAPI VMCheckESP();
 	VOID WINAPI VMFree();
 	VOID WINAPI VMRetn();
+
 	VOID WINAPI VMPushReg32();
+	VOID WINAPI VMPushReg16();
+	VOID WINAPI VMPushReg8H();
+	VOID WINAPI VMPushReg8L();
+
 	VOID WINAPI VMPushMem32();
+	VOID WINAPI VMPushMem16();
+	VOID WINAPI VMPushMem8();
+
 	VOID WINAPI VMPushImm32();
+
 	VOID WINAPI VMPopReg32();
+	VOID WINAPI VMPopReg16();
+	VOID WINAPI VMPopReg8H();
+	VOID WINAPI VMPopReg8L();
+
 	VOID WINAPI VMPopMem32();
+	VOID WINAPI VMPopMem16();
+	VOID WINAPI VMPopMem8();
 	
 }
 #else
@@ -30,20 +45,50 @@ VOID WINAPI VMBegin();
 VOID WINAPI VMCheckESP();
 VOID WINAPI VMFree();
 VOID WINAPI VMRetn();
+
 VOID WINAPI VMPushReg32();
+VOID WINAPI VMPushReg16();
+VOID WINAPI VMPushReg8H();
+VOID WINAPI VMPushReg8L();
+
 VOID WINAPI VMPushMem32();
+VOID WINAPI VMPushMem16();
+VOID WINAPI VMPushMem8();
+
 VOID WINAPI VMPushImm32();
+
 VOID WINAPI VMPopReg32();
+VOID WINAPI VMPopReg16();
+VOID WINAPI VMPopReg8H();
+VOID WINAPI VMPopReg8L();
+
 VOID WINAPI VMPopMem32();
+VOID WINAPI VMPopMem16();
+VOID WINAPI VMPopMem8();
 #endif
 
 //基本Handler初始化
 VOID WINAPI VMBasicHandlerInit() {
 	JumpTable[VMD_PUSH_IMM32] = (DWORD)VMPushImm32;
+
 	JumpTable[VMD_PUSH_REG32] = (DWORD)VMPushReg32;
+	JumpTable[VMD_PUSH_REG16] = (DWORD)VMPushReg16;
+	JumpTable[VMD_PUSH_REG8H] = (DWORD)VMPushReg8H;
+	JumpTable[VMD_PUSH_REG8L] = (DWORD)VMPushReg8L;
+
 	JumpTable[VMD_PUSH_MEM32] = (DWORD)VMPushMem32;
+	JumpTable[VMD_PUSH_MEM16] = (DWORD)VMPushMem16;
+	JumpTable[VMD_PUSH_MEM8] = (DWORD)VMPushMem8;
+
 	JumpTable[VMD_POP_REG32] = (DWORD)VMPopReg32;
+	JumpTable[VMD_POP_REG16] = (DWORD)VMPopReg16;
+	JumpTable[VMD_POP_REG8H] = (DWORD)VMPopReg8H;
+	JumpTable[VMD_POP_REG8L] = (DWORD)VMPopReg8L;
+
 	JumpTable[VMD_POP_MEM32] = (DWORD)VMPopMem32;
+	JumpTable[VMD_POP_MEM16] = (DWORD)VMPopMem16;
+	JumpTable[VMD_POP_MEM8] = (DWORD)VMPopMem8;
+
 	JumpTable[VMD_FREE] = (DWORD)VMFree;
 	JumpTable[VMD_RETN] = (DWORD)VMRetn;
 	return;
@@ -225,6 +270,68 @@ VOID WINAPI VMPushReg32(){
 
 #ifndef _WIN64
 _declspec(naked)
+VOID WINAPI VMPushReg16() {
+	_asm {
+		xor eax, eax //清除eax
+		movzx eax, byte ptr[edi] //eax是VMContext中寄存器的偏移量
+		add edi, 1 //vm_eip += 1
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp
+		mov eax, dword ptr[esi + eax]
+		sub esp, 4
+		mov dword ptr[esp], 0
+		mov word ptr[esp], ax
+		jmp VMCheckESP
+		IsEsp :
+		mov eax, ebp
+		sub esp, 4
+		mov dword ptr[esp], 0
+		mov word ptr[esp], ax
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPushReg8H() {
+	_asm {
+		xor eax, eax //清除eax
+		movzx eax, byte ptr[edi] //eax是VMContext中寄存器的偏移量
+		add edi, 1 //vm_eip += 1
+
+		mov eax, dword ptr[esi + eax]
+
+		sub esp, 4
+		mov dword ptr[esp], 0
+
+		mov byte ptr[esp], ah
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPushReg8L() {
+	_asm {
+		xor eax, eax //清除eax
+		movzx eax, byte ptr[edi] //eax是VMContext中寄存器的偏移量
+		add edi, 1 //vm_eip += 1
+
+		mov eax, dword ptr[esi + eax]
+
+		sub esp, 4
+		mov dword ptr[esp], 0
+
+		mov byte ptr[esp], al
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
 VOID WINAPI VMPushMem32(){
 	_asm {
 		xor edx, edx
@@ -289,6 +396,160 @@ VOID WINAPI VMPushMem32(){
 
 #ifndef _WIN64
 _declspec(naked)
+VOID WINAPI VMPushMem16() {
+	_asm {
+		xor edx, edx
+		xor ecx, ecx
+
+		xor eax, eax
+		mov eax, dword ptr[edi]
+		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg1
+		test eax, eax
+		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
+		jmp NEXT1
+		IsEsp_reg1 :
+		test eax, eax
+		cmovge edx, ebp
+		jmp NEXT1
+
+		NEXT1 :
+		xor eax, eax
+		mov eax, dword ptr[edi]
+		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg2
+		test eax, eax
+		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+		jmp NEXT2
+		IsEsp_reg2 :
+		test eax, eax
+		cmovge ecx, ebp
+		jmp NEXT2
+
+		NEXT2 :
+		imul ecx, dword ptr[edi] //此时ecx = reg2 * Scale
+		add edi, 4
+
+		add ecx, dword ptr[edi] //此时ecx = reg2 * Scale + Displacement
+		add edi, 4
+		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+		//注意:edx此时还是地址，不是地址中的数据
+
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		cmp eax, FSSecReg
+		je FS_MODE
+		cmp eax, GSSecReg
+		je GS_MODE
+		//DS_MODE:
+		sub esp, 4
+		mov dword ptr[esp], 0
+		xor eax, eax
+		mov ax, word ptr[edx]
+		mov word ptr[esp], ax
+		jmp VMCheckESP
+
+		FS_MODE :
+		sub esp, 4
+		mov dword ptr[esp], 0
+		xor eax, eax
+		mov ax, word ptr fs:[edx]
+		mov word ptr[esp], ax
+		jmp VMCheckESP
+
+		GS_MODE :
+		sub esp, 4
+		mov dword ptr[esp], 0
+		xor eax, eax
+		mov ax, word ptr gs:[edx]
+		mov word ptr[esp], ax
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPushMem8() {
+	_asm {
+		xor edx, edx
+		xor ecx, ecx
+
+		xor eax, eax
+		mov eax, dword ptr[edi]
+		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg1
+		test eax, eax
+		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
+		jmp NEXT1
+		IsEsp_reg1 :
+		test eax, eax
+		cmovge edx, ebp
+		jmp NEXT1
+
+		NEXT1 :
+		xor eax, eax
+		mov eax, dword ptr[edi]
+		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg2
+		test eax, eax
+		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+		jmp NEXT2
+		IsEsp_reg2 :
+		test eax, eax
+		cmovge ecx, ebp
+		jmp NEXT2
+
+		NEXT2 :
+		imul ecx, dword ptr[edi] //此时ecx = reg2 * Scale
+		add edi, 4
+
+		add ecx, dword ptr[edi] //此时ecx = reg2 * Scale + Displacement
+		add edi, 4
+		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+		//注意:edx此时还是地址，不是地址中的数据
+
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		cmp eax, FSSecReg
+		je FS_MODE
+		cmp eax, GSSecReg
+		je GS_MODE
+		//DS_MODE:
+		sub esp, 4
+		mov dword ptr[esp], 0
+		xor eax, eax
+		mov al, byte ptr [edx]
+		mov byte ptr[esp], al
+		jmp VMCheckESP
+
+		FS_MODE :
+		sub esp, 4
+		mov dword ptr[esp], 0
+		xor eax, eax
+		mov al, byte ptr fs:[edx]
+		mov byte ptr[esp], al
+		jmp VMCheckESP
+
+		GS_MODE :
+		sub esp, 4
+		mov dword ptr[esp], 0
+		xor eax, eax
+		mov al, byte ptr gs:[edx]
+		mov byte ptr[esp], al
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
 VOID WINAPI VMPushImm32(){
 	_asm {
 		mov eax, dword ptr[edi]
@@ -312,6 +573,66 @@ VOID WINAPI VMPopReg32(){
 		jmp VMCheckESP
 		IsEsp:
 		pop ebp
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPopReg16() {
+	_asm {
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp
+
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov word ptr[esi + eax],bx
+
+		jmp VMCheckESP
+		IsEsp :
+
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov bp, bx
+		
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPopReg8H() {
+	_asm {
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov byte ptr[esi + eax + 1], bl
+
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPopReg8L() {
+	_asm {
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov byte ptr[esi + eax], bl
+
 		jmp VMCheckESP
 	}
 }
@@ -375,6 +696,146 @@ VOID WINAPI VMPopMem32() {
 
 		GS_MODE:
 		pop dword ptr gs:[edx]
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPopMem16() {
+	_asm {
+		xor edx, edx
+		xor ecx, ecx
+
+		xor eax, eax
+		mov eax, dword ptr[edi]
+		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg1
+		test eax, eax
+		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
+		jmp NEXT1
+		IsEsp_reg1 :
+		test eax, eax
+		cmovge edx, ebp
+		jmp NEXT1
+
+		NEXT1 :
+		xor eax, eax
+		mov eax, dword ptr[edi]
+		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg2
+		test eax, eax
+		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+		jmp NEXT2
+		IsEsp_reg2 :
+		test eax, eax
+		cmovge ecx, ebp
+		jmp NEXT2
+
+		NEXT2 :
+		imul ecx, dword ptr[edi] //此时ecx = reg2 * Scale
+		add edi, 4
+
+		add ecx, dword ptr[edi] //此时ecx = reg2 * Scale + Displacement
+		add edi, 4
+		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		cmp eax, FSSecReg
+		je FS_MODE
+		cmp eax, GSSecReg
+		je GS_MODE
+		//DS_MODE:
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov word ptr[edx], bx
+		jmp VMCheckESP
+
+		FS_MODE :
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov word ptr fs:[edx], bx
+		jmp VMCheckESP
+
+		GS_MODE :
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov word ptr gs:[edx], bx
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMPopMem8() {
+	_asm {
+		xor edx, edx
+		xor ecx, ecx
+
+		xor eax, eax
+		mov eax, dword ptr[edi]
+		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg1
+		test eax, eax
+		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
+		jmp NEXT1
+		IsEsp_reg1 :
+		test eax, eax
+		cmovge edx, ebp
+		jmp NEXT1
+
+		NEXT1 :
+		xor eax, eax
+		mov eax, dword ptr[edi]
+		add edi, 4
+		cmp eax, VM_CONTEXT_ESP
+		je IsEsp_reg2
+		test eax, eax
+		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
+		jmp NEXT2
+		IsEsp_reg2 :
+		test eax, eax
+		cmovge ecx, ebp
+		jmp NEXT2
+
+		NEXT2 :
+		imul ecx, dword ptr[edi] //此时ecx = reg2 * Scale
+		add edi, 4
+
+		add ecx, dword ptr[edi] //此时ecx = reg2 * Scale + Displacement
+		add edi, 4
+		add edx, ecx //此时edx = reg2 * Scale + Displacement + reg1
+
+		xor eax, eax
+		movzx eax, byte ptr[edi]
+		add edi, 1
+		cmp eax, FSSecReg
+		je FS_MODE
+		cmp eax, GSSecReg
+		je GS_MODE
+		//DS_MODE:
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov byte ptr [edx] , bl
+		jmp VMCheckESP
+
+		FS_MODE :
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov byte ptr fs:[edx] , bl
+		jmp VMCheckESP
+
+		GS_MODE :
+		mov ebx, dword ptr[esp]
+		add esp, 4
+		mov byte ptr gs:[edx] , bl
 		jmp VMCheckESP
 	}
 }

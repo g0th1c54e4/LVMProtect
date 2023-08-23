@@ -5,18 +5,30 @@
 //        请注意：参数都是由VM栈传递的，如 BYTE reg_offset
 
 #define VMD_PUSH_REG32 0x01  //BYTE reg_offset
+#define VMD_PUSH_REG16 0x52  //BYTE reg_offset
+#define VMD_PUSH_REG8H 0x53  //BYTE reg_offset(只能是eax, ebx, ecx 和 edx)
+#define VMD_PUSH_REG8L 0x54  //BYTE reg_offset(只能是eax, ebx, ecx 和 edx)
 //获取reg_offset并通过VM_Context来获取对应真实寄存器的值，并将此值压入VM栈中。
+//注意:能够访问高低8位寄存器的只有eax, ebx, ecx 和 edx
 
 #define VMD_PUSH_IMM32 0x02  //DWORD ImmValue
 //将立即数压入VM栈中。
 
 #define VMD_PUSH_MEM32 0x03  //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex
+#define VMD_PUSH_MEM16 0x55  //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex
+#define VMD_PUSH_MEM8 0x56  //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex
 //先根据段寄存器和寻址参数来计算内存地址，并将从内存地址读取到的数据压入VM栈中。
 
 #define VMD_POP_REG32 0x04  //BYTE reg_offset
+#define VMD_POP_REG16 0x57  //BYTE reg_offset
+#define VMD_POP_REG8H 0x58  //BYTE reg_offset(只能是eax, ebx, ecx 和 edx)
+#define VMD_POP_REG8L 0x59  //BYTE reg_offset(只能是eax, ebx, ecx 和 edx)
 //取出VM栈的第一个数值，并将此值写入到对应VM_Context的寄存器中
+//注意:能够访问高低8位寄存器的只有eax, ebx, ecx 和 edx
 
 #define VMD_POP_MEM32 0x05  //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
+#define VMD_POP_MEM16 0x5A  //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
+#define VMD_POP_MEM8 0x5B  //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
 //取出VM栈的第一个数值，并将此值写入到对应的内存地址中
 
 #define VMD_FREE 0x06
@@ -25,6 +37,8 @@
 #define VMD_RETN 0x00  //WORD wdReleaseBytes(若不需释放则传0)
 //退出虚拟机
 //------------------------------------
+
+#define VM_UNKNOWN_OPCODE 0x3A
 
 //无操作数类型
 #define VM_PUSHAD 0x07
@@ -43,19 +57,21 @@
 
 //单操作数类型
 #define VM_PUSH 0x13
-//VM_PUSH只管在VM栈中取出第一个数据(因为数据是在VM栈中找好了的，所以只能是VM栈)并通过ebp寄存器压栈到真实栈就行了
+
 #define VM_POP_REG32 0x25 //BYTE reg_offset
-//VM_POP_REG32 只管通过ebp寄存器获取到数据并通过VMcontext写入到对应的寄存器就行了
+#define VM_POP_REG16 0x5C //BYTE reg_offset
+
 #define VM_POP_MEM32 0x26 //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
-//VM_POP_MEM32 只管通过ebp寄存器获取到数据并写入到对应的内存地址就行了
+#define VM_POP_MEM16 0x5F //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex 
 
 //#define VM_INC 0x15
 //#define VM_DEC 0x16
 
+
+
 #define VM_CALL 0x17
 #define VM_JMP 0x18
 #define VM_JMP_OUT 0x40 //DWORD dwTargetAddr
-
 #define VM_JO 0x28
 #define VM_JNO 0x29
 #define VM_JB 0x2A
@@ -85,7 +101,6 @@
 #define VM_JG 0x37
 //   JG/JNLE
 #define VM_JECXZ 0x3B
-
 #define VM_JO_OUT 0x41
 #define VM_JNO_OUT 0x42
 #define VM_JB_OUT 0x43
@@ -134,7 +149,7 @@
 #define VM_MOVSX 0x38
 #define VM_MOVZX 0x39
 
-#define VM_UNKNOWN_OPCODE 0x3A
+
 
 
 
