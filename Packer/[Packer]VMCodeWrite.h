@@ -16,6 +16,9 @@ extern "C" {
 };
 #endif
 //---------------------------------------
+#define OP32 32
+#define OP16 16
+#define OP8 8
 
 #define LVMPROTECT_BEGIN_SIGNATURE "\xEB\x11\x4C\x56\x4D\x50\x72\x6F\x74\x65\x63\x74\x20\x42\x65\x67\x69\x6E\x00"
 #define LVMPROTECT_BEGIN_SIGNATURE_SIZE 0x13
@@ -38,6 +41,13 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 DWORD WINAPI FillMemParam(OPTYPE* pOpType, BYTE* pbVMBlockCode); //返回写入的大小
 //方便填写MEM传参
+
+BYTE WINAPI FillPushRegOpCode(OPTYPE* pOpType);
+BYTE WINAPI FillPopRegOpCode(OPTYPE* pOpType);
+BYTE WINAPI FillPushMemOpCode(OPTYPE* pOpType);
+BYTE WINAPI FillPopMemOpCode(OPTYPE* pOpType);
+BYTE WINAPI JudgeHL8Bit(OPTYPE* pOpType); //0:L 1:H
+
 
 DWORD WINAPI VMSpecialOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght);
 //如果 onlyReturnLenght 为TRUE，则可以直接给pbVMBlockCode和lpVMBlockAreaBuffer传NULL
