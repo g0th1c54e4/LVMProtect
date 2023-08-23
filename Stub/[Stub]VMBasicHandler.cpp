@@ -257,10 +257,13 @@ VOID WINAPI VMPushReg32(){
 		add edi, 1 //vm_eip += 1
 		cmp eax, VM_CONTEXT_ESP
 		je IsEsp
+
 		mov eax, dword ptr[esi + eax]
 		push eax
 		jmp VMCheckESP
+
 		IsEsp:
+
 		mov eax, ebp
 		push eax
 		jmp VMCheckESP
@@ -277,16 +280,15 @@ VOID WINAPI VMPushReg16() {
 		add edi, 1 //vm_eip += 1
 		cmp eax, VM_CONTEXT_ESP
 		je IsEsp
+
 		mov eax, dword ptr[esi + eax]
-		sub esp, 4
-		mov dword ptr[esp], 0
-		mov word ptr[esp], ax
+		push ax
 		jmp VMCheckESP
+
 		IsEsp :
+
 		mov eax, ebp
-		sub esp, 4
-		mov dword ptr[esp], 0
-		mov word ptr[esp], ax
+		push ax
 		jmp VMCheckESP
 	}
 }
@@ -302,9 +304,7 @@ VOID WINAPI VMPushReg8H() {
 
 		mov eax, dword ptr[esi + eax]
 
-		sub esp, 4
-		mov dword ptr[esp], 0
-
+		sub esp, 1
 		mov byte ptr[esp], ah
 		jmp VMCheckESP
 	}
@@ -321,8 +321,7 @@ VOID WINAPI VMPushReg8L() {
 
 		mov eax, dword ptr[esi + eax]
 
-		sub esp, 4
-		mov dword ptr[esp], 0
+		sub esp, 1
 
 		mov byte ptr[esp], al
 		jmp VMCheckESP
@@ -445,27 +444,15 @@ VOID WINAPI VMPushMem16() {
 		cmp eax, GSSecReg
 		je GS_MODE
 		//DS_MODE:
-		sub esp, 4
-		mov dword ptr[esp], 0
-		xor eax, eax
-		mov ax, word ptr[edx]
-		mov word ptr[esp], ax
+		push word ptr[edx]
 		jmp VMCheckESP
 
 		FS_MODE :
-		sub esp, 4
-		mov dword ptr[esp], 0
-		xor eax, eax
-		mov ax, word ptr fs:[edx]
-		mov word ptr[esp], ax
+		push word ptr fs:[edx]
 		jmp VMCheckESP
 
 		GS_MODE :
-		sub esp, 4
-		mov dword ptr[esp], 0
-		xor eax, eax
-		mov ax, word ptr gs:[edx]
-		mov word ptr[esp], ax
+		push word ptr gs:[edx]
 		jmp VMCheckESP
 	}
 }
@@ -522,25 +509,19 @@ VOID WINAPI VMPushMem8() {
 		cmp eax, GSSecReg
 		je GS_MODE
 		//DS_MODE:
-		sub esp, 4
-		mov dword ptr[esp], 0
-		xor eax, eax
-		mov al, byte ptr [edx]
+		sub esp, 1
+		mov al, byte ptr[edx]
 		mov byte ptr[esp], al
 		jmp VMCheckESP
 
 		FS_MODE :
-		sub esp, 4
-		mov dword ptr[esp], 0
-		xor eax, eax
+		sub esp, 1
 		mov al, byte ptr fs:[edx]
 		mov byte ptr[esp], al
 		jmp VMCheckESP
 
 		GS_MODE :
-		sub esp, 4
-		mov dword ptr[esp], 0
-		xor eax, eax
+		sub esp, 1
 		mov al, byte ptr gs:[edx]
 		mov byte ptr[esp], al
 		jmp VMCheckESP
@@ -588,17 +569,16 @@ VOID WINAPI VMPopReg16() {
 		cmp eax, VM_CONTEXT_ESP
 		je IsEsp
 
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bx, word ptr[esp]
+		add esp, 2
 		mov word ptr[esi + eax],bx
-
 		jmp VMCheckESP
+
 		IsEsp :
 
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bx, word ptr[esp]
+		add esp, 2
 		mov bp, bx
-		
 		jmp VMCheckESP
 	}
 }
@@ -612,8 +592,8 @@ VOID WINAPI VMPopReg8H() {
 		movzx eax, byte ptr[edi]
 		add edi, 1
 		
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bl, byte ptr[esp]
+		add esp, 1
 		mov byte ptr[esi + eax + 1], bl
 
 		jmp VMCheckESP
@@ -629,8 +609,8 @@ VOID WINAPI VMPopReg8L() {
 		movzx eax, byte ptr[edi]
 		add edi, 1
 
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bl, byte ptr[esp]
+		add esp, 1
 		mov byte ptr[esi + eax], bl
 
 		jmp VMCheckESP
@@ -751,20 +731,20 @@ VOID WINAPI VMPopMem16() {
 		cmp eax, GSSecReg
 		je GS_MODE
 		//DS_MODE:
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bx, word ptr[esp]
+		add esp, 2
 		mov word ptr[edx], bx
 		jmp VMCheckESP
 
 		FS_MODE :
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bx, word ptr[esp]
+		add esp, 2
 		mov word ptr fs:[edx], bx
 		jmp VMCheckESP
 
 		GS_MODE :
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bx, word ptr[esp]
+		add esp, 2
 		mov word ptr gs:[edx], bx
 		jmp VMCheckESP
 	}
@@ -821,20 +801,20 @@ VOID WINAPI VMPopMem8() {
 		cmp eax, GSSecReg
 		je GS_MODE
 		//DS_MODE:
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bl, byte ptr[esp]
+		add esp, 1
 		mov byte ptr [edx] , bl
 		jmp VMCheckESP
 
 		FS_MODE :
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bl, byte ptr[esp]
+		add esp, 1
 		mov byte ptr fs:[edx] , bl
 		jmp VMCheckESP
 
 		GS_MODE :
-		mov ebx, dword ptr[esp]
-		add esp, 4
+		mov bl, byte ptr[esp]
+		add esp, 1
 		mov byte ptr gs:[edx] , bl
 		jmp VMCheckESP
 	}

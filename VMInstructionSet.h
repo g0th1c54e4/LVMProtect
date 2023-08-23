@@ -56,7 +56,8 @@
 #define VM_STI 0x12
 
 //单操作数类型
-#define VM_PUSH 0x13
+#define VM_PUSH32 0x13
+#define VM_PUSH16 0x60
 
 #define VM_POP_REG32 0x25 //BYTE reg_offset
 #define VM_POP_REG16 0x5C //BYTE reg_offset

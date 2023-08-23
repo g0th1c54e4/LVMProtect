@@ -34,7 +34,8 @@ extern "C" {
 	VOID WINAPI vShr();
 	VOID WINAPI vCmp();
 	VOID WINAPI vXor();
-	VOID WINAPI vPush();
+	VOID WINAPI vPush16();
+	VOID WINAPI vPush32();
 	VOID WINAPI vPopMem32();
 	VOID WINAPI vPopMem16();
 	VOID WINAPI vPopReg32();
@@ -67,7 +68,8 @@ VOID WINAPI vShl();
 VOID WINAPI vShr();
 VOID WINAPI vCmp();
 VOID WINAPI vXor();
-VOID WINAPI vPush();
+VOID WINAPI vPush32();
+VOID WINAPI vPush16();
 VOID WINAPI vPopMem32();
 VOID WINAPI vPopMem16();
 VOID WINAPI vPopReg32();
@@ -79,7 +81,8 @@ VOID WINAPI vUnknown_Opcode();
 
 VOID WINAPI VMNormalHandlerInit() {
 
-	JumpTable[VM_PUSH] = (DWORD)vPush;
+	JumpTable[VM_PUSH32] = (DWORD)vPush32;
+	JumpTable[VM_PUSH16] = (DWORD)vPush16;
 	JumpTable[VM_ADD] = (DWORD)vAdd;
 	JumpTable[VM_SUB] = (DWORD)vSub;
 	JumpTable[VM_POP_MEM32] = (DWORD)vPopMem32;
@@ -142,12 +145,25 @@ VOID WINAPI vSub() {
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI vPush() {
+VOID WINAPI vPush32() {
 	_asm {
 		pop eax
 
 		sub ebp, 4
 		mov dword ptr[ebp], eax
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vPush16() {
+	_asm {
+		pop ax
+
+		sub ebp, 2
+		mov word ptr[ebp], ax
 		jmp VMDispatcher
 	}
 }
@@ -176,8 +192,8 @@ VOID WINAPI vPopReg32() {
 _declspec(naked)
 VOID WINAPI vPopReg16() {
 	_asm {
-		mov eax, dword ptr[ebp] //此时eax就是从真实栈获取的数据
-		add ebp, 4
+		mov ax, word ptr[ebp] //此时ax就是从真实栈获取的数据
+		add ebp, 2
 
 		pop ebx //此时ebx是reg_offset
 		cmp ebx, VM_CONTEXT_ESP
@@ -231,19 +247,22 @@ VOID WINAPI vPopMem32() {
 		je FS_MODE
 		cmp eax, GSSecReg
 		je GS_MODE
-		xor eax, eax
+		
+		//DS_MODE:
 		mov eax, dword ptr[ebp]
 		add ebp, 4
 		mov dword ptr[edx], eax
 		jmp VMDispatcher
+
 		FS_MODE:
-		xor eax, eax
+
 		mov eax, dword ptr[ebp]
 		add ebp, 4
 		mov dword ptr fs:[edx], eax
 		jmp VMDispatcher
+
 		GS_MODE:
-		xor eax, eax
+
 		mov eax, dword ptr[ebp]
 		add ebp, 4
 		mov dword ptr gs:[edx], eax
@@ -292,28 +311,25 @@ VOID WINAPI vPopMem16() {
 		je FS_MODE
 		cmp eax, GSSecReg
 		je GS_MODE
+		
 		//DS_MODE:
-
-		xor eax, eax
-		mov eax, dword ptr[ebp]
-		add ebp, 4
+		mov ax, word ptr[ebp]
+		add ebp, 2
 		mov word ptr[edx], ax
 		jmp VMDispatcher
 
 		FS_MODE :
 
-		xor eax, eax
-		mov eax, dword ptr[ebp]
-		add ebp, 4
-		mov word ptr fs : [edx] , ax
+		mov ax, word ptr[ebp]
+		add ebp, 2
+		mov word ptr fs:[edx] , ax
 		jmp VMDispatcher
 
 		GS_MODE :
 
-		xor eax, eax
-		mov eax, dword ptr[ebp]
-		add ebp, 4
-		mov word ptr gs : [edx] , ax
+		mov ax, word ptr[ebp]
+		add ebp, 2
+		mov word ptr gs:[edx] , ax
 		jmp VMDispatcher
 	}
 }
