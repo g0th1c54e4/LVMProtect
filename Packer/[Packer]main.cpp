@@ -174,13 +174,14 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 			return FALSE;
 		}
 		//GetAllVMBlockSize32((DWORD64)lpBuffer, (DWORD64)lpBuffer, (DWORD64)lpBuffer + dwFileSize, bFileType, g_dwAllVMBlockSize);
+		cout << "[+]预处理VM代码中......" << endl;
 		PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
 		for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 			if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
 				GetAllVMBlockSize32New((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize);
 			}
 		}
-
+		cout << "[+]预处理VM代码完成" << endl;
 		dwFileAlignValue = pNt->OptionalHeader.FileAlignment;
 		HeapFree(GetProcessHeap(), NULL, lpBuffer);
 	}//------------------------------------------

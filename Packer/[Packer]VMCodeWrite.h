@@ -41,8 +41,9 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 DWORD WINAPI FillMemParam(OPTYPE* pOpType, BYTE* pbVMBlockCode); //返回写入的大小
-//方便填写MEM传参
+//方便填写MEM的传参
 
+BYTE WINAPI FillPushImmOpcode(OPTYPE* pOpType);
 BYTE WINAPI FillPushRegOpCode(OPTYPE* pOpType);
 BYTE WINAPI FillPopRegOpCode(OPTYPE* pOpType);
 BYTE WINAPI FillPushMemOpCode(OPTYPE* pOpType);

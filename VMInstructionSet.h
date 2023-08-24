@@ -2,7 +2,7 @@
 #define _LVMPROTECT_PUBLIC_INSTRUCTIONSET
 
 //VM虚拟机内部指令(核心)
-//        请注意：参数都是由VM栈传递的，如 BYTE reg_offset
+//        请注意：参数都是由VM栈传递的
 
 #define VMD_PUSH_REG32 0x01  //BYTE reg_offset
 #define VMD_PUSH_REG16 0x52  //BYTE reg_offset
@@ -12,7 +12,10 @@
 //注意:能够访问高低8位寄存器的只有eax, ebx, ecx 和 edx
 
 #define VMD_PUSH_IMM32 0x02  //DWORD ImmValue
+#define VMD_PUSH_IMM16 0x67  //DWORD ImmValue
+#define VMD_PUSH_IMM8 0x68  //DWORD ImmValue
 //将立即数压入VM栈中。
+//如果是8位,16位的立即数，则依然传递32位的立即数，但是根据实际位数来压入VM栈
 
 #define VMD_PUSH_MEM32 0x03  //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex
 #define VMD_PUSH_MEM16 0x55  //DWORD BaseReg_offset(无参则传-1), DWORD IndexReg_offset(无参则传-1), DWORD Scale(无参则传1), DWORD Displacement(无参则传0), BYTE secRegIndex
@@ -36,6 +39,11 @@
 
 #define VMD_RETN 0x00  //WORD wdReleaseBytes(若不需释放则传0)
 //退出虚拟机
+
+#define VMD_NOR32 0x63
+#define VMD_NOR16 0x64
+#define VMD_NOR8 0x65
+
 //------------------------------------
 
 #define VM_UNKNOWN_OPCODE 0x3A
@@ -67,8 +75,6 @@
 
 //#define VM_INC 0x15
 //#define VM_DEC 0x16
-
-
 
 #define VM_CALL 0x17
 #define VM_JMP 0x18
@@ -102,6 +108,8 @@
 #define VM_JG 0x37
 //   JG/JNLE
 #define VM_JECXZ 0x3B
+#define VM_JCXZ 0x65 //?
+
 #define VM_JO_OUT 0x41
 #define VM_JNO_OUT 0x42
 #define VM_JB_OUT 0x43
@@ -131,21 +139,24 @@
 #define VM_JG_OUT 0x50
 //   JG/JNLE
 #define VM_JECXZ_OUT 0x51
-
+#define VM_JCXZ_OUT 0x66
 
 
 //双操作数类型
-//#define VM_MOV 0x19
-#define VM_ADD 0x1A
-#define VM_SUB 0x1B
+
+#define VM_ADD32 0x1A
+#define VM_ADD16 0x61
+#define VM_ADD8 0x62
+
+#define VM_SUB32 0x1B
+#define VM_SUB16 0x64
+#define VM_SUB8 0x63
+
 #define VM_TEST 0x1C
 #define VM_LEA 0x1D
-#define VM_OR 0x1F
 #define VM_SHL 0x20
 #define VM_SHR 0x21
 #define VM_CMP 0x22
-#define VM_AND 0x23
-#define VM_XOR 0x24
 
 #define VM_MOVSX 0x38
 #define VM_MOVZX 0x39
