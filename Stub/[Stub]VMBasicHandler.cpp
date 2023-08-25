@@ -186,22 +186,29 @@ VOID WINAPI VMDispatcher() {
 _declspec(naked)
 VOID WINAPI VMCheckESP() {
 	_asm {
-		lea eax,dword ptr[esi + 0x100]
-		cmp eax,ebp
+		lea eax, dword ptr[esi + 0x100]
+		cmp eax, ebp
 		jl VMDispatcher
-		mov edx,esi
-		mov ecx,esp
-		sub ecx,edx
-		push edi
-		mov edi,esp
-		sub esp,0x60
-		mov esi,esp
-		push esi
-		sub esp,0x40
-		cld
+
+		lea ecx, dword ptr[esi + VM_CONTEXT_SIZE] //此时ecx指向VM_CONTEXT的尾部
+		sub ecx, esp  //此时ecx是要复制的大小(VM栈顶部到VM_CONTEXT的尾部)
+
+		mov eax, edi   //原始edi是虚拟字节码，需要保存。这里使用eax保存原始edi
+		neg ecx
+		lea edi, dword ptr[esp + ecx]
+		neg ecx
+
+		mov ebx, edi//保存新esp
+
+		mov esi, esp
+
+		cld	//使用CLD指令向下复制
 		rep movsb
-		pop esi
-		pop edi
+		
+		lea esi, dword ptr[esp - VM_CONTEXT_SIZE] //修正esi
+		mov esp, ebx //修正esp
+		mov edi, eax //修正edi
+		
 		jmp VMDispatcher
 	}
 }

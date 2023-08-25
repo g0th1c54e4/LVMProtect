@@ -15,14 +15,17 @@ typedef struct _SHARE_INFO {
 
 
 #define VM_CONTEXT_EAX_OFFSET 0x00
-#define VM_CONTEXT_EBX_OFFSET 0x0C
 #define VM_CONTEXT_ECX_OFFSET 0x04
 #define VM_CONTEXT_EDX_OFFSET 0x08
+#define VM_CONTEXT_EBX_OFFSET 0x0C
+#define VM_CONTEXT_EBP_OFFSET 0x10
 #define VM_CONTEXT_ESI_OFFSET 0x14
 #define VM_CONTEXT_EDI_OFFSET 0x18
-#define VM_CONTEXT_EBP_OFFSET 0x10
 #define VM_CONTEXT_EFLAGS_OFFSET 0x1C
+
 #define VM_CONTEXT_ESP 0x20 //读取ebp真实寄存器，所以对于esp的读写应该是对ebp真实寄存器而不是VMContext来操作
+
+#define VM_CONTEXT_SIZE 0x20 //VM_CONTEXT结构体大小
 
 //  只判断FS和GS
 //#define ESSecReg 0x1
