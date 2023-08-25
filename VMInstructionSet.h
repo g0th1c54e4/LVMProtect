@@ -40,9 +40,7 @@
 #define VMD_RETN 0x00  //WORD wdReleaseBytes(若不需释放则传0)
 //退出虚拟机
 
-#define VMD_NOR32 0x63
-#define VMD_NOR16 0x64
-#define VMD_NOR8 0x65
+
 
 //------------------------------------
 
@@ -53,6 +51,7 @@
 #define VM_POPAD 0x08
 #define VM_PUSHFD 0x09
 #define VM_POPFD 0x0A
+
 #define VM_NOP 0x0B
 
 #define VM_CLC 0x0C
@@ -108,7 +107,6 @@
 #define VM_JG 0x37
 //   JG/JNLE
 #define VM_JECXZ 0x3B
-#define VM_JCXZ 0x65 //?
 
 #define VM_JO_OUT 0x41
 #define VM_JNO_OUT 0x42
@@ -139,10 +137,48 @@
 #define VM_JG_OUT 0x50
 //   JG/JNLE
 #define VM_JECXZ_OUT 0x51
-#define VM_JCXZ_OUT 0x66
 
 
 //双操作数类型
+
+//   逻辑运算指令
+#define VM_NOR32 0x63
+#define VM_NOR16 0x64
+#define VM_NOR8 0x65
+
+#define VM_AND32 0x70
+#define VM_AND16 0x71
+#define VM_AND8 0x72
+
+#define VM_OR32 0x73
+#define VM_OR16 0x74
+#define VM_OR8 0x75
+
+#define VM_XOR32 0x76
+#define VM_XOR16 0x77
+#define VM_XOR8 0x78
+
+#define VM_TEST32 0x79
+#define VM_TEST16 0x7A
+#define VM_TEST8 0x7B
+
+#define VM_NEG32 0x7F //未完成
+#define VM_NEG16 0x80 //未完成
+#define VM_NEG8 0x81 //未完成
+
+#define VM_CMP32 0x7C
+#define VM_CMP16 0x7D
+#define VM_CMP8 0x7E
+
+#define VM_SHL32 0x82
+#define VM_SHL16 0x83
+#define VM_SHL8 0x84
+
+#define VM_SHR32 0x85
+#define VM_SHR16 0x86
+#define VM_SHR8 0x87
+
+//   逻辑运算指令
 
 #define VM_ADD32 0x1A
 #define VM_ADD16 0x61
@@ -152,18 +188,14 @@
 #define VM_SUB16 0x64
 #define VM_SUB8 0x63
 
-#define VM_TEST 0x1C
+//#define VM_TEST 0x1C
 #define VM_LEA 0x1D
-#define VM_SHL 0x20
-#define VM_SHR 0x21
-#define VM_CMP 0x22
+//#define VM_SHL 0x20
+//#define VM_SHR 0x21
+//#define VM_CMP 0x22
 
 #define VM_MOVSX 0x38
 #define VM_MOVZX 0x39
-
-
-
-
 
 
 #endif

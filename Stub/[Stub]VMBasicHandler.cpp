@@ -16,9 +16,6 @@ extern "C" {
 	VOID WINAPI VMFree();
 	VOID WINAPI VMRetn();
 
-	VOID WINAPI VMNor32();
-	VOID WINAPI VMNor16();
-	VOID WINAPI VMNor8();
 
 	VOID WINAPI VMPushReg32();
 	VOID WINAPI VMPushReg16();
@@ -51,10 +48,6 @@ VOID WINAPI VMBegin();
 VOID WINAPI VMCheckESP();
 VOID WINAPI VMFree();
 VOID WINAPI VMRetn();
-
-VOID WINAPI VMNor32();
-VOID WINAPI VMNor16();
-VOID WINAPI VMNor8();
 
 VOID WINAPI VMPushReg32();
 VOID WINAPI VMPushReg16();
@@ -103,9 +96,7 @@ VOID WINAPI VMBasicHandlerInit() {
 	JumpTable[VMD_POP_MEM16] = (DWORD)VMPopMem16;
 	JumpTable[VMD_POP_MEM8] = (DWORD)VMPopMem8;
 
-	JumpTable[VMD_NOR32] = (DWORD)VMNor32;
-	JumpTable[VMD_NOR16] = (DWORD)VMNor16;
-	JumpTable[VMD_NOR8] = (DWORD)VMNor8;
+
 
 	JumpTable[VMD_FREE] = (DWORD)VMFree;
 	JumpTable[VMD_RETN] = (DWORD)VMRetn;
@@ -864,53 +855,3 @@ VOID WINAPI VMPopMem8() {
 }
 #endif
 
-#ifndef _WIN64
-_declspec(naked)
-VOID WINAPI VMNor32() {
-	_asm {
-		pop eax
-		pop ebx
-
-		not eax
-		not ebx
-		and eax,ebx
-		push eax
-		jmp VMCheckESP
-	}
-}
-#endif
-
-#ifndef _WIN64
-_declspec(naked)
-VOID WINAPI VMNor16() {
-	_asm {
-		pop ax
-		pop bx
-
-		not ax
-		not bx
-		and ax, bx
-		push ax
-		jmp VMCheckESP
-	}
-}
-#endif
-
-#ifndef _WIN64
-_declspec(naked)
-VOID WINAPI VMNor8() {
-	_asm {
-		mov al, byte ptr[esp]
-		add esp, 1
-		mov bl, byte ptr[esp]
-		add esp, 1
-
-		not al
-		not bl
-		and al, bl
-		sub esp, 1
-		mov byte ptr[esp], al
-		jmp VMCheckESP
-	}
-}
-#endif

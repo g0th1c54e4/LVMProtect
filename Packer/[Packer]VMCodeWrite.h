@@ -49,6 +49,7 @@ BYTE WINAPI FillPopRegOpCode(OPTYPE* pOpType);
 BYTE WINAPI FillPushMemOpCode(OPTYPE* pOpType);
 BYTE WINAPI FillPopMemOpCode(OPTYPE* pOpType);
 BYTE WINAPI JudgeHL8Bit(OPTYPE* pOpType); //0:L 1:H
+DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, OPTYPE* pImmOpType, OPTYPE* pDestOpType);//转换为适配于LVMProtect的DWORD型的有符号立即数数值
 
 
 DWORD WINAPI VMSpecialOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght);
