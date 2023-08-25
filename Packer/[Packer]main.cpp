@@ -18,6 +18,11 @@ LPVOID g_lpStubBuffer64 = 0;//保存64位壳程序的内存地址
 DWORD g_dwStubOriginEntryPointOffest32 = 0;//32位壳程序OEP的相对地址
 DWORD g_dwStubOriginEntryPointOffest64 = 0;//64位壳程序OEP的相对地址
 
+BOOL IsLoad32StubFile = FALSE;
+BOOL IsLoad64StubFile = FALSE;
+
+BOOL WINAPI Load32StubFile(WCHAR* szStubFilePath, HANDLE* hFile);
+BOOL WINAPI Load64StubFile(WCHAR* szStubFilePath, HANDLE* hFile);
 BOOL WINAPI PrePacker(LPCSTR lpFilePath);//预加壳处理
 BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
 BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
@@ -39,84 +44,90 @@ int __cdecl main() {
 	GetConfigMessage(L"bin_filepath_32", szStub32Path);
 	GetConfigMessage(L"bin_filepath_64", szStub64Path);
 
-	DWORD dwNumOfBytesToRead = 0;
-	//---------------------------------------------------------
-	HANDLE hFile32 = CreateFileW(szStub32Path, GENERIC_READ | GENERIC_WRITE, NULL, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hFile32 == INVALID_HANDLE_VALUE) {
-		cout << "[-]无法打开32位壳程序。" << endl;
-		return 0;
-	}
-	g_dwStubSize32 = GetFileSize(hFile32, NULL);
-	if (g_dwStubSize32 <= 0) {
-		cout << "[-]32位壳程序大小错误。" << endl;
-		CloseHandle(hFile32);
-		return 0;
-	}
-	g_lpStubBuffer32 = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, g_dwStubSize32);
-	if (g_lpStubBuffer32 == NULL) {
-		cout << "[-]无法申请内存地址以保存32位壳程序。" << endl;
-		CloseHandle(hFile32);
-		return 0;
-	}
-	if (!ReadFile(hFile32, g_lpStubBuffer32, g_dwStubSize32, &dwNumOfBytesToRead, NULL) || dwNumOfBytesToRead != g_dwStubSize32) {
-		cout << "[-]无法读取32位壳程序。" << endl;
-		HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer32);
-		CloseHandle(hFile32);
-		return 0;
-	}
-	//---------------------------------------------------------
-	HANDLE hFile64 = CreateFileW(szStub64Path, GENERIC_READ | GENERIC_WRITE, NULL, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (hFile64 == INVALID_HANDLE_VALUE) {
-		cout << "[-]无法打开64位壳程序。" << endl;
-		HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer32);
-		CloseHandle(hFile32);
-		return 0;
-	}
-	g_dwStubSize64 = GetFileSize(hFile64, NULL);
-	if (g_dwStubSize64 <= 0) {
-		cout << "[-]64位壳程序大小错误。" << endl;
-		HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer32);
-		CloseHandle(hFile64);
-		CloseHandle(hFile32);
-		return 0;
-	}
-	g_lpStubBuffer64 = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, g_dwStubSize64);
-	if (g_lpStubBuffer64 == NULL) {
-		cout << "[-]无法申请内存地址以保存64位壳程序。" << endl;
-		HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer32);
-		CloseHandle(hFile64);
-		CloseHandle(hFile32);
-		return 0;
-	}
-	if (!ReadFile(hFile64, g_lpStubBuffer64, g_dwStubSize64, &dwNumOfBytesToRead, NULL) || dwNumOfBytesToRead != g_dwStubSize64) {
-		cout << "[-]无法读取64位壳程序。" << endl;
-		HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer64);
-		HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer32);
-		CloseHandle(hFile64);
-		CloseHandle(hFile32);
-		return 0;
-	}
-	//---------
+	cout << "[#]正在加载壳程序中......" << endl;
+	HANDLE hFile32 = 0, hFile64 = 0;
+	IsLoad32StubFile = Load32StubFile(szStub32Path, &hFile32);
+	IsLoad64StubFile = Load64StubFile(szStub64Path, &hFile64);
+	cout << endl;
 
-	cout << "[*]请输入需要加壳的程序的路径: ";
+	cout << "[*]请输入需要加壳的程序的路径: C:\\Users\\LingMo\\Desktop\\LMStub\\LVMProtect\\tmp.exe";
 	//CHAR szTargetFilePath[MAX_PATH] = { 0 };
 	CHAR szTargetFilePath[MAX_PATH] = "C:\\Users\\LingMo\\Desktop\\LMStub\\LVMProtect\\tmp.exe";
 	//cin >> szTargetFilePath;
 	cout << hex << uppercase << endl;
 	if (PrePacker(szTargetFilePath)) {
-		cout << "[+]程序加壳成功。" << endl;
+		cout << endl << "[+]程序加壳成功。" << endl;
 	}
 	else {
-		cout << "[-]程序加壳失败。" << endl;
+		cout << endl << "[-]程序加壳失败。" << endl;
 	}
-	//---------
+	
 	HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer64);
 	HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer32);
 	CloseHandle(hFile64);
 	CloseHandle(hFile32);
 
-	cout << endl << "[#]加壳操作完成。" << endl;
 	return 0;
+}
+
+BOOL WINAPI Load32StubFile(WCHAR* szStubFilePath, HANDLE* hFile) {
+	DWORD dwNumOfBytesToRead = 0;
+	HANDLE hFile32 = CreateFileW(szStubFilePath, GENERIC_READ | GENERIC_WRITE, NULL, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (hFile32 == INVALID_HANDLE_VALUE) {
+		cout << "[-]无法打开32位壳程序。" << endl;
+		return FALSE;
+	}
+	*hFile = hFile32;
+	g_dwStubSize32 = GetFileSize(hFile32, NULL);
+	if (g_dwStubSize32 <= 0) {
+		cout << "[-]32位壳程序大小错误。" << endl;
+		CloseHandle(hFile32);
+		return FALSE;
+	}
+	g_lpStubBuffer32 = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, g_dwStubSize32);
+	if (g_lpStubBuffer32 == NULL) {
+		cout << "[-]无法申请内存地址以保存32位壳程序。" << endl;
+		CloseHandle(hFile32);
+		return FALSE;
+	}
+	if (!ReadFile(hFile32, g_lpStubBuffer32, g_dwStubSize32, &dwNumOfBytesToRead, NULL) || dwNumOfBytesToRead != g_dwStubSize32) {
+		cout << "[-]无法读取32位壳程序。" << endl;
+		HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer32);
+		CloseHandle(hFile32);
+		return FALSE;
+	}
+	cout << "[+]已成功加载32位壳程序。" << endl;
+	return TRUE;
+}
+
+BOOL WINAPI Load64StubFile(WCHAR* szStubFilePath, HANDLE* hFile) {
+	DWORD dwNumOfBytesToRead = 0;
+	HANDLE hFile64 = CreateFileW(szStubFilePath, GENERIC_READ | GENERIC_WRITE, NULL, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	if (hFile64 == INVALID_HANDLE_VALUE) {
+		cout << "[-]无法打开64位壳程序。" << endl;
+		return FALSE;
+	}
+	*hFile = hFile64;
+	g_dwStubSize64 = GetFileSize(hFile64, NULL);
+	if (g_dwStubSize64 <= 0) {
+		cout << "[-]64位壳程序大小错误。" << endl;
+		CloseHandle(hFile64);
+		return FALSE;
+	}
+	g_lpStubBuffer64 = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, g_dwStubSize64);
+	if (g_lpStubBuffer64 == NULL) {
+		cout << "[-]无法申请内存地址以保存64位壳程序。" << endl;
+		CloseHandle(hFile64);
+		return FALSE;
+	}
+	if (!ReadFile(hFile64, g_lpStubBuffer64, g_dwStubSize64, &dwNumOfBytesToRead, NULL) || dwNumOfBytesToRead != g_dwStubSize64) {
+		cout << "[-]无法读取64位壳程序。" << endl;
+		HeapFree(GetProcessHeap(), NULL, g_lpStubBuffer64);
+		CloseHandle(hFile64);
+		return FALSE;
+	}
+	cout << "[+]已成功加载64位壳程序。" << endl;
+	return TRUE;
 }
 
 BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
@@ -174,36 +185,56 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 			return FALSE;
 		}
 		//GetAllVMBlockSize32((DWORD64)lpBuffer, (DWORD64)lpBuffer, (DWORD64)lpBuffer + dwFileSize, bFileType, g_dwAllVMBlockSize);
-		cout << "[+]预处理VM代码中......" << endl;
-		PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
-		for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
-			if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-				GetAllVMBlockSize32New((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize);
+		if (((pNt->FileHeader.Characteristics & IMAGE_FILE_DLL) == 0) && (bFileType == FALSE)) {
+			cout << "[+]预处理VM代码中......" << endl;
+			PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
+			for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
+				if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
+					GetAllVMBlockSize32_Function((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize);
+				}
 			}
+			cout << "[+]预处理VM代码完成" << endl;
 		}
-		cout << "[+]预处理VM代码完成" << endl;
+
 		dwFileAlignValue = pNt->OptionalHeader.FileAlignment;
 		HeapFree(GetProcessHeap(), NULL, lpBuffer);
 	}//------------------------------------------
-	g_dwStubOriginEntryPointOffest32 = GetStubOriginEntryPointOffest32();
-	g_dwStubOriginEntryPointOffest64 = GetStubOriginEntryPointOffest64();
+	
+	
 
 	if (bFileType == TRUE) {
 		//开始进行64位程序的加壳操作
 		cout << "[+]该程序为64位程序。" << endl;
-		if (Apply64bitPacker(hFile, dwFileSize, dwFileAlignValue, lpFilePath) == FALSE) {
+		if (IsLoad64StubFile == TRUE) {
+			g_dwStubOriginEntryPointOffest64 = GetStubOriginEntryPointOffest64();
+			if (Apply64bitPacker(hFile, dwFileSize, dwFileAlignValue, lpFilePath) == FALSE) {
+				CloseHandle(hFile);
+				return FALSE;
+			}
+		}
+		else {
+			cout << "[-]未加载64位壳程序。" << endl;
 			CloseHandle(hFile);
 			return FALSE;
 		}
 	}
-	else {
+	if (bFileType == FALSE) {
 		//开始进行32位程序的加壳操作
 		cout << "[+]该程序为32位程序。" << endl;
-		if (Apply32bitPacker(hFile, dwFileSize, dwFileAlignValue, lpFilePath) == FALSE) {
+		if (IsLoad32StubFile == TRUE) {
+			g_dwStubOriginEntryPointOffest32 = GetStubOriginEntryPointOffest32();
+			if (Apply32bitPacker(hFile, dwFileSize, dwFileAlignValue, lpFilePath) == FALSE) {
+				CloseHandle(hFile);
+				return FALSE;
+			}
+		}
+		else {
+			cout << "[-]未加载32位壳程序。" << endl;
 			CloseHandle(hFile);
 			return FALSE;
 		}
 	}
+
 	CloseHandle(hFile);
 	return TRUE;
 }
@@ -317,31 +348,34 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		cout << "[+]已完成重定位修复。" << endl;
 	}
 
-
-	//处理VMBlock ----------------------------------------------------------------------
-	cout << endl << "###########################################" << endl;
-	cout << "[+]开始处理VM代码。" << endl << endl;
-	DWORD64 lpVMBlockAreaBuffer = (DWORD64)lpBuffer + pNewSec->PointerToRawData + NewSectionSize + dwFillZeroMemorySize;//VMBlock在的拓展区块的地址
-	DWORD dwVMBlockAreaBufferRVA = pNewSec->VirtualAddress + NewSectionSize + dwFillZeroMemorySize;
-	memset((LPVOID)lpVMBlockAreaBuffer, 0xFF, g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock);
-	DWORD dwVMStartFuncAddr = 0;
-	GetExportFunctionAddress32(pNtStub, (LPVOID)lpStubBuffer, "VMEntry", &dwVMStartFuncAddr);
-	dwVMStartFuncAddr = dwVMStartFuncAddr - pSecText->VirtualAddress + pNewSec->VirtualAddress + pNt->OptionalHeader.ImageBase;
-	//SetVMBlock32((DWORD64)lpBuffer, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)dwFileSize, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA);
-	PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
-	DWORD dwVMBlockNum = 0;
-	for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
-		if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-			SetVMBlock32New(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
+	if ((pNt->FileHeader.Characteristics & IMAGE_FILE_DLL) == 0) {
+		//处理VMBlock ----------------------------------------------------------------------
+		cout << endl << "###########################################" << endl;
+		cout << "[+]开始处理VM代码。" << endl << endl;
+		DWORD64 lpVMBlockAreaBuffer = (DWORD64)lpBuffer + pNewSec->PointerToRawData + NewSectionSize + dwFillZeroMemorySize;//VMBlock在的拓展区块的地址
+		DWORD dwVMBlockAreaBufferRVA = pNewSec->VirtualAddress + NewSectionSize + dwFillZeroMemorySize;
+		memset((LPVOID)lpVMBlockAreaBuffer, 0xFF, g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock);
+		DWORD dwVMStartFuncAddr = 0;
+		GetExportFunctionAddress32(pNtStub, (LPVOID)lpStubBuffer, "VMEntry", &dwVMStartFuncAddr);
+		dwVMStartFuncAddr = dwVMStartFuncAddr - pSecText->VirtualAddress + pNewSec->VirtualAddress + pNt->OptionalHeader.ImageBase;
+		//SetVMBlock32((DWORD64)lpBuffer, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)dwFileSize, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA);
+		PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
+		DWORD dwVMBlockNum = 0;
+		for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
+			if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
+				LVMProtect_Function(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
+			}
 		}
+		cout << "[#]总计处理了VMBlock共 " << dec << dwVMBlockNum << hex << " 块。" << endl;
+		cout << "[#]所有VMBlock虚拟化后的总计大小为: 0x" << g_dwAllVMBlockSize << " Bytes" << endl;
+
+		cout << "[+]处理VM代码完成。" << endl;
+		cout << "###########################################" << endl << endl;
+		//处理VMBlock ----------------------------------------------------------------------
 	}
-	cout << "[#]总计处理了VMBlock共 " << dec << dwVMBlockNum << hex << " 块。" << endl;
-	cout << "[#]所有VMBlock虚拟化后的总计大小为: 0x" << g_dwAllVMBlockSize << " Bytes" << endl;
-	
-	cout << "[+]处理VM代码完成。" << endl;
-	cout << "###########################################" << endl << endl;
-	//处理VMBlock ----------------------------------------------------------------------
-	
+	else {
+		cout << endl << "[-]暂时仅支持对32位EXE文件进行VM虚拟化。" << endl << endl;
+	}
 	
 	RemoveStubExportTable32(pNtStub, lpStubBuffer);
 	RemoveStubDebugTable32(pNtStub, lpStubBuffer);
@@ -530,7 +564,7 @@ DWORD WINAPI GetStubOriginEntryPointOffest32() {
 #else
 	PIMAGE_NT_HEADERS32 pNtStub = (PIMAGE_NT_HEADERS32)((DWORD)lpStubBuffer + pDosStub->e_lfanew);
 #endif
-	PIMAGE_SECTION_HEADER pSecText = GetSectionData32(pNtStub, ".text");
+	PIMAGE_SECTION_HEADER pSecText = GetSectionData32(pNtStub, ".text"); //ERROR
 	if (pSecText == 0) {
 		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
 		return 0;
@@ -702,7 +736,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 }
 */
 
-VOID WINAPI GetAllVMBlockSize32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize) {
+VOID WINAPI GetAllVMBlockSize32_Function(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize) {
 	cout << endl;
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 	DWORD dwVMBlockSize = 0;
@@ -776,8 +810,7 @@ VOID WINAPI GetAllVMBlockSize32New(DWORD64 qwSectionStartAddress, DWORD dwSectio
 	}
 }
 
-
-VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum) {
+VOID WINAPI LVMProtect_Function(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum) {
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 
 	DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引(第1块VMBlock,第2块VMBlock...)
@@ -798,6 +831,7 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 			dwSubSignSize = 0;
 			dwEchoVMBlockNum += 1;
 			cout << " 发现第" << dec << dwEchoVMBlockNum << hex << "块VMBlock" << endl;
+			cout << " 函数头位置: 0x" << dwFuncHeadAddrVA << "    函数尾位置: 0x" << dwFuncTailAddrVA << endl;
 			cout << "_________________________________________________________________________" << endl;
 
 			conDisasm.EIP = qwFuncHeadAddr;
@@ -872,7 +906,7 @@ VOID WINAPI SetVMBlock32New(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, 
 					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
 					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
 					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+					//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
 					cout << conDisasm.CompleteInstr  << endl;;
 					
 					
