@@ -759,6 +759,11 @@ VOID WINAPI GetAllVMBlockSize32_Function(DWORD64 qwSectionStartAddress, DWORD dw
 			while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
 				len = Disasm((LPDISASM)&conDisasm);
 				if (len != UNKNOWN_OPCODE) {
+					if (conDisasm.EIP == qwFuncTailAddr) {
+						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
+						dwAllVMBlockSize += dwVMBlockSize;
+						break;
+					}
 					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
@@ -769,7 +774,7 @@ VOID WINAPI GetAllVMBlockSize32_Function(DWORD64 qwSectionStartAddress, DWORD dw
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
 						continue;
 					}
-					
+
 					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 						conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
@@ -780,12 +785,7 @@ VOID WINAPI GetAllVMBlockSize32_Function(DWORD64 qwSectionStartAddress, DWORD dw
 						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
 						continue;
 					}
-					
-					if (conDisasm.EIP == qwFuncTailAddr) {
-						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
-						dwAllVMBlockSize += dwVMBlockSize;
-						break;
-					}
+
 					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
 					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, dwFuncHeadAddrVA, dwFuncTailAddrVA, TRUE);//特殊指令所构建的代码占用的字节数
 					DWORD dwVMUnknownOpcodeLen = 0;
@@ -840,31 +840,6 @@ VOID WINAPI LVMProtect_Function(DWORD64 qwSectionStartAddress, DWORD dwSectionSi
 			while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
 				len = Disasm((LPDISASM)&conDisasm);
 				if (len != UNKNOWN_OPCODE) {
-					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-						dwSubSignSize += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-						continue;
-					}
-					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
-						dwSubSignSize += LVMPROTECT_END_SIGNATURE_SIZE;
-						continue;
-					}
-					
-					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
-						dwSubSignSize += VMPROTECT_BEGIN_SIGNATURE_SIZE;
-						continue;
-					}
-					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
-						dwSubSignSize += VMPROTECT_END_SIGNATURE_SIZE;
-						continue;
-					}
 					
 					if (conDisasm.EIP == qwFuncTailAddr) {
 						DWORD dwOriginBlockSize = qwFuncTailAddr - qwFuncHeadAddr;
@@ -891,6 +866,31 @@ VOID WINAPI LVMProtect_Function(DWORD64 qwSectionStartAddress, DWORD dwSectionSi
 						dwVMBlockCodeIndex += dwVMBlockCodeWriteOffset;
 						break;
 					}
+					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+						dwSubSignSize += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+						continue;
+					}
+					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
+						dwSubSignSize += LVMPROTECT_END_SIGNATURE_SIZE;
+						continue;
+					}
+
+					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+						dwSubSignSize += VMPROTECT_BEGIN_SIGNATURE_SIZE;
+						continue;
+					}
+					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
+						conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
+						dwSubSignSize += VMPROTECT_END_SIGNATURE_SIZE;
+						continue;
+					}
 					BYTE* pbvmCode = (BYTE*)(lpVMBlockAreaBuffer + dwVMBlockCodeIndex);
 					pbvmCode += dwVMBlockCodeWriteOffset;
 
@@ -907,7 +907,7 @@ VOID WINAPI LVMProtect_Function(DWORD64 qwSectionStartAddress, DWORD dwSectionSi
 					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
 					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
 					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
-					cout << conDisasm.CompleteInstr  << endl;;
+					cout << conDisasm.CompleteInstr  << endl;
 					
 					
 					conDisasm.EIP = conDisasm.EIP + len;
