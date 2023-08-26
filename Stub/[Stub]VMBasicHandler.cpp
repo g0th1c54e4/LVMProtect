@@ -97,7 +97,6 @@ VOID WINAPI VMBasicHandlerInit() {
 	JumpTable[VMD_POP_MEM8] = (DWORD)VMPopMem8;
 
 
-
 	JumpTable[VMD_FREE] = (DWORD)VMFree;
 	JumpTable[VMD_RETN] = (DWORD)VMRetn;
 	return;

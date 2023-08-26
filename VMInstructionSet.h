@@ -78,6 +78,9 @@
 #define VM_CALL 0x17
 #define VM_JMP 0x18
 #define VM_JMP_OUT 0x40 //DWORD dwTargetAddr
+#define VM_LOOP 0x88
+#define VM_LOOPE 0x89
+#define VM_LOOPNE 0x8A
 #define VM_JO 0x28
 #define VM_JNO 0x29
 #define VM_JB 0x2A

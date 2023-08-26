@@ -906,7 +906,7 @@ VOID WINAPI LVMProtect_Function(DWORD64 qwSectionStartAddress, DWORD dwSectionSi
 					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
 					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
 					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-					//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
 					cout << conDisasm.CompleteInstr  << endl;;
 					
 					

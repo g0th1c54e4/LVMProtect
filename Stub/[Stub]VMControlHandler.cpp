@@ -15,6 +15,10 @@ extern "C" {
 
 	VOID WINAPI vCall();
 
+	VOID WINAPI vLoop();
+	VOID WINAPI vLoope();
+	VOID WINAPI vLoopne();
+
 	VOID WINAPI vJe();
 	VOID WINAPI vJne();
 	VOID WINAPI vJb();
@@ -56,6 +60,10 @@ VOID WINAPI vJmp();
 VOID WINAPI vJmp_Out();
 
 VOID WINAPI vCall();
+
+VOID WINAPI vLoop();
+VOID WINAPI vLoope();
+VOID WINAPI vLoopne();
 
 VOID WINAPI vJe();
 VOID WINAPI vJne();
@@ -100,6 +108,10 @@ VOID WINAPI VMControlHandlerInit() {
 	JumpTable[VM_JMP_OUT] = (DWORD)vJmp_Out;
 
 	JumpTable[VM_CALL] = (DWORD)vCall;
+
+	JumpTable[VM_LOOP] = (DWORD)vLoop;
+	JumpTable[VM_LOOPE] = (DWORD)vLoope;
+	JumpTable[VM_LOOPNE] = (DWORD)vLoopne;
 
 	JumpTable[VM_JE] = (DWORD)vJe;
 	JumpTable[VM_JNE] = (DWORD)vJne;
@@ -1342,6 +1354,77 @@ VOID WINAPI vJecxz_Out() {
 		pop esp
 
 		ret
+	}
+}
+#endif
+
+//  ---------------------
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vLoop() {
+	_asm {
+		
+		mov eax, dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		sub eax, 1
+		mov dword ptr[esi + VM_CONTEXT_ECX_OFFSET], eax
+		xor ebx, ebx
+		cmp eax, 0
+		cmovne ebx,dword ptr[esp]
+
+		add esp, 4
+		add edi, ebx
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vLoope() {
+	_asm {
+		mov eax, dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		sub eax, 1
+		mov dword ptr[esi + VM_CONTEXT_ECX_OFFSET], eax
+		xor ebx, ebx
+		cmp eax, 0
+		je END
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmove ebx, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+
+		END:
+		add esp, 4
+		add edi, ebx
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vLoopne() {
+	_asm {
+		mov eax, dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		sub eax, 1
+		mov dword ptr[esi + VM_CONTEXT_ECX_OFFSET], eax
+		xor ebx, ebx
+		cmp eax, 0
+		je END
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		popfd
+		cmovne ebx, dword ptr[esp]
+		pushfd
+		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+
+		END:
+		add esp, 4
+		add edi, ebx
+
+		jmp VMDispatcher
 	}
 }
 #endif

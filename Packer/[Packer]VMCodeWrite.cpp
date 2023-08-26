@@ -1681,6 +1681,42 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 			return 11 + sizeof(code_VMEntryStub);
 		}
 	}
+	if ((strcmp(pConDisasm->Instruction.Mnemonic, "loop") == 0) && (pConDisasm->Instruction.BranchType == JE)) {
+		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
+			if (onlyReturnLenght == TRUE) { return 6; }
+
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //¼ÆËã
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
+
+			*(pbVMBlockCode + 5) = VM_LOOP;
+			return 6;
+		}
+	}
+	if ((strcmp(pConDisasm->Instruction.Mnemonic, "loope") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "loopz") == 0) && (pConDisasm->Instruction.BranchType == JE)) {
+		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
+			if (onlyReturnLenght == TRUE) { return 6; }
+
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //¼ÆËã
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
+
+			*(pbVMBlockCode + 5) = VM_LOOPE;
+			return 6;
+		}
+	}
+	if ((strcmp(pConDisasm->Instruction.Mnemonic, "loopne") == 0 || strcmp(pConDisasm->Instruction.Mnemonic, "loopnz") == 0) && (pConDisasm->Instruction.BranchType == JNE)) {
+		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
+			if (onlyReturnLenght == TRUE) { return 6; }
+
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //¼ÆËã
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
+
+			*(pbVMBlockCode + 5) = VM_LOOPNE;
+			return 6;
+		}
+	}
 	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jmp") == 0) {
 	if (pConDisasm->Instruction.BranchType == JmpType) {
 		if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
