@@ -506,15 +506,13 @@ VOID WINAPI vJge() {
 _declspec(naked)
 VOID WINAPI vJecxz() {
 	_asm {
-		xor eax, eax
-		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
-		cmovz eax, dword ptr[esp]
-		pushfd
-		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		add esp, 4
+		mov eax, dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		xor ebx, ebx
+		cmp eax, 0
+		cmove ebx, dword ptr[esp]
 
-		add edi, eax
+		add esp, 4
+		add edi, ebx
 
 		jmp VMDispatcher
 	}
@@ -1315,23 +1313,22 @@ VOID WINAPI vJg_Out() {
 _declspec(naked)
 VOID WINAPI vJecxz_Out() {
 	_asm {
-		xor eax, eax
-		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
-		popfd
-		cmovz eax, dword ptr[esp]
-		pushfd
-		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		mov eax, dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		xor ebx, ebx
+		cmp eax, 0
+		cmove ebx, dword ptr[esp]
+
 		add esp, 4
 
 		//此时eax要么是0,要么是正确的跳转地址
-		cmp eax, 0
+		cmp ebx, 0
 		jne CONTINUE
 
 		jmp VMDispatcher
 
 		CONTINUE :
 		sub ebp, 4
-		mov dword ptr[ebp], eax
+		mov dword ptr[ebp], ebx
 
 		push ebp
 
