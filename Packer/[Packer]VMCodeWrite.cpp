@@ -2112,7 +2112,7 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		}
 	}
 	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jecxz") == 0) {
-	if (pConDisasm->Instruction.BranchType == JECXZ) {
+	if ((strcmp(pConDisasm->Instruction.Mnemonic, "jecxz") == 0) && (pConDisasm->Instruction.BranchType == JECXZ)) {
 		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 			BYTE bVMOpcode = VM_JECXZ;
 			if (onlyReturnLenght == TRUE) { return 6; }
@@ -2121,6 +2121,26 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 				*(pbVMBlockCode) = VMD_PUSH_IMM32;
 				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.AddrValue;
 				*(pbVMBlockCode + 5) = VM_JECXZ_OUT;
+				return 6;
+			}
+
+			DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+			*(pbVMBlockCode) = VMD_PUSH_IMM32;
+			*(DWORD*)(pbVMBlockCode + 1) = dwJumpOffset;
+
+			*(pbVMBlockCode + 5) = bVMOpcode;
+			return 6;
+		}
+	}
+	if ((strcmp(pConDisasm->Instruction.Mnemonic, "jcxz") == 0) && (pConDisasm->Instruction.BranchType == JECXZ)) {
+		if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
+			BYTE bVMOpcode = VM_JCXZ;
+			if (onlyReturnLenght == TRUE) { return 6; }
+
+			if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
+				*(pbVMBlockCode) = VMD_PUSH_IMM32;
+				*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.AddrValue;
+				*(pbVMBlockCode + 5) = VM_JCXZ_OUT;
 				return 6;
 			}
 

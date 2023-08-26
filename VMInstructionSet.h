@@ -110,6 +110,7 @@
 #define VM_JG 0x37
 //   JG/JNLE
 #define VM_JECXZ 0x3B
+#define VM_JCXZ 0x8B
 
 #define VM_JO_OUT 0x41
 #define VM_JNO_OUT 0x42
@@ -140,6 +141,7 @@
 #define VM_JG_OUT 0x50
 //   JG/JNLE
 #define VM_JECXZ_OUT 0x51
+#define VM_JCXZ_OUT 0x8C
 
 
 //双操作数类型

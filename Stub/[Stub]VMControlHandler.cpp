@@ -36,6 +36,7 @@ extern "C" {
 	VOID WINAPI vJle();
 	VOID WINAPI vJge();
 	VOID WINAPI vJecxz();
+	VOID WINAPI vJcxz();
 
 	VOID WINAPI vJe_Out();
 	VOID WINAPI vJne_Out();
@@ -54,6 +55,7 @@ extern "C" {
 	VOID WINAPI vJle_Out();
 	VOID WINAPI vJge_Out();
 	VOID WINAPI vJecxz_Out();
+	VOID WINAPI vJcxz_Out();
 }
 #else
 VOID WINAPI vJmp();
@@ -82,6 +84,7 @@ VOID WINAPI vJl();
 VOID WINAPI vJle();
 VOID WINAPI vJge();
 VOID WINAPI vJecxz();
+VOID WINAPI vJcxz();
 
 VOID WINAPI vJe_Out();
 VOID WINAPI vJne_Out();
@@ -100,6 +103,7 @@ VOID WINAPI vJl_Out();
 VOID WINAPI vJle_Out();
 VOID WINAPI vJge_Out();
 VOID WINAPI vJecxz_Out();
+VOID WINAPI vJcxz_Out();
 
 #endif
 
@@ -130,6 +134,7 @@ VOID WINAPI VMControlHandlerInit() {
 	JumpTable[VM_JLE] = (DWORD)vJle;
 	JumpTable[VM_JGE] = (DWORD)vJge;
 	JumpTable[VM_JECXZ] = (DWORD)vJecxz;
+	JumpTable[VM_JCXZ] = (DWORD)vJcxz;
 
 	JumpTable[VM_JE_OUT] = (DWORD)vJe_Out;
 	JumpTable[VM_JNE_OUT] = (DWORD)vJne_Out;
@@ -148,6 +153,7 @@ VOID WINAPI VMControlHandlerInit() {
 	JumpTable[VM_JLE_OUT] = (DWORD)vJle_Out;
 	JumpTable[VM_JGE_OUT] = (DWORD)vJge_Out;
 	JumpTable[VM_JECXZ_OUT] = (DWORD)vJecxz_Out;
+	JumpTable[VM_JCXZ_OUT] = (DWORD)vJcxz_Out;
 }
 
 #ifndef _WIN64
@@ -509,6 +515,23 @@ VOID WINAPI vJecxz() {
 		mov eax, dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
 		xor ebx, ebx
 		cmp eax, 0
+		cmove ebx, dword ptr[esp]
+
+		add esp, 4
+		add edi, ebx
+
+		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJcxz() {
+	_asm {
+		mov ax, word ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		xor ebx, ebx
+		cmp ax, 0
 		cmove ebx, dword ptr[esp]
 
 		add esp, 4
@@ -1320,7 +1343,51 @@ VOID WINAPI vJecxz_Out() {
 
 		add esp, 4
 
-		//此时eax要么是0,要么是正确的跳转地址
+		cmp ebx, 0
+		jne CONTINUE
+
+		jmp VMDispatcher
+
+		CONTINUE :
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		push ebp
+
+		push dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
+		push dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
+		pop eax
+		pop ebx
+		pop ecx
+		pop edx
+		pop esi
+		pop edi
+		pop ebp
+		popfd
+		pop esp
+
+		ret
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vJcxz_Out() {
+	_asm {
+		mov ax, word ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		xor ebx, ebx
+		cmp ax, 0
+		cmove ebx, dword ptr[esp]
+
+		add esp, 4
+
 		cmp ebx, 0
 		jne CONTINUE
 
