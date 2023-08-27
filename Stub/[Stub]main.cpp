@@ -2,21 +2,11 @@
 #include "../StubInfo_Public.h"
 #include "[Stub]APIInit.h"
 #include "[Stub]basic_define.h"
+#include "[Stub]main.h"
 
 #pragma comment(linker, "/merge:.data=.text")
 #pragma comment(linker, "/merge:.rdata=.text")
 #pragma comment(linker, "/section:.text,RWE")
-
-#ifdef _WIN64
-extern "C" {
-	SHARE_INFO share_info = { 0 };
-}
-#else
-SHARE_INFO share_info = { 0 };
-#endif
-
-HMODULE g_hCurrentModuleHandle = 0;
-extern VOID WINAPI VMInit();
 
 VOID WINAPI APIInit() {
 #ifdef _WIN64

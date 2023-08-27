@@ -8,26 +8,11 @@
 #include "../StubInfo_Public.h"
 #include "../VMInstructionSet.h"
 #include "[Packer]BeaEngine_Asm.h"
-
+#include "[Packer]main.h"
 using namespace std;
 
-DWORD g_dwStubSize32 = 0;//32位壳程序的文件大小
-DWORD g_dwStubSize64 = 0;//64位壳程序的文件大小
-LPVOID g_lpStubBuffer32 = 0;//保存32位壳程序的内存地址
-LPVOID g_lpStubBuffer64 = 0;//保存64位壳程序的内存地址
-DWORD g_dwStubOriginEntryPointOffest32 = 0;//32位壳程序OEP的相对地址
-DWORD g_dwStubOriginEntryPointOffest64 = 0;//64位壳程序OEP的相对地址
-
-BOOL IsLoad32StubFile = FALSE;
-BOOL IsLoad64StubFile = FALSE;
-
-BOOL WINAPI Load32StubFile(WCHAR* szStubFilePath, HANDLE* hFile);
-BOOL WINAPI Load64StubFile(WCHAR* szStubFilePath, HANDLE* hFile);
-BOOL WINAPI PrePacker(LPCSTR lpFilePath);//预加壳处理
-BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
-BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
-
 int __cdecl main() {
+	//                         请在x64环境下编译
 	cout << "*        ___________________________________        *" << endl;
 	cout << "*        |                                 |        *" << endl;
 	cout << "*        |      欢迎使用 LVMProtect        |        *" << endl;
@@ -49,6 +34,12 @@ int __cdecl main() {
 	IsLoad32StubFile = Load32StubFile(szStub32Path, &hFile32);
 	IsLoad64StubFile = Load64StubFile(szStub64Path, &hFile64);
 	cout << endl;
+	if (IsLoad32StubFile == FALSE) {
+		cout << "[!!!]因未能成功加载32位壳程序,该程序将无法处理32位程序。" << endl;
+	}
+	if (IsLoad64StubFile == FALSE) {
+		cout << "[!!!]因未能成功加载64位壳程序,该程序将无法处理64位程序。" << endl;
+	}
 
 	cout << "[*]请输入需要加壳的程序的路径: C:\\Users\\LingMo\\Desktop\\LMStub\\LVMProtect\\tmp.exe";
 	//CHAR szTargetFilePath[MAX_PATH] = { 0 };
@@ -162,11 +153,7 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 			return FALSE;
 		}
 		PIMAGE_DOS_HEADER pDos = (PIMAGE_DOS_HEADER)lpBuffer;
-#ifdef _WIN64
 		PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD64)lpBuffer + pDos->e_lfanew);
-#else
-		PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD)lpBuffer + pDos->e_lfanew);
-#endif
 		if (pDos->e_magic != IMAGE_DOS_SIGNATURE || pNt->Signature != IMAGE_NT_SIGNATURE) {
 			//判断程序是否为合法的PE程序
 			cout << "[-]这不是合法的PE程序。" << endl;
@@ -186,21 +173,22 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 		}
 		//GetAllVMBlockSize32((DWORD64)lpBuffer, (DWORD64)lpBuffer, (DWORD64)lpBuffer + dwFileSize, bFileType, g_dwAllVMBlockSize);
 		if (((pNt->FileHeader.Characteristics & IMAGE_FILE_DLL) == 0) && (bFileType == FALSE)) {
-			cout << "[+]预处理VM代码中......" << endl;
+			cout << "[+]预处理VM代码中......" << endl << endl;
 			PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
+			DWORD dwVMBlockNum = 0;
 			for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 				if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-					GetAllVMBlockSize32_Function((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize);
+					LVMProtect_PreAnalysis_SDKFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum);
 				}
 			}
 			cout << "[+]预处理VM代码完成" << endl;
+			cout << "[#]即将进行VM虚拟化的VMBlock共有 " << dec << dwVMBlockNum << hex << " 个" << endl;
 		}
 
 		dwFileAlignValue = pNt->OptionalHeader.FileAlignment;
 		HeapFree(GetProcessHeap(), NULL, lpBuffer);
 	}//------------------------------------------
-	
-	
+	Sleep(3000);//延时3秒给用户看信息
 
 	if (bFileType == TRUE) {
 		//开始进行64位程序的加壳操作
@@ -245,11 +233,8 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	if (lpStubBuffer == NULL) { return FALSE; }
 	RtlCopyMemory(lpStubBuffer, g_lpStubBuffer32, g_dwStubSize32);
 	PIMAGE_DOS_HEADER pDosStub = (PIMAGE_DOS_HEADER)lpStubBuffer;
-#ifdef _WIN64
 	PIMAGE_NT_HEADERS32 pNtStub = (PIMAGE_NT_HEADERS32)((DWORD64)lpStubBuffer + pDosStub->e_lfanew);
-#else
-	PIMAGE_NT_HEADERS32 pNtStub = (PIMAGE_NT_HEADERS32)((DWORD)lpStubBuffer + pDosStub->e_lfanew);
-#endif
+
 	PIMAGE_SECTION_HEADER pSecText = GetSectionData32(pNtStub, ".text");//壳程序的代码区块头
 	if (pSecText == 0) {
 		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
@@ -279,11 +264,8 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 
 	//--------------------------------------------------------------------------
 	PIMAGE_DOS_HEADER pDos = (PIMAGE_DOS_HEADER)lpBuffer;
-#ifdef _WIN64
 	PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD64)lpBuffer + pDos->e_lfanew);
-#else
-	PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD)lpBuffer + pDos->e_lfanew);
-#endif
+
 	if (pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR].VirtualAddress != 0) {
 		//判断是否为.net程序，是.net程序则不进行加壳操作
 		cout << "[-]此程序为.net程序。" << endl;
@@ -313,10 +295,9 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	PIMAGE_SECTION_HEADER pLastSec = &pSection[pNt->FileHeader.NumberOfSections - 1];
 
 	IMAGE_SECTION_HEADER newSec = { 0 };
-	//CONST BYTE pSecName[8] = SECTION_NAME_32;
 	//BYTE pSecName[8] = { 0 };
-	BYTE pSecName[] = ".lvmp0";
-	//cout << "[*]请输入你的区块名(限定最多8个字节)(例如\".LVMP\"): .LVMP";
+	BYTE pSecName[8] = ".lvmp0";
+	cout << "[*]请输入你的区块名(限定最多8个字节)(例如\".LVMP\"): .lvmp0";
 	//cin >> pSecName;
 
 	cout << "[+]当前壳的区块名已设置为: " << pSecName << endl;
@@ -363,7 +344,7 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		DWORD dwVMBlockNum = 0;
 		for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 			if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-				LVMProtect_Function(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
+				LVMProtect_WriteVMCode_SDKFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
 			}
 		}
 		cout << "[#]总计处理了VMBlock共 " << dec << dwVMBlockNum << hex << " 块。" << endl;
@@ -380,11 +361,8 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	RemoveStubExportTable32(pNtStub, lpStubBuffer);
 	RemoveStubDebugTable32(pNtStub, lpStubBuffer);
 	cout << "[+]已移除残留的导出表及调试表的信息。" << endl;
-#ifdef _WIN64
 	RtlCopyMemory((LPVOID)((DWORD64)lpBuffer + pNewSec->PointerToRawData), (LPVOID)((DWORD64)lpStubBuffer + RVAToFOA32(pNtStub, (DWORD)pSecText->VirtualAddress)), NewSectionSize);
-#else
-	RtlCopyMemory((LPVOID)((DWORD)lpBuffer + pNewSec->PointerToRawData), (LPVOID)((DWORD)lpStubBuffer + RVAToFOA32(pNtStub, (DWORD)pSecText->VirtualAddress)), NewSectionSize);
-#endif
+
 
 	pNt->OptionalHeader.AddressOfEntryPoint = pNewSec->VirtualAddress + stub.StubOriginEntryPointOffest;
 	cout << "[+]新的程序入口点为: 0x" << pNt->OptionalHeader.AddressOfEntryPoint << endl;
@@ -418,11 +396,8 @@ BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	if (lpStubBuffer == NULL) { return FALSE; }
 	RtlCopyMemory(lpStubBuffer, g_lpStubBuffer64, g_dwStubSize64);
 	PIMAGE_DOS_HEADER pDosStub = (PIMAGE_DOS_HEADER)lpStubBuffer;
-#ifdef _WIN64
 	PIMAGE_NT_HEADERS64 pNtStub = (PIMAGE_NT_HEADERS64)((DWORD64)lpStubBuffer + pDosStub->e_lfanew);
-#else
-	PIMAGE_NT_HEADERS64 pNtStub = (PIMAGE_NT_HEADERS64)((DWORD)lpStubBuffer + pDosStub->e_lfanew);
-#endif
+
 	PIMAGE_SECTION_HEADER pSecText = GetSectionData64(pNtStub, ".text");//壳程序的代码区块头
 	if (pSecText == 0) {
 		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
@@ -449,11 +424,8 @@ BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 
 	//--------------------------------------------------------------------------
 	PIMAGE_DOS_HEADER pDos = (PIMAGE_DOS_HEADER)lpBuffer;
-#ifdef _WIN64
 	PIMAGE_NT_HEADERS64 pNt = (PIMAGE_NT_HEADERS64)((DWORD64)lpBuffer + pDos->e_lfanew);
-#else
-	PIMAGE_NT_HEADERS64 pNt = (PIMAGE_NT_HEADERS64)((DWORD)lpBuffer + pDos->e_lfanew);
-#endif
+
 	if (pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_COM_DESCRIPTOR].VirtualAddress != 0) {
 		//判断是否为.net程序
 		cout << "[-]此程序为.net程序。" << endl;
@@ -483,7 +455,6 @@ BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	PIMAGE_SECTION_HEADER pLastSec = &pSection[pNt->FileHeader.NumberOfSections - 1];
 
 	IMAGE_SECTION_HEADER newSec = { 0 };
-	//CONST BYTE pSecName[8] = SECTION_NAME_64;
 	BYTE pSecName[8] = { 0 };
 	cout << "[*]请输入你的区块名(限定最多8个字节)(例如\".LMStub\"): ";
 	cin >> pSecName;
@@ -520,11 +491,8 @@ BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	RemoveStubExportTable64(pNtStub, lpStubBuffer);//移除壳程序的导出表
 	RemoveStubDebugTable64(pNtStub, lpStubBuffer);//移除壳程序的调试表
 	cout << "[+]已移除残留的导出表及调试表的信息。" << endl;
-#ifdef _WIN64
 	RtlCopyMemory((LPVOID)((DWORD64)lpBuffer + pNewSec->PointerToRawData), (LPVOID)((DWORD64)lpStubBuffer + RVAToFOA64(pNtStub, (DWORD)pSecText->VirtualAddress)), NewSectionSize);
-#else
-	RtlCopyMemory((LPVOID)((DWORD)lpBuffer + pNewSec->PointerToRawData), (LPVOID)((DWORD)lpStubBuffer + RVAToFOA64(pNtStub, (DWORD)pSecText->VirtualAddress)), NewSectionSize);
-#endif
+
 
 	pNt->OptionalHeader.AddressOfEntryPoint = pNewSec->VirtualAddress + stub.StubOriginEntryPointOffest;
 	cout << "[+]新的程序入口点为: 0x" << pNt->OptionalHeader.AddressOfEntryPoint << endl;
@@ -559,12 +527,9 @@ DWORD WINAPI GetStubOriginEntryPointOffest32() {
 	if (lpStubBuffer == NULL) { return 0; }
 	RtlCopyMemory(lpStubBuffer, g_lpStubBuffer32, g_dwStubSize32);
 	PIMAGE_DOS_HEADER pDosStub = (PIMAGE_DOS_HEADER)lpStubBuffer;
-#ifdef _WIN64
 	PIMAGE_NT_HEADERS32 pNtStub = (PIMAGE_NT_HEADERS32)((DWORD64)lpStubBuffer + pDosStub->e_lfanew);
-#else
-	PIMAGE_NT_HEADERS32 pNtStub = (PIMAGE_NT_HEADERS32)((DWORD)lpStubBuffer + pDosStub->e_lfanew);
-#endif
-	PIMAGE_SECTION_HEADER pSecText = GetSectionData32(pNtStub, ".text"); //ERROR
+
+	PIMAGE_SECTION_HEADER pSecText = GetSectionData32(pNtStub, ".text");
 	if (pSecText == 0) {
 		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
 		return 0;
@@ -581,11 +546,8 @@ DWORD WINAPI GetStubOriginEntryPointOffest64() {
 	if (lpStubBuffer == NULL) { return 0; }
 	RtlCopyMemory(lpStubBuffer, g_lpStubBuffer64, g_dwStubSize64);
 	PIMAGE_DOS_HEADER pDosStub = (PIMAGE_DOS_HEADER)lpStubBuffer;
-#ifdef _WIN64
 	PIMAGE_NT_HEADERS64 pNtStub = (PIMAGE_NT_HEADERS64)((DWORD64)lpStubBuffer + pDosStub->e_lfanew);
-#else
-	PIMAGE_NT_HEADERS64 pNtStub = (PIMAGE_NT_HEADERS64)((DWORD)lpStubBuffer + pDosStub->e_lfanew);
-#endif
+
 	PIMAGE_SECTION_HEADER pSecText = GetSectionData64(pNtStub, ".text");
 	if (pSecText == 0) {
 		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
@@ -595,332 +557,4 @@ DWORD WINAPI GetStubOriginEntryPointOffest64() {
 	dwOffest = pNtStub->OptionalHeader.AddressOfEntryPoint - pSecText->VirtualAddress;
 	HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
 	return dwOffest;
-}
-/*
-VOID WINAPI GetAllVMBlockSize32(DWORD64 qwStartAddress, DWORD64 lpBuffer, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize) {
-	cout << endl;
-	BYTE* address = (BYTE*)(qwStartAddress);
-	DWORD dwVMBlockSize = 0;
-
-	DISASM conDisasm = { 0 };
-	conDisasm.Archi = !bFileType;
-	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
-	PIMAGE_DOS_HEADER pDos = (PIMAGE_DOS_HEADER)lpBuffer;
-	PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD64)lpBuffer + pDos->e_lfanew);
-	while (address < (BYTE*)(qwEndAddress - LVMPROTECT_BEGIN_SIGNATURE_SIZE + 1)) {
-		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-			//---------------------------------------
-			dwVMBlockSize = 0;
-			static int count = 0;
-			count += 1;
-			cout << " 发现第" << count << "块VMBlock!" << endl;
-			cout << "_____________________________________" << endl;
-			INT len = 0, Error = 0;
-			conDisasm.EIP = (DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-
-			conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)((DWORD64)address - (DWORD64)lpBuffer) + LVMPROTECT_BEGIN_SIGNATURE_SIZE) + (DWORD64)pNt->OptionalHeader.ImageBase;
-			while ((!Error)) {
-				len = Disasm((LPDISASM)&conDisasm);
-				if (len != UNKNOWN_OPCODE) {
-					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
-						//发现VM终止标志
-						cout << "_____________________________________" << endl;
-
-						DWORD dwOriginBlockSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
-						cout << "        原始代码区域的大小为: 0x" << dwOriginBlockSize << " Bytes" << endl;
-						cout << "        VM虚拟化后的大小为: 0x" << dwVMBlockSize << " Bytes" << endl << endl << endl;
-
-						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
-						dwAllVMBlockSize += dwVMBlockSize;
-						break;
-					}
-
-					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
-					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
-					DWORD dwVMUnknownOpcodeLen = 0;
-					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
-						dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, NULL, NULL, NULL, len, TRUE);
-					}
-
-					dwVMBlockSize += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-
-
-					cout << "|0x" << conDisasm.VirtualAddr << " | " << conDisasm.CompleteInstr << "              VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << endl;
-					conDisasm.EIP = conDisasm.EIP + len;
-					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
-				}
-				else {
-					Error = 1;
-				}
-			}
-			//---------------------------------------
-			address += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-		}
-		else {
-			address++;
-		}
-	}
-	cout << endl;
-
-}
-*/
-/*
-VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA) {
-	BYTE* address = (BYTE*)(qwStartAddress);
-
-	DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引(第1块VMBlock,第2块VMBlock...)
-	DWORD dwVMBlockCodeWriteOffset = 0;//写入VMBlock Code中具体字节位置的偏移(第1块VMBlock第1个字节,第1块VMBlock第2个字节...)
-
-	DISASM conDisasm = { 0 };
-	conDisasm.Archi = !bFileType;
-	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
-	while (address < (BYTE*)(qwEndAddress - LVMPROTECT_BEGIN_SIGNATURE_SIZE + 1)) {
-		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-			//---------------------------------------
-			//此时已到达VM起始标志
-			dwVMBlockCodeWriteOffset = 0;
-			INT len = 0, Error = 0;
-			conDisasm.EIP = (DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-			conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)((DWORD64)address - (DWORD64)lpBuffer) + LVMPROTECT_BEGIN_SIGNATURE_SIZE) + (DWORD64)pNt->OptionalHeader.ImageBase;
-			while ((!Error)) {
-				len = Disasm((LPDISASM)&conDisasm);
-				if (len != UNKNOWN_OPCODE) {
-					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
-						//此时已到达VM终止标志
-						DWORD dwOriginBlockSize = (DWORD64)conDisasm.EIP - (DWORD64)((DWORD64)address + LVMPROTECT_BEGIN_SIGNATURE_SIZE);
-
-						//1.清除原始VM区域的数据[包括起始及终止标志](数据全部设为0x90)
-						memset(address, 0x90, LVMPROTECT_BEGIN_SIGNATURE_SIZE + dwOriginBlockSize + LVMPROTECT_END_SIGNATURE_SIZE);
-
-						//2.构建VMStart引导代码并写入
-						//		push 字节码起始位置
-						//		push VMEntry
-						//		retn
-						BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
-						*(DWORD*)(code_VMEntryStub + 0x1) = pNt->OptionalHeader.ImageBase + dwVMBlockAreaBufferRVA + dwVMBlockCodeIndex; //字节码起始位置
-						*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddress; //VMEntry入口地址
-						RtlCopyMemory(address, code_VMEntryStub, sizeof(code_VMEntryStub));
-						//----------------------------------------------
-						dwVMBlockCodeWriteOffset = Align(dwVMBlockCodeWriteOffset, 0x10);
-						dwVMBlockCodeIndex += dwVMBlockCodeWriteOffset;
-						break;
-					}
-					BYTE* pbvmCode = (BYTE*)(lpVMBlockAreaBuffer + dwVMBlockCodeIndex);
-					pbvmCode += dwVMBlockCodeWriteOffset;
-
-					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, pbvmCode, FALSE); //指令虚拟化后的长度
-					DWORD dwVMBlockCodeVirtualAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)pbvmCode - lpBuffer)) + pNt->OptionalHeader.ImageBase; //字节码指针的VA
-					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, pbvmCode, dwVMBlockCodeVirtualAddr, len, lpVMBlockAreaBuffer, dwVMEntryAddress, NULL, NULL, FALSE);//特殊指令所构建的代码占用的字节数(包括VMOpcode)
-
-					DWORD dwVMUnknownOpcodeLen = 0;
-					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
-						dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, pbvmCode, dwVMEntryAddress, dwVMBlockCodeVirtualAddr, len, FALSE);
-					}
-
-					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-
-					conDisasm.EIP = conDisasm.EIP + len;
-					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
-				}
-				else {
-					Error = 1;
-				}
-			};
-			//---------------------------------------
-			address += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-		}
-		else {
-			address++;
-		}
-	}
-}
-*/
-
-VOID WINAPI GetAllVMBlockSize32_Function(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize) {
-	cout << endl;
-	BYTE* address = (BYTE*)(qwSectionStartAddress);
-	DWORD dwVMBlockSize = 0;
-
-	DISASM conDisasm = { 0 };
-	conDisasm.Archi = !bFileType;
-	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
-	while ((DWORD64)address < (qwEndAddress)) {
-		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-			DWORD64 qwFuncHeadAddr = FindSDKFunctionHead((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
-			DWORD64 qwFuncTailAddr = FindSDKFunctionTail((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
-			DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
-			DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
-
-			dwVMBlockSize = 0;
-
-			conDisasm.EIP = qwFuncHeadAddr;
-			conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)(qwFuncHeadAddr - (DWORD64)lpBuffer)) + (DWORD64)pNt->OptionalHeader.ImageBase;
-			INT len = 0, Error = 0;
-			while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
-				len = Disasm((LPDISASM)&conDisasm);
-				if (len != UNKNOWN_OPCODE) {
-					if (conDisasm.EIP == qwFuncTailAddr) {
-						dwVMBlockSize = Align(dwVMBlockSize, 0x10);
-						dwAllVMBlockSize += dwVMBlockSize;
-						break;
-					}
-					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-						continue;
-					}
-					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
-						continue;
-					}
-
-					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
-						continue;
-					}
-					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
-						continue;
-					}
-
-					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
-					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, dwFuncHeadAddrVA, dwFuncTailAddrVA, TRUE);//特殊指令所构建的代码占用的字节数
-					DWORD dwVMUnknownOpcodeLen = 0;
-					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
-						dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, NULL, NULL, NULL, len, TRUE);
-					}
-
-					dwVMBlockSize += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-
-					conDisasm.EIP = conDisasm.EIP + len;
-					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
-				}
-				else {
-					Error = 1;
-				}
-			}
-			address += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-		}
-		else {
-			address++;
-		}
-	}
-}
-
-VOID WINAPI LVMProtect_Function(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum) {
-	BYTE* address = (BYTE*)(qwSectionStartAddress);
-
-	DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引(第1块VMBlock,第2块VMBlock...)
-	DWORD dwVMBlockCodeWriteOffset = 0;//写入VMBlock Code中具体字节位置的偏移(第1块VMBlock第1个字节,第1块VMBlock第2个字节...)
-	DWORD dwSubSignSize = 0; //VM标志所占用的字节，仅用于统计
-
-	DISASM conDisasm = { 0 };
-	conDisasm.Archi = !bFileType;
-	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
-	while ((DWORD64)address < (qwEndAddress)) {
-		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-			DWORD64 qwFuncHeadAddr = FindSDKFunctionHead((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
-			DWORD64 qwFuncTailAddr = FindSDKFunctionTail((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
-			DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
-			DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
-
-			dwVMBlockCodeWriteOffset = 0;
-			dwSubSignSize = 0;
-			dwEchoVMBlockNum += 1;
-			cout << " 发现第" << dec << dwEchoVMBlockNum << hex << "块VMBlock" << endl;
-			cout << " 函数头位置: 0x" << dwFuncHeadAddrVA << "    函数尾位置: 0x" << dwFuncTailAddrVA << endl;
-			cout << "_________________________________________________________________________" << endl;
-
-			conDisasm.EIP = qwFuncHeadAddr;
-			conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)(qwFuncHeadAddr - (DWORD64)lpBuffer)) + (DWORD64)pNt->OptionalHeader.ImageBase;
-			INT len = 0, Error = 0;
-			while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
-				len = Disasm((LPDISASM)&conDisasm);
-				if (len != UNKNOWN_OPCODE) {
-					
-					if (conDisasm.EIP == qwFuncTailAddr) {
-						DWORD dwOriginBlockSize = qwFuncTailAddr - qwFuncHeadAddr;
-
-						//1.清除原始VM区域的数据[包括起始及终止标志](数据全部设为0x90)
-						memset((LPVOID)qwFuncHeadAddr, 0x90, dwOriginBlockSize);
-
-						//2.构建VMStart引导代码并写入
-						//		push 字节码起始位置
-						//		push VMEntry
-						//		retn
-						BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
-						*(DWORD*)(code_VMEntryStub + 0x1) = pNt->OptionalHeader.ImageBase + dwVMBlockAreaBufferRVA + dwVMBlockCodeIndex; //字节码起始位置
-						*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddress; //VMEntry入口地址
-						RtlCopyMemory((LPVOID)qwFuncHeadAddr, code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
-						//----------------------------------------------
-
-						cout << "|________________________________________________________________________" << endl;
-
-						cout << "        原始代码区域的大小为: 0x" << dwOriginBlockSize - dwSubSignSize << " Bytes" << endl;
-						cout << "        VM虚拟化后的大小为: 0x" << dwVMBlockCodeWriteOffset << " Bytes" << endl << endl << endl;
-
-						dwVMBlockCodeWriteOffset = Align(dwVMBlockCodeWriteOffset, 0x10);
-						dwVMBlockCodeIndex += dwVMBlockCodeWriteOffset;
-						break;
-					}
-					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-						dwSubSignSize += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-						continue;
-					}
-					if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
-						dwSubSignSize += LVMPROTECT_END_SIGNATURE_SIZE;
-						continue;
-					}
-
-					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
-						dwSubSignSize += VMPROTECT_BEGIN_SIGNATURE_SIZE;
-						continue;
-					}
-					if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
-						conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
-						conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
-						dwSubSignSize += VMPROTECT_END_SIGNATURE_SIZE;
-						continue;
-					}
-					BYTE* pbvmCode = (BYTE*)(lpVMBlockAreaBuffer + dwVMBlockCodeIndex);
-					pbvmCode += dwVMBlockCodeWriteOffset;
-
-					DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, pbvmCode, FALSE); //指令虚拟化后的长度
-					DWORD dwVMBlockCodeVirtualAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)pbvmCode - lpBuffer)) + pNt->OptionalHeader.ImageBase; //字节码指针的VA
-					DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, pbvmCode, dwVMBlockCodeVirtualAddr, len, lpVMBlockAreaBuffer, dwVMEntryAddress, dwFuncHeadAddrVA, dwFuncTailAddrVA, FALSE);//特殊指令所构建的代码占用的字节数(包括VMOpcode)
-
-					DWORD dwVMUnknownOpcodeLen = 0;
-					if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
-						dwVMUnknownOpcodeLen = VMUnknownOpcodeProcessor(&conDisasm, pbvmCode, dwVMEntryAddress, dwVMBlockCodeVirtualAddr, len, FALSE);
-					}
-
-					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
-					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
-					cout << conDisasm.CompleteInstr  << endl;
-					
-					
-					conDisasm.EIP = conDisasm.EIP + len;
-					conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
-				}
-				else {
-					Error = 1;
-				}
-			}
-			address += LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-		}
-		else {
-			address++;
-		}
-	}
 }

@@ -35,6 +35,7 @@ typedef BOOL(WINAPI* GETMODULEHANDLEEXW)(
 	LPCWSTR lpModuleName,
 	HMODULE* phModule
 	);
+
 //--------------------------------------------------------------------------
 GETPROCADDRESS _GetProcAddress;
 LOADLIBRARYA _LoadLibraryA;
@@ -52,4 +53,5 @@ GETLASTERROR _GetLastError;
 EXITTHREAD _ExitThread;
 GETMODULEHANDLEEXW _GetModuleHandleExW;
 //--------------------------------------------------------------------------
+
 #endif

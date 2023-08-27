@@ -11,11 +11,8 @@ BOOL WINAPI CheckSectionTableSpace(LPVOID lpBuffer, UINT uNumOfInsertSection, BO
 	}
 	PIMAGE_DOS_HEADER pDos = (PIMAGE_DOS_HEADER)lpBuffer;
 	if (bFileType == TRUE) {
-#ifdef _WIN64
 		PIMAGE_NT_HEADERS64 pNt = (PIMAGE_NT_HEADERS64)((DWORD64)lpBuffer + pDos->e_lfanew);
-#else
-		PIMAGE_NT_HEADERS64 pNt = (PIMAGE_NT_HEADERS64)((DWORD)lpBuffer + pDos->e_lfanew);
-#endif
+
 		PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION64(pNt);
 		DWORD dwSectionTableSize = sizeof(IMAGE_SECTION_HEADER) * (pNt->FileHeader.NumberOfSections + uNumOfInsertSection + 1);
 		DWORD dwSectionTableAddr = (DWORD)((DWORD64)pFirstSection - (DWORD64)lpBuffer);
@@ -26,11 +23,8 @@ BOOL WINAPI CheckSectionTableSpace(LPVOID lpBuffer, UINT uNumOfInsertSection, BO
 		}
 	}
 	else {
-#ifdef _WIN64
 		PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD64)lpBuffer + pDos->e_lfanew);
-#else
-		PIMAGE_NT_HEADERS32 pNt = (PIMAGE_NT_HEADERS32)((DWORD)lpBuffer + pDos->e_lfanew);
-#endif
+
 		PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
 		DWORD dwSectionTableSize = sizeof(IMAGE_SECTION_HEADER) * (pNt->FileHeader.NumberOfSections + uNumOfInsertSection);
 		DWORD dwSectionTableAddr = ((DWORD)pFirstSection - (DWORD)lpBuffer);
@@ -73,11 +67,8 @@ DWORD WINAPI RVAToFOA64(PIMAGE_NT_HEADERS64 pNt, DWORD targetRVA) {
 }
 
 VOID WINAPI RepairReloc64(PIMAGE_NT_HEADERS64 pNt, LPVOID lpBuffer, DWORD dwOldCodeBase, DWORD64 dwNewImageBase, DWORD dwNewCodeBase, PIMAGE_SECTION_HEADER pSecLimit) {
-#ifdef _WIN64
 	PIMAGE_BASE_RELOCATION pReloc = (PIMAGE_BASE_RELOCATION)((DWORD64)lpBuffer + RVAToFOA64(pNt, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC].VirtualAddress));
-#else
-	PIMAGE_BASE_RELOCATION pReloc = (PIMAGE_BASE_RELOCATION)((DWORD)lpBuffer + RVAToFOA64(pNt, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC].VirtualAddress));
-#endif
+
 	if (pReloc->SizeOfBlock == 0 || pReloc->VirtualAddress == 0) {
 		return;
 	}
@@ -92,11 +83,8 @@ VOID WINAPI RepairReloc64(PIMAGE_NT_HEADERS64 pNt, LPVOID lpBuffer, DWORD dwOldC
 			if (pTypeOffs[i].type != 3) {
 				continue;
 			}
-#ifdef _WIN64
 			PDWORD64 pdwRepairAddr = (PDWORD64)((DWORD64)lpBuffer + RVAToFOA64(pNt, pReloc->VirtualAddress + pTypeOffs[i].offset));
-#else
-			PDWORD64 pdwRepairAddr = (PDWORD64)((DWORD)lpBuffer + RVAToFOA64(pNt, pReloc->VirtualAddress + pTypeOffs[i].offset));
-#endif
+
 
 			if (pSecLimit->VirtualAddress <= (pReloc->VirtualAddress + pTypeOffs[i].offset) && (pSecLimit->VirtualAddress + pSecLimit->Misc.VirtualSize) >= (pReloc->VirtualAddress + pTypeOffs[i].offset)) {
 				*pdwRepairAddr -= pNt->OptionalHeader.ImageBase;
@@ -105,19 +93,13 @@ VOID WINAPI RepairReloc64(PIMAGE_NT_HEADERS64 pNt, LPVOID lpBuffer, DWORD dwOldC
 				*pdwRepairAddr += dwNewCodeBase;
 			}
 		}
-#ifdef _WIN64
 		pReloc = (PIMAGE_BASE_RELOCATION)((DWORD64)pReloc + pReloc->SizeOfBlock);
-#else
-		pReloc = (PIMAGE_BASE_RELOCATION)((DWORD)pReloc + pReloc->SizeOfBlock);
-#endif
+
 	}
 }
 VOID WINAPI RepairReloc32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, DWORD dwOldCodeBase, DWORD dwNewImageBase, DWORD dwNewCodeBase, PIMAGE_SECTION_HEADER pSecLimit) {
-#ifdef _WIN64
 	PIMAGE_BASE_RELOCATION pReloc = (PIMAGE_BASE_RELOCATION)((DWORD64)lpBuffer + RVAToFOA32(pNt, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC].VirtualAddress));
-#else
-	PIMAGE_BASE_RELOCATION pReloc = (PIMAGE_BASE_RELOCATION)((DWORD)lpBuffer + RVAToFOA32(pNt, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_BASERELOC].VirtualAddress));
-#endif
+
 	if (pReloc->SizeOfBlock == 0 || pReloc->VirtualAddress == 0) {
 		return;
 	}
@@ -132,11 +114,8 @@ VOID WINAPI RepairReloc32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, DWORD dwOldC
 			if (pTypeOffs[i].type != 3) {
 				continue;
 			}
-#ifdef _WIN64
 			PDWORD pdwRepairAddr = (PDWORD)((DWORD64)lpBuffer + RVAToFOA32(pNt, pReloc->VirtualAddress + pTypeOffs[i].offset));
-#else
-			PDWORD pdwRepairAddr = (PDWORD)((DWORD)lpBuffer + RVAToFOA32(pNt, pReloc->VirtualAddress + pTypeOffs[i].offset));
-#endif
+
 			if (pSecLimit->VirtualAddress <= (pReloc->VirtualAddress + pTypeOffs[i].offset) && (pSecLimit->VirtualAddress + pSecLimit->Misc.VirtualSize) >= (pReloc->VirtualAddress + pTypeOffs[i].offset)) {
 				*pdwRepairAddr -= pNt->OptionalHeader.ImageBase;
 				*pdwRepairAddr -= dwOldCodeBase;
@@ -144,11 +123,8 @@ VOID WINAPI RepairReloc32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, DWORD dwOldC
 				*pdwRepairAddr += dwNewCodeBase;
 			}
 		}
-#ifdef _WIN64
 		pReloc = (PIMAGE_BASE_RELOCATION)((DWORD64)pReloc + pReloc->SizeOfBlock);
-#else
-		pReloc = (PIMAGE_BASE_RELOCATION)((DWORD)pReloc + pReloc->SizeOfBlock);
-#endif
+
 	}
 }
 
@@ -156,11 +132,7 @@ VOID WINAPI RemoveStubExportTable32(PIMAGE_NT_HEADERS32 pNtStub, LPVOID lpStubBu
 	if (pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress == 0 || pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].Size == 0) {
 		return;
 	}
-#ifdef _WIN64
 	PIMAGE_EXPORT_DIRECTORY pExport = (PIMAGE_EXPORT_DIRECTORY)((DWORD64)lpStubBuffer + RVAToFOA32(pNtStub, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress));
-#else
-	PIMAGE_EXPORT_DIRECTORY pExport = (PIMAGE_EXPORT_DIRECTORY)((DWORD)lpStubBuffer + RVAToFOA32(pNtStub, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress));
-#endif
 
 	RtlZeroMemory(pExport, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].Size);
 }
@@ -169,11 +141,8 @@ VOID WINAPI RemoveStubExportTable64(PIMAGE_NT_HEADERS64 pNtStub, LPVOID lpStubBu
 	if (pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress == 0 || pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].Size == 0) {
 		return;
 	}
-#ifdef _WIN64
 	PIMAGE_EXPORT_DIRECTORY pExport = (PIMAGE_EXPORT_DIRECTORY)((DWORD64)lpStubBuffer + RVAToFOA64(pNtStub, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress));
-#else
-	PIMAGE_EXPORT_DIRECTORY pExport = (PIMAGE_EXPORT_DIRECTORY)((DWORD)lpStubBuffer + RVAToFOA64(pNtStub, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress));
-#endif
+
 	RtlZeroMemory(pExport, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].Size);
 }
 
@@ -181,17 +150,12 @@ VOID WINAPI RemoveStubDebugTable32(PIMAGE_NT_HEADERS32 pNtStub, LPVOID lpStubBuf
 	if (pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].VirtualAddress == 0 || pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].Size == 0) {
 		return;
 	}
-#ifdef _WIN64
 	PIMAGE_DEBUG_DIRECTORY pDebug = (PIMAGE_DEBUG_DIRECTORY)((DWORD64)lpStubBuffer + RVAToFOA32(pNtStub, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].VirtualAddress));
-#else
-	PIMAGE_DEBUG_DIRECTORY pDebug = (PIMAGE_DEBUG_DIRECTORY)((DWORD)lpStubBuffer + RVAToFOA32(pNtStub, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].VirtualAddress));
-#endif
+
 	DWORD dwDebugDataSize = pDebug->SizeOfData;
-#ifdef _WIN64
+
 	RtlZeroMemory((LPVOID)((DWORD64)lpStubBuffer + pDebug->PointerToRawData), dwDebugDataSize);
-#else
-	RtlZeroMemory((LPVOID)((DWORD)lpStubBuffer + pDebug->PointerToRawData), dwDebugDataSize);
-#endif
+
 
 	RtlZeroMemory(pDebug, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].Size);
 }
@@ -200,21 +164,16 @@ VOID WINAPI RemoveStubDebugTable64(PIMAGE_NT_HEADERS64 pNtStub, LPVOID lpStubBuf
 	if (pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].VirtualAddress == 0 || pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].Size == 0) {
 		return;
 	}
-#ifdef _WIN64
+
 	PIMAGE_DEBUG_DIRECTORY pDebug = (PIMAGE_DEBUG_DIRECTORY)((DWORD64)lpStubBuffer + RVAToFOA64(pNtStub, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].VirtualAddress));
-#else
-	PIMAGE_DEBUG_DIRECTORY pDebug = (PIMAGE_DEBUG_DIRECTORY)((DWORD)lpStubBuffer + RVAToFOA64(pNtStub, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].VirtualAddress));
-#endif
+
 	DWORD dwDebugDataSize = pDebug->SizeOfData;
-#ifdef _WIN64
 	RtlZeroMemory((LPVOID)((DWORD64)lpStubBuffer + pDebug->PointerToRawData), dwDebugDataSize);
-#else
-	RtlZeroMemory((LPVOID)((DWORD)lpStubBuffer + pDebug->PointerToRawData), dwDebugDataSize);
-#endif
+
 	RtlZeroMemory(pDebug, pNtStub->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG].Size);
 }
 
-#ifdef _WIN64
+
 DWORD64 WINAPI GetExportFunctionAddress32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, LPCSTR lpTargetExportFunctionName, LPDWORD pdwOriginRVA) {
 	PIMAGE_EXPORT_DIRECTORY pExport = (PIMAGE_EXPORT_DIRECTORY)((DWORD64)lpBuffer + RVAToFOA32(pNt, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress));
 	DWORD dwNum = pExport->NumberOfFunctions;
@@ -251,45 +210,7 @@ DWORD64 WINAPI GetExportFunctionAddress64(PIMAGE_NT_HEADERS64 pNt, LPVOID lpBuff
 	}
 	return 0;
 		}
-#else
-DWORD WINAPI GetExportFunctionAddress32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, LPCSTR lpTargetExportFunctionName, LPDWORD pdwOriginRVA) {
-	PIMAGE_EXPORT_DIRECTORY pExport = (PIMAGE_EXPORT_DIRECTORY)((DWORD)lpBuffer + RVAToFOA32(pNt, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress));
-	DWORD dwNum = pExport->NumberOfFunctions;
-	PDWORD pdwName = (PDWORD)(RVAToFOA32(pNt, pExport->AddressOfNames) + (DWORD)lpBuffer);
-	PWORD pwOrder = (PWORD)(RVAToFOA32(pNt, pExport->AddressOfNameOrdinals) + (DWORD)lpBuffer);
-	PDWORD pdwFuncAddr = (PDWORD)(RVAToFOA32(pNt, pExport->AddressOfFunctions) + (DWORD)lpBuffer);
 
-	for (UINT i = 0; i < dwNum; i++) {
-		LPCSTR lpFuncName = (LPCSTR)(RVAToFOA32(pNt, pdwName[i]) + (DWORD)lpBuffer);
-		if (strcmp(lpFuncName, lpTargetExportFunctionName) == 0) {
-			WORD wOrd = pwOrder[i];
-			if (pdwOriginRVA != NULL) { *pdwOriginRVA = pdwFuncAddr[wOrd]; }
-			return (DWORD)lpBuffer + RVAToFOA32(pNt, pdwFuncAddr[wOrd]);
-		}
-		}
-	return 0;
-	}
-
-DWORD WINAPI GetExportFunctionAddress64(PIMAGE_NT_HEADERS64 pNt, LPVOID lpBuffer, LPCSTR lpTargetExportFunctionName, LPDWORD pdwOriginRVA) {
-
-	PIMAGE_EXPORT_DIRECTORY pExport = (PIMAGE_EXPORT_DIRECTORY)((DWORD)lpBuffer + RVAToFOA64(pNt, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress));
-	DWORD dwNum = pExport->NumberOfFunctions;
-
-	PDWORD pdwName = (PDWORD)(RVAToFOA64(pNt, pExport->AddressOfNames) + (DWORD)lpBuffer);
-	PWORD pwOrder = (PWORD)(RVAToFOA64(pNt, pExport->AddressOfNameOrdinals) + (DWORD)lpBuffer);
-	PDWORD pdwFuncAddr = (PDWORD)(RVAToFOA64(pNt, pExport->AddressOfFunctions) + (DWORD)lpBuffer);
-
-	for (UINT i = 0; i < dwNum; i++) {
-		LPCSTR lpFuncName = (LPCSTR)(RVAToFOA64(pNt, pdwName[i]) + (DWORD)lpBuffer);
-		if (strcmp(lpFuncName, lpTargetExportFunctionName) == 0) {
-			WORD wOrd = pwOrder[i];
-			if (pdwOriginRVA != NULL) { *pdwOriginRVA = pdwFuncAddr[wOrd]; }
-			return (DWORD)lpBuffer + RVAToFOA64(pNt, pdwFuncAddr[wOrd]);
-		}
-	}
-	return 0;
-}
-#endif
 
 PIMAGE_SECTION_HEADER WINAPI GetSectionData32(PIMAGE_NT_HEADERS32 pNt, LPCSTR lpSectionName) {
 	PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);

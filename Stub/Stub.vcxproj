@@ -110,6 +110,7 @@
     <ClCompile Include="[Stub]VMControlHandler.cpp" />
     <ClCompile Include="[Stub]VMInit.cpp" />
     <ClCompile Include="[Stub]VMNormalHandler.cpp" />
+    <ClCompile Include="[Stub]VMStackHandler.cpp" />
     <MASM Include="stub.asm">
       <FileType>Document</FileType>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
@@ -121,6 +122,7 @@
   <ItemGroup>
     <ClInclude Include="[Stub]APIInit.h" />
     <ClInclude Include="[Stub]basic_define.h" />
+    <ClInclude Include="[Stub]main.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Export.def" />

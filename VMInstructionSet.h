@@ -46,7 +46,7 @@
 
 #define VM_UNKNOWN_OPCODE 0x14
 
-//无操作数类型
+
 #define VM_PUSHAD 0x15
 #define VM_POPAD 0x16
 #define VM_PUSHFD 0x17
@@ -62,7 +62,7 @@
 #define VM_CLI 0x1F
 #define VM_STI 0x20
 
-//单操作数类型
+
 #define VM_PUSH32 0x21
 #define VM_PUSH16 0x22
 
@@ -142,8 +142,6 @@
 #define VM_JCXZ_OUT 0x50
 
 
-//双操作数类型
-
 //   逻辑运算指令
 #define VM_NOR32 0x51
 #define VM_NOR16 0x52
@@ -197,4 +195,11 @@
 #define VM_MOVZX 0x74
 
 #define VM_LEAVE 0x75
+//以下是需要完成的指令
+#define VM_XCHG32 0x76
+#define VM_XCHG16 0x77
+#define VM_XCHG8 0x78
+
+
+
 #endif
