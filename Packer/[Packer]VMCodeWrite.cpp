@@ -37,82 +37,69 @@ DWORD WINAPI GetOperandNum(DISASM* pConDisasm) {
 DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
 	/*
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushad") == 0) {
-		BYTE bVMOpcode = VM_PUSHAD;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_PUSHAD;
 		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushfd") == 0) {
-		BYTE bVMOpcode = VM_PUSHFD;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_PUSHFD;
 		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "popad") == 0) {
-		BYTE bVMOpcode = VM_POPAD;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_POPAD;
 		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "popfd") == 0) {
-		BYTE bVMOpcode = VM_POPFD;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_POPFD;
 		return 1;
 	}
 	*/
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "nop") == 0) {
-		BYTE bVMOpcode = VM_NOP;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_NOP;
 		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "clc") == 0) {
-		BYTE bVMOpcode = VM_CLC;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_CLC;
 		return 1;
 	}
-
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "stc") == 0) {
-		BYTE bVMOpcode = VM_STC;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_STC;
 		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "cmc") == 0) {
-		BYTE bVMOpcode = VM_CMC;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_CMC;
 		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "cld") == 0) {
-		BYTE bVMOpcode = VM_CLD;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_CLD;
 		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "std") == 0) {
-		BYTE bVMOpcode = VM_STD;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_STD;
 		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "cli") == 0) {
-		BYTE bVMOpcode = VM_CLI;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_CLI;
 		return 1;
 	}
 
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "sti") == 0) {
-		BYTE bVMOpcode = VM_STI;
 		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = bVMOpcode;
+		*(pbVMBlockCode) = VM_STI;
 		return 1;
 	}
 
@@ -154,7 +141,7 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		}
 		if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
 			if (onlyReturnLenght == TRUE) { return 6; }
-
+			//push imm:无论imm是几位数，push到栈中的永远都是一个32位值
 			*(pbVMBlockCode) = VMD_PUSH_IMM32;
 			*(DWORD*)(pbVMBlockCode + 1) = (DWORD)pConDisasm->Instruction.Immediat;
 

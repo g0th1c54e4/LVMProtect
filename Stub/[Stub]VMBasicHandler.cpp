@@ -394,15 +394,34 @@ VOID WINAPI VMPushMem32(){
 		je FS_MODE
 		cmp eax, GSSecReg
 		je GS_MODE
-		push dword ptr[edx]
+		cmp eax, SSSecReg
+		je SS_MODE
+		cmp eax, CSSecReg
+		je CS_MODE
+		cmp eax, ESSecReg
+		je ES_MODE
+		//DS_MODE:
+		push dword ptr ds:[edx]
 		jmp VMCheckESP
 
 		FS_MODE:
 		push dword ptr fs:[edx]
 		jmp VMCheckESP
 
-		GS_MODE :
+		GS_MODE:
 		push dword ptr gs:[edx]
+		jmp VMCheckESP
+
+		SS_MODE:
+		push dword ptr ss:[edx]
+		jmp VMCheckESP
+
+		CS_MODE :
+		push dword ptr cs:[edx]
+		jmp VMCheckESP
+
+		ES_MODE :
+		push dword ptr es:[edx]
 		jmp VMCheckESP
 	}
 }
@@ -458,8 +477,14 @@ VOID WINAPI VMPushMem16() {
 		je FS_MODE
 		cmp eax, GSSecReg
 		je GS_MODE
+		cmp eax, SSSecReg
+		je SS_MODE
+		cmp eax, CSSecReg
+		je CS_MODE
+		cmp eax, ESSecReg
+		je ES_MODE
 		//DS_MODE:
-		push word ptr[edx]
+		push word ptr ds:[edx]
 		jmp VMCheckESP
 
 		FS_MODE :
@@ -468,6 +493,18 @@ VOID WINAPI VMPushMem16() {
 
 		GS_MODE :
 		push word ptr gs:[edx]
+		jmp VMCheckESP
+
+		SS_MODE :
+		push word ptr ss:[edx]
+		jmp VMCheckESP
+
+		CS_MODE :
+		push word ptr cs:[edx]
+		jmp VMCheckESP
+
+		ES_MODE :
+		push word ptr es:[edx]
 		jmp VMCheckESP
 	}
 }
@@ -523,9 +560,15 @@ VOID WINAPI VMPushMem8() {
 		je FS_MODE
 		cmp eax, GSSecReg
 		je GS_MODE
+		cmp eax, SSSecReg
+		je SS_MODE
+		cmp eax, CSSecReg
+		je CS_MODE
+		cmp eax, ESSecReg
+		je ES_MODE
 		//DS_MODE:
 		sub esp, 1
-		mov al, byte ptr[edx]
+		mov al, byte ptr ds:[edx]
 		mov byte ptr[esp], al
 		jmp VMCheckESP
 
@@ -538,6 +581,24 @@ VOID WINAPI VMPushMem8() {
 		GS_MODE :
 		sub esp, 1
 		mov al, byte ptr gs:[edx]
+		mov byte ptr[esp], al
+		jmp VMCheckESP
+
+		SS_MODE :
+		sub esp, 1
+		mov al, byte ptr ss:[edx]
+		mov byte ptr[esp], al
+		jmp VMCheckESP
+
+		CS_MODE :
+		sub esp, 1
+		mov al, byte ptr cs:[edx]
+		mov byte ptr[esp], al
+		jmp VMCheckESP
+
+		ES_MODE :
+		sub esp, 1
+		mov al, byte ptr es:[edx]
 		mov byte ptr[esp], al
 		jmp VMCheckESP
 	}
@@ -707,7 +768,14 @@ VOID WINAPI VMPopMem32() {
 		je FS_MODE
 		cmp eax, GSSecReg
 		je GS_MODE
-		pop dword ptr[edx]
+		cmp eax, SSSecReg
+		je SS_MODE
+		cmp eax, CSSecReg
+		je CS_MODE
+		cmp eax, ESSecReg
+		je ES_MODE
+		//DS_MODE:
+		pop dword ptr ds:[edx]
 		jmp VMCheckESP
 
 		FS_MODE:
@@ -716,6 +784,18 @@ VOID WINAPI VMPopMem32() {
 
 		GS_MODE:
 		pop dword ptr gs:[edx]
+		jmp VMCheckESP
+
+		SS_MODE :
+		pop dword ptr ss:[edx]
+		jmp VMCheckESP
+
+		CS_MODE :
+		pop dword ptr cs:[edx]
+		jmp VMCheckESP
+
+		ES_MODE :
+		pop dword ptr es:[edx]
 		jmp VMCheckESP
 	}
 }
@@ -770,10 +850,16 @@ VOID WINAPI VMPopMem16() {
 		je FS_MODE
 		cmp eax, GSSecReg
 		je GS_MODE
+		cmp eax, SSSecReg
+		je SS_MODE
+		cmp eax, CSSecReg
+		je CS_MODE
+		cmp eax, ESSecReg
+		je ES_MODE
 		//DS_MODE:
 		mov bx, word ptr[esp]
 		add esp, 2
-		mov word ptr[edx], bx
+		mov word ptr ds:[edx], bx
 		jmp VMCheckESP
 
 		FS_MODE :
@@ -786,6 +872,24 @@ VOID WINAPI VMPopMem16() {
 		mov bx, word ptr[esp]
 		add esp, 2
 		mov word ptr gs:[edx], bx
+		jmp VMCheckESP
+
+		SS_MODE :
+		mov bx, word ptr[esp]
+		add esp, 2
+		mov word ptr ss:[edx] , bx
+		jmp VMCheckESP
+
+		CS_MODE :
+		mov bx, word ptr[esp]
+		add esp, 2
+		mov word ptr cs:[edx] , bx
+		jmp VMCheckESP
+
+		ES_MODE :
+		mov bx, word ptr[esp]
+		add esp, 2
+		mov word ptr es:[edx] , bx
 		jmp VMCheckESP
 	}
 }
@@ -840,10 +944,16 @@ VOID WINAPI VMPopMem8() {
 		je FS_MODE
 		cmp eax, GSSecReg
 		je GS_MODE
+		cmp eax, SSSecReg
+		je SS_MODE
+		cmp eax, CSSecReg
+		je CS_MODE
+		cmp eax, ESSecReg
+		je ES_MODE
 		//DS_MODE:
 		mov bl, byte ptr[esp]
 		add esp, 1
-		mov byte ptr [edx] , bl
+		mov byte ptr ds:[edx] , bl
 		jmp VMCheckESP
 
 		FS_MODE :
@@ -856,6 +966,24 @@ VOID WINAPI VMPopMem8() {
 		mov bl, byte ptr[esp]
 		add esp, 1
 		mov byte ptr gs:[edx] , bl
+		jmp VMCheckESP
+
+		SS_MODE :
+		mov bl, byte ptr[esp]
+		add esp, 1
+		mov byte ptr ss:[edx] , bl
+		jmp VMCheckESP
+
+		CS_MODE :
+		mov bl, byte ptr[esp]
+		add esp, 1
+		mov byte ptr cs:[edx] , bl
+		jmp VMCheckESP
+
+		ES_MODE :
+		mov bl, byte ptr[esp]
+		add esp, 1
+		mov byte ptr es:[edx] , bl
 		jmp VMCheckESP
 	}
 }

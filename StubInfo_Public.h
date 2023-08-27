@@ -27,13 +27,13 @@ typedef struct _SHARE_INFO {
 
 #define VM_CONTEXT_SIZE 0x20 //VM_CONTEXT结构体大小
 
-//  只判断FS和GS
-//#define ESSecReg 0x1
+
 //#define DSSecReg 0x2
 #define FSSecReg 0x4
 #define GSSecReg 0x8
-//#define CSSecReg 0x10
-//#define SSSecReg 0x20
+#define SSSecReg 0x20
+#define CSSecReg 0x10
+#define ESSecReg 0x1
 
 /*
 typedef struct _VM_CONTEXT32 {
