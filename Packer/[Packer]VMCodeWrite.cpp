@@ -35,15 +35,9 @@ DWORD WINAPI GetOperandNum(DISASM* pConDisasm) {
 
 //ÎÞ²Ù×÷Êý
 DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
-	/*
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushad") == 0) {
 		if (onlyReturnLenght == TRUE) { return 1; }
 		*(pbVMBlockCode) = VM_PUSHAD;
-		return 1;
-	}
-	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushfd") == 0) {
-		if (onlyReturnLenght == TRUE) { return 1; }
-		*(pbVMBlockCode) = VM_PUSHFD;
 		return 1;
 	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "popad") == 0) {
@@ -51,12 +45,16 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		*(pbVMBlockCode) = VM_POPAD;
 		return 1;
 	}
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "pushfd") == 0) {
+		if (onlyReturnLenght == TRUE) { return 1; }
+		*(pbVMBlockCode) = VM_PUSHFD;
+		return 1;
+	}
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "popfd") == 0) {
 		if (onlyReturnLenght == TRUE) { return 1; }
 		*(pbVMBlockCode) = VM_POPFD;
 		return 1;
 	}
-	*/
 	if (strcmp(pConDisasm->Instruction.Mnemonic, "nop") == 0) {
 		if (onlyReturnLenght == TRUE) { return 1; }
 		*(pbVMBlockCode) = VM_NOP;

@@ -5,6 +5,7 @@
 extern DWORD JumpTable[255];
 extern VOID WINAPI VMNormalHandlerInit();
 extern VOID WINAPI VMDispatcher();
+extern VOID WINAPI VMCheckESP();
 
 //基本Handler使用VM作为前缀，普通Handler使用v作为前缀
 
@@ -138,6 +139,10 @@ VOID WINAPI vUnknown_Opcode();
 #endif
 
 VOID WINAPI VMNormalHandlerInit() {
+	JumpTable[VM_PUSHFD] = (DWORD)vPushfd;
+	JumpTable[VM_PUSHAD] = (DWORD)vPushad;
+	JumpTable[VM_POPFD] = (DWORD)vPopfd;
+	JumpTable[VM_POPAD] = (DWORD)vPopad;
 
 	JumpTable[VM_PUSH32] = (DWORD)vPush32;
 	JumpTable[VM_PUSH16] = (DWORD)vPush16;
@@ -1133,6 +1138,114 @@ VOID WINAPI vTest8() {
 		pushfd
 		pop dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
 		jmp VMDispatcher
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vPushfd() {
+	_asm {
+		mov eax, dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET]
+		sub ebp, 4
+		mov dword ptr[ebp], eax
+
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vPushad() {
+	_asm {
+		mov eax, ebp
+
+		mov ebx, dword ptr[esi + VM_CONTEXT_EAX_OFFSET]
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		mov ebx, dword ptr[esi + VM_CONTEXT_ECX_OFFSET]
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		mov ebx, dword ptr[esi + VM_CONTEXT_EDX_OFFSET]
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		mov ebx, dword ptr[esi + VM_CONTEXT_EBX_OFFSET]
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		mov ebx, eax
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		mov ebx, dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		mov ebx, dword ptr[esi + VM_CONTEXT_ESI_OFFSET]
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		mov ebx, dword ptr[esi + VM_CONTEXT_EDI_OFFSET]
+		sub ebp, 4
+		mov dword ptr[ebp], ebx
+
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vPopfd() {
+	_asm {
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET], eax
+
+		jmp VMCheckESP
+	}
+}
+#endif
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vPopad() {
+	_asm {
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_EDI_OFFSET], eax
+
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_ESI_OFFSET], eax
+
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_EBP_OFFSET], eax
+
+		add ebp, 4
+		
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_EBX_OFFSET], eax
+
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_EDX_OFFSET], eax
+
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_ECX_OFFSET], eax
+
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_EAX_OFFSET], eax
+
+		jmp VMCheckESP
 	}
 }
 #endif
