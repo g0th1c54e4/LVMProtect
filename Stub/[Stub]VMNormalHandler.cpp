@@ -71,6 +71,9 @@ extern "C" {
 	VOID WINAPI vPopMem16();
 	VOID WINAPI vPopReg32();
 	VOID WINAPI vPopReg16();
+
+	VOID WINAPI vLeave();
+
 	VOID WINAPI vUnknown_Opcode();
 
 }
@@ -133,6 +136,8 @@ VOID WINAPI vPopMem32();
 VOID WINAPI vPopMem16();
 VOID WINAPI vPopReg32();
 VOID WINAPI vPopReg16();
+
+VOID WINAPI vLeave();
 
 VOID WINAPI vUnknown_Opcode();
 
@@ -199,6 +204,8 @@ VOID WINAPI VMNormalHandlerInit() {
 	JumpTable[VM_SHR16] = (DWORD)vShr16;
 	JumpTable[VM_SHR8] = (DWORD)vShr8;
 	*/
+	JumpTable[VM_LEAVE] = (DWORD)vLeave;
+
 	JumpTable[VM_UNKNOWN_OPCODE] = (DWORD)vUnknown_Opcode;
 
 	return;
@@ -1246,6 +1253,22 @@ VOID WINAPI vPopad() {
 		mov dword ptr[esi + VM_CONTEXT_EAX_OFFSET], eax
 
 		jmp VMCheckESP
+	}
+}
+#endif
+
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI vLeave() {
+	_asm {
+		mov eax, dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
+		mov ebp, eax
+
+		mov eax, dword ptr[ebp]
+		add ebp, 4
+		mov dword ptr[esi + VM_CONTEXT_EBP_OFFSET], eax
+		jmp VMDispatcher
 	}
 }
 #endif

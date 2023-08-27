@@ -196,5 +196,5 @@
 #define VM_MOVSX 0x73
 #define VM_MOVZX 0x74
 
-
+#define VM_LEAVE 0x75
 #endif

@@ -100,7 +100,12 @@ DWORD WINAPI Opcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 		*(pbVMBlockCode) = VM_STI;
 		return 1;
 	}
-
+	
+	if (strcmp(pConDisasm->Instruction.Mnemonic, "leave") == 0) {
+		if (onlyReturnLenght == TRUE) { return 1; }
+		*(pbVMBlockCode) = VM_LEAVE;
+		return 1;
+	}
 	return 0;
 }
 
