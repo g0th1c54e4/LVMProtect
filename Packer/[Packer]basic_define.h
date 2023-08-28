@@ -20,8 +20,8 @@ VOID GetConfigMessage(LPCWSTR lpKeyName, LPWSTR lpReturnedString);
 BOOL WINAPI CheckSectionTableSpace(LPVOID lpBuffer, UINT uNumOfInsertSection, BOOL bFileType);
 //判断程序是否有合适的空间以插入新的区块项
 
-DWORD WINAPI GetStubOriginEntryPointOffest32();
-DWORD WINAPI GetStubOriginEntryPointOffest64();
+DWORD WINAPI GetStubOriginEntryPointOffest32(LPVOID lpBuffer, DWORD dwBufferSize);
+DWORD WINAPI GetStubOriginEntryPointOffest64(LPVOID lpBuffer, DWORD dwBufferSize);
 //获取壳程序OEP的相对地址
 
 VOID WINAPI RemoveStubExportTable32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpStubBuffer);
@@ -52,7 +52,6 @@ DWORD WINAPI FOAToRVA64(PIMAGE_NT_HEADERS64 pNt, DWORD targetFOA);
 
 DWORD64 WINAPI GetExportFunctionAddress32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, LPCSTR lpTargetExportFunctionName, LPDWORD pdwOriginRVA);
 DWORD64 WINAPI GetExportFunctionAddress64(PIMAGE_NT_HEADERS64 pNt, LPVOID lpBuffer, LPCSTR lpTargetExportFunctionName, LPDWORD pdwOriginRVA);
-
 //根据导出表获取对应的导出函数的地址
 
 VOID WINAPI RepairReloc32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, DWORD dwOldCodeBase, DWORD dwNewImageBase, DWORD dwNewCodeBase, PIMAGE_SECTION_HEADER pSecLimit);

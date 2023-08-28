@@ -317,10 +317,10 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 					}
 
 					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
-					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
-					cout << conDisasm.CompleteInstr << endl;
+					//cout << "| 0x" << conDisasm.VirtualAddr << " | ";
+					//cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
+					//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+					//cout << conDisasm.CompleteInstr << endl;
 
 
 					conDisasm.EIP = conDisasm.EIP + len;
@@ -337,4 +337,37 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 			address++;
 		}
 	}
+}
+
+
+VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize, DWORD& dwVMBlockNum) {
+	BYTE* address = (BYTE*)(qwSectionStartAddress);
+	DWORD dwVMBlockSize = 0;
+
+	DISASM conDisasm = { 0 };
+	conDisasm.Archi = !bFileType;
+	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
+	conDisasm.EIP = (DWORD64)address;
+	conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)(address - (DWORD64)lpBuffer)) + (DWORD64)pNt->OptionalHeader.ImageBase;
+	INT len = 0, Error = 0;
+
+	while ((conDisasm.EIP < qwEndAddress) && (!Error)) {
+		len = Disasm((LPDISASM)&conDisasm);
+		if (len != UNKNOWN_OPCODE) {
+			if ((strcmp(conDisasm.Instruction.Mnemonic, "push") == 0) && (conDisasm.Operand2.Registers.gpr == REG5)) {
+				//此时到达函数头位置
+
+
+			}
+			conDisasm.EIP = conDisasm.EIP + len;
+			conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
+		}
+		else {
+			Error = 1;
+		}
+	}
+}
+
+VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum) {
+
 }

@@ -142,7 +142,7 @@
     <ClCompile Include="[Packer]VMCodeWrite_SpecialDoubleOperand.cpp" />
     <ClCompile Include="[Packer]VMCodeWrite_SpecialNoneOperand.cpp" />
     <ClCompile Include="[Packer]VMCodeWrite_SpecialSingleOperand.cpp" />
-    <ClCompile Include="[Packer]VMEngine.cpp" />
+    <ClCompile Include="[Packer]VMWriteEngine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\StubInfo_Public.h" />

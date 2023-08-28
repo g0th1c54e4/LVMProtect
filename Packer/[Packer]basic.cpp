@@ -280,3 +280,43 @@ DWORD WINAPI FOAToRVA64(PIMAGE_NT_HEADERS64 pNt, DWORD targetFOA) {
 	}
 	return 0;
 }
+
+
+DWORD WINAPI GetStubOriginEntryPointOffest32(LPVOID lpBuffer, DWORD dwbufferSize) {
+	DWORD dwOffest = 0;
+	LPVOID lpStubBuffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, dwbufferSize);
+
+	if (lpStubBuffer == NULL) { return 0; }
+	RtlCopyMemory(lpStubBuffer, lpBuffer, dwbufferSize);
+	PIMAGE_DOS_HEADER pDosStub = (PIMAGE_DOS_HEADER)lpStubBuffer;
+	PIMAGE_NT_HEADERS32 pNtStub = (PIMAGE_NT_HEADERS32)((DWORD64)lpStubBuffer + pDosStub->e_lfanew);
+
+	PIMAGE_SECTION_HEADER pSecText = GetSectionData32(pNtStub, ".text");
+	if (pSecText == 0) {
+		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
+		return 0;
+	}
+
+	dwOffest = pNtStub->OptionalHeader.AddressOfEntryPoint - pSecText->VirtualAddress;
+	HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
+	return dwOffest;
+}
+
+DWORD WINAPI GetStubOriginEntryPointOffest64(LPVOID lpBuffer, DWORD dwBufferSize) {
+	DWORD dwOffest = 0;
+	LPVOID lpStubBuffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, dwBufferSize);
+	if (lpStubBuffer == NULL) { return 0; }
+	RtlCopyMemory(lpStubBuffer, lpBuffer, dwBufferSize);
+	PIMAGE_DOS_HEADER pDosStub = (PIMAGE_DOS_HEADER)lpStubBuffer;
+	PIMAGE_NT_HEADERS64 pNtStub = (PIMAGE_NT_HEADERS64)((DWORD64)lpStubBuffer + pDosStub->e_lfanew);
+
+	PIMAGE_SECTION_HEADER pSecText = GetSectionData64(pNtStub, ".text");
+	if (pSecText == 0) {
+		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
+		return 0;
+	}
+
+	dwOffest = pNtStub->OptionalHeader.AddressOfEntryPoint - pSecText->VirtualAddress;
+	HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
+	return dwOffest;
+}

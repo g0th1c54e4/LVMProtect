@@ -196,7 +196,7 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 		//开始进行64位程序的加壳操作
 		cout << "[+]该程序为64位程序。" << endl;
 		if (IsLoad64StubFile == TRUE) {
-			g_dwStubOriginEntryPointOffest64 = GetStubOriginEntryPointOffest64();
+			g_dwStubOriginEntryPointOffest64 = GetStubOriginEntryPointOffest64(g_lpStubBuffer64, g_dwStubSize64);
 			if (Apply64bitPacker(hFile, dwFileSize, dwFileAlignValue, lpFilePath) == FALSE) {
 				CloseHandle(hFile);
 				return FALSE;
@@ -212,7 +212,7 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 		//开始进行32位程序的加壳操作
 		cout << "[+]该程序为32位程序。" << endl;
 		if (IsLoad32StubFile == TRUE) {
-			g_dwStubOriginEntryPointOffest32 = GetStubOriginEntryPointOffest32();
+			g_dwStubOriginEntryPointOffest32 = GetStubOriginEntryPointOffest32(g_lpStubBuffer32, g_dwStubSize32);
 			if (Apply32bitPacker(hFile, dwFileSize, dwFileAlignValue, lpFilePath) == FALSE) {
 				CloseHandle(hFile);
 				return FALSE;
@@ -520,43 +520,4 @@ BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	HeapFree(GetProcessHeap(), NULL, lpBuffer);
 	HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
 	return TRUE;
-}
-
-DWORD WINAPI GetStubOriginEntryPointOffest32() {
-	DWORD dwOffest = 0;
-	LPVOID lpStubBuffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, g_dwStubSize32);
-
-	if (lpStubBuffer == NULL) { return 0; }
-	RtlCopyMemory(lpStubBuffer, g_lpStubBuffer32, g_dwStubSize32);
-	PIMAGE_DOS_HEADER pDosStub = (PIMAGE_DOS_HEADER)lpStubBuffer;
-	PIMAGE_NT_HEADERS32 pNtStub = (PIMAGE_NT_HEADERS32)((DWORD64)lpStubBuffer + pDosStub->e_lfanew);
-
-	PIMAGE_SECTION_HEADER pSecText = GetSectionData32(pNtStub, ".text");
-	if (pSecText == 0) {
-		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
-		return 0;
-	}
-
-	dwOffest = pNtStub->OptionalHeader.AddressOfEntryPoint - pSecText->VirtualAddress;
-	HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
-	return dwOffest;
-}
-
-DWORD WINAPI GetStubOriginEntryPointOffest64() {
-	DWORD dwOffest = 0;
-	LPVOID lpStubBuffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, g_dwStubSize64);
-	if (lpStubBuffer == NULL) { return 0; }
-	RtlCopyMemory(lpStubBuffer, g_lpStubBuffer64, g_dwStubSize64);
-	PIMAGE_DOS_HEADER pDosStub = (PIMAGE_DOS_HEADER)lpStubBuffer;
-	PIMAGE_NT_HEADERS64 pNtStub = (PIMAGE_NT_HEADERS64)((DWORD64)lpStubBuffer + pDosStub->e_lfanew);
-
-	PIMAGE_SECTION_HEADER pSecText = GetSectionData64(pNtStub, ".text");
-	if (pSecText == 0) {
-		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
-		return 0;
-	}
-
-	dwOffest = pNtStub->OptionalHeader.AddressOfEntryPoint - pSecText->VirtualAddress;
-	HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
-	return dwOffest;
 }
