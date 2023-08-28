@@ -188,7 +188,9 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 		dwFileAlignValue = pNt->OptionalHeader.FileAlignment;
 		HeapFree(GetProcessHeap(), NULL, lpBuffer);
 	}//------------------------------------------
-	Sleep(3000);//延时3秒给用户看信息
+
+	cout << "[#]加壳操作即将开始......" << endl;
+	Sleep(3000);//延时3秒给用户看下信息
 
 	if (bFileType == TRUE) {
 		//开始进行64位程序的加壳操作

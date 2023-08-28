@@ -134,8 +134,14 @@
     <ClCompile Include="[Packer]basic.cpp" />
     <ClCompile Include="[Packer]BeaEngine_Asm.cpp" />
     <ClCompile Include="[Packer]main.cpp" />
-    <ClCompile Include="[Packer]VMCodeWrite.cpp" />
+    <ClCompile Include="[Packer]VMCodeWriteProcessor.cpp" />
     <ClCompile Include="[Packer]VMCodeWriteAssistFunc.cpp" />
+    <ClCompile Include="[Packer]VMCodeWrite_DoubleOperand.cpp" />
+    <ClCompile Include="[Packer]VMCodeWrite_NoneOperand.cpp" />
+    <ClCompile Include="[Packer]VMCodeWrite_SingleOperand.cpp" />
+    <ClCompile Include="[Packer]VMCodeWrite_SpecialDoubleOperand.cpp" />
+    <ClCompile Include="[Packer]VMCodeWrite_SpecialNoneOperand.cpp" />
+    <ClCompile Include="[Packer]VMCodeWrite_SpecialSingleOperand.cpp" />
     <ClCompile Include="[Packer]VMEngine.cpp" />
   </ItemGroup>
   <ItemGroup>

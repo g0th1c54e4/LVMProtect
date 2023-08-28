@@ -274,3 +274,14 @@ DWORD WINAPI JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtu
 		return -dwOffset;
 	}
 }
+
+DWORD WINAPI GetOperandNum(DISASM* pConDisasm) {
+	DWORD dwNum = 0;
+	if (strcmp(pConDisasm->Operand1.OpMnemonic, "") != 0) {
+		dwNum += 1;
+	}
+	if (strcmp(pConDisasm->Operand2.OpMnemonic, "") != 0) {
+		dwNum += 1;
+	}
+	return dwNum;
+}

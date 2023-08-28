@@ -13,6 +13,12 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="源文件\VMCodeWrite_Normal">
+      <UniqueIdentifier>{ad221d14-74cd-438a-8cbf-9788628d8633}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\VMCodeWrite_Special">
+      <UniqueIdentifier>{67e63213-a1b2-4b34-a14e-f77884fa7bbe}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="[Packer]main.cpp">
@@ -21,7 +27,7 @@
     <ClCompile Include="[Packer]basic.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="[Packer]VMCodeWrite.cpp">
+    <ClCompile Include="[Packer]VMCodeWriteProcessor.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="[Packer]BeaEngine_Asm.cpp">
@@ -32,6 +38,24 @@
     </ClCompile>
     <ClCompile Include="[Packer]VMEngine.cpp">
       <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="[Packer]VMCodeWrite_SingleOperand.cpp">
+      <Filter>源文件\VMCodeWrite_Normal</Filter>
+    </ClCompile>
+    <ClCompile Include="[Packer]VMCodeWrite_SpecialSingleOperand.cpp">
+      <Filter>源文件\VMCodeWrite_Special</Filter>
+    </ClCompile>
+    <ClCompile Include="[Packer]VMCodeWrite_SpecialDoubleOperand.cpp">
+      <Filter>源文件\VMCodeWrite_Special</Filter>
+    </ClCompile>
+    <ClCompile Include="[Packer]VMCodeWrite_DoubleOperand.cpp">
+      <Filter>源文件\VMCodeWrite_Normal</Filter>
+    </ClCompile>
+    <ClCompile Include="[Packer]VMCodeWrite_SpecialNoneOperand.cpp">
+      <Filter>源文件\VMCodeWrite_Special</Filter>
+    </ClCompile>
+    <ClCompile Include="[Packer]VMCodeWrite_NoneOperand.cpp">
+      <Filter>源文件\VMCodeWrite_Normal</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
