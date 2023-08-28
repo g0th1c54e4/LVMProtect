@@ -47,7 +47,7 @@ DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 	return qwReturnValue;
 }
 
-DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, BOOL bFileType) {
+DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, BOOL bFileType, DWORD& dwRetnCodeLen) {
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
@@ -59,7 +59,92 @@ DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
 			if (conDisasm.Instruction.BranchType == RetType) {
-				qwReturnValue = conDisasm.EIP + len;
+				dwRetnCodeLen = len;
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+			conDisasm.EIP = conDisasm.EIP + len;
+		}
+		else {
+			qwReturnValue = 0; //有可能检测到其他的VM标志.
+			Error = 1;
+		}
+	}
+
+	return qwReturnValue;
+}
+
+
+DWORD64 WINAPI FindFunctionHead(DWORD64 qwStartFindAddress, DWORD64 qwEndAddress, BOOL bFileType) {
+	DISASM conDisasm = { 0 };
+	conDisasm.Archi = !bFileType;
+	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
+	conDisasm.EIP = qwStartFindAddress;
+	INT len = 0, Error = 0;
+	DWORD64 qwReturnValue = 0;
+	while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
+		len = Disasm((LPDISASM)&conDisasm);
+		if (len != UNKNOWN_OPCODE) {
+			if ((strcmp(conDisasm.Instruction.Mnemonic, "push") == 0) && (conDisasm.Operand2.Registers.gpr == REG5)) { //push ebp
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+			conDisasm.EIP = conDisasm.EIP + len;
+		}
+		else {
+			qwReturnValue = 0; //有可能检测到其他的VM标志.
+			Error = 1;
+		}
+	}
+	return qwReturnValue;
+}
+
+DWORD64 WINAPI FindFunctionTail(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwRetnCodeLen) {
+	DISASM conDisasm = { 0 };
+	conDisasm.Archi = !bFileType;
+	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
+	conDisasm.EIP = qwFuncHeadAddress;
+
+	INT len = 0, Error = 0;
+	DWORD64 qwReturnValue = 0;
+	while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
+		len = Disasm((LPDISASM)&conDisasm);
+		if (len != UNKNOWN_OPCODE) {
+			if (conDisasm.Instruction.BranchType == RetType) {
+				dwRetnCodeLen = len;
+				qwReturnValue = conDisasm.EIP;
 				break;
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {

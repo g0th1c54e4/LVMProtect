@@ -58,6 +58,7 @@ int __cdecl main() {
 	CloseHandle(hFile64);
 	CloseHandle(hFile32);
 
+	while (1);
 	return 0;
 }
 
@@ -179,8 +180,10 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 			for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 				if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
 					LVMProtect_PreAnalysis_SDKFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum);
+					//LVMProtect_PreAnalysis_AllFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum);
 				}
 			}
+			g_dwAllVMBlockSize += DWALLVMBLOCKSIZE_TMPSIZE;
 			cout << "[+]预处理VM代码完成" << endl;
 			cout << "[#]即将进行VM虚拟化的VMBlock共有 " << dec << dwVMBlockNum << hex << " 个" << endl;
 		}
@@ -190,7 +193,7 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 	}//------------------------------------------
 
 	cout << "[#]加壳操作即将开始......" << endl;
-	Sleep(3000);//延时3秒给用户看下信息
+	//Sleep(3000);//延时3秒给用户看下信息
 
 	if (bFileType == TRUE) {
 		//开始进行64位程序的加壳操作
@@ -347,6 +350,7 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 			if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
 				LVMProtect_WriteVMCode_SDKFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
+				//LVMProtect_WriteVMCode_AllFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
 			}
 		}
 		cout << "[#]总计处理了VMBlock共 " << dec << dwVMBlockNum << hex << " 块。" << endl;
