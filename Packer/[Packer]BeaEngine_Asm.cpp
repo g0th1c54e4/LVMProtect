@@ -3,6 +3,9 @@
 #include "[Packer]VMCodeWrite.h"
 #include "../StubInfo_Public.h"
 
+#define STD_FUNCTION_HEADCODE "\x55\x8B\xEC" //push ebp|mov ebp,esp
+#define STD_FUNCTION_HEADCODE_SIZE 3
+
 DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, BOOL bFileType) {
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
@@ -14,7 +17,8 @@ DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 	while((conDisasm.EIP <= (qwSectionStartAddress + dwSectionSize)) && (!Error)){
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
-			if ((strcmp(conDisasm.Instruction.Mnemonic,"push") == 0) && (conDisasm.Operand2.Registers.gpr == REG5)) { //push ebp
+			//if ((strcmp(conDisasm.Instruction.Mnemonic,"push") == 0) && (conDisasm.Operand2.Registers.gpr == REG5)) { //push ebp
+			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, STD_FUNCTION_HEADCODE_SIZE) == 0) {
 				qwReturnValue = conDisasm.EIP;
 			}
 			if (conDisasm.EIP == qwLVMPBeginAddress) {
@@ -101,7 +105,7 @@ DWORD64 WINAPI FindFunctionHead(DWORD64 qwStartFindAddress, DWORD64 qwEndAddress
 	while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
-			if ((strcmp(conDisasm.Instruction.Mnemonic, "push") == 0) && (conDisasm.Operand2.Registers.gpr == REG5)) { //push ebp
+			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, STD_FUNCTION_HEADCODE_SIZE) == 0) { //push ebp
 				qwReturnValue = conDisasm.EIP;
 				break;
 			}

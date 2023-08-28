@@ -259,7 +259,6 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 			while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
 				len = Disasm((LPDISASM)&conDisasm);
 				if (len != UNKNOWN_OPCODE) {
-
 					if (conDisasm.EIP == (qwFuncTailAddr + dwRetnCodeLen)) {
 						DWORD dwOriginBlockSize = (qwFuncTailAddr + dwRetnCodeLen) - qwFuncHeadAddr;
 
