@@ -357,7 +357,7 @@ VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DW
 		DWORD64 qwFuncHeadAddr = FindFunctionHead((DWORD64)address, qwEndAddress, bFileType);
 		if (qwFuncHeadAddr == 0) { return; }
 		DWORD dwRetnCodeLen = 0;
-		DWORD64 qwFuncTailAddr = FindFunctionTail(qwFuncHeadAddr, qwEndAddress, bFileType, dwRetnCodeLen);
+		DWORD64 qwFuncTailAddr = FindFunctionTailNew(qwFuncHeadAddr, qwEndAddress, bFileType, dwRetnCodeLen);
 		if (qwFuncTailAddr == 0) { return; }
 		DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
@@ -418,11 +418,6 @@ VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DW
 
 
 VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum) {
-	//-------------DEBUG-------------
-	DWORD dwNum = 0;
-	cout << "[*]输入要VM的数量: ";
-	cin >> dwNum;
-	//-------------DEBUG-------------
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 
 	DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引(第1块VMBlock,第2块VMBlock...)
@@ -437,7 +432,7 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 		DWORD64 qwFuncHeadAddr = FindFunctionHead((DWORD64)address, qwEndAddress, bFileType);
 		if (qwFuncHeadAddr == 0) { return; }
 		DWORD dwRetnCodeLen = 0;
-		DWORD64 qwFuncTailAddr = FindFunctionTail(qwFuncHeadAddr, qwEndAddress, bFileType, dwRetnCodeLen);
+		DWORD64 qwFuncTailAddr = FindFunctionTailNew(qwFuncHeadAddr, qwEndAddress, bFileType, dwRetnCodeLen);
 		if (qwFuncTailAddr == 0) { return; }
 		DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
@@ -445,12 +440,6 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 		dwVMBlockCodeWriteOffset = 0;
 		dwSubSignSize = 0;
 		dwEchoVMBlockNum += 1;
-		//  ------------DEBUG------------
-		if (dwEchoVMBlockNum == dwNum) {
-			//210之后出现问题
-			return;
-		}
-		//  ------------DEBUG------------
 		cout << " 发现第" << dec << dwEchoVMBlockNum << hex << "块VMBlock" << endl;
 		cout << " 函数头位置: 0x" << dwFuncHeadAddrVA << "    ";
 		cout << "字节码位置: 0x" << pNt->OptionalHeader.ImageBase + dwVMBlockAreaBufferRVA + dwVMBlockCodeIndex << "    ";
@@ -523,12 +512,11 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 				}
 
 				dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-				if (dwEchoVMBlockNum >= 211) {
-					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
-					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
-					cout << conDisasm.CompleteInstr << endl;
-				}
+				cout << "| 0x" << conDisasm.VirtualAddr << " | ";
+				cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
+				cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+				cout << conDisasm.CompleteInstr << endl;
+				
 
 				conDisasm.EIP = conDisasm.EIP + len;
 				conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;

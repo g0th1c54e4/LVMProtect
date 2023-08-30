@@ -177,3 +177,66 @@ DWORD64 WINAPI FindFunctionTail(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddress,
 
 	return qwReturnValue;
 }
+
+DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwRetnCodeLen) {
+	DISASM conDisasm = { 0 };
+	DWORD64 dwJumpMaxAddress = 0; //记录的最大跳转地址
+	conDisasm.Archi = !bFileType;
+	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
+	conDisasm.EIP = qwFuncHeadAddress;
+
+	INT len = 0, Error = 0;
+	DWORD64 qwReturnValue = 0;
+	while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
+		len = Disasm((LPDISASM)&conDisasm);
+		if (len != UNKNOWN_OPCODE) {
+			if (conDisasm.Instruction.BranchType == RetType) {
+				if (dwJumpMaxAddress > conDisasm.EIP) {
+					conDisasm.EIP = dwJumpMaxAddress;
+					continue;
+				}
+				else {
+					dwRetnCodeLen = len;
+					qwReturnValue = conDisasm.EIP;
+					break;
+				}
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+			if ((conDisasm.Instruction.BranchType != 0) && (conDisasm.Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) && (conDisasm.Instruction.Mnemonic[0] == 'j')) {
+				if (conDisasm.Instruction.AddrValue > dwJumpMaxAddress) {
+					dwJumpMaxAddress = conDisasm.Instruction.AddrValue;
+				}
+			}
+			/*
+			if (memcpy((LPVOID)conDisasm.EIP, "\x90", 1) == 0) { //NOP
+				dwRetnCodeLen = 0;
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+			*/
+
+			conDisasm.EIP = conDisasm.EIP + len;
+		}
+		else {
+			qwReturnValue = 0; //有可能检测到其他的VM标志.
+			Error = 1;
+		}
+	}
+
+	return qwReturnValue;
+}
