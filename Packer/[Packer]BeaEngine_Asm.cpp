@@ -5,6 +5,7 @@
 
 #define STD_FUNCTION_HEADCODE "\x55\x8B\xEC" //push ebp|mov ebp,esp
 #define STD_FUNCTION_HEADCODE2 "\x56\x8B\xF1" //push esi|mov esi,ecx
+#define STD_FUNCTION_HEADCODE3 "\x55\x89\xE5" //push ebp|mov ebp,esp
 
 DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, BOOL bFileType) {
 	DISASM conDisasm = { 0 };
@@ -109,6 +110,10 @@ DWORD64 WINAPI FindFunctionHead(DWORD64 qwStartFindAddress, DWORD64 qwEndAddress
 				break;
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE2, 3) == 0) {
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE3, 3) == 0) {
 				qwReturnValue = conDisasm.EIP;
 				break;
 			}
@@ -230,13 +235,13 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 					dwJumpMaxAddress = conDisasm.Instruction.AddrValue;
 				}
 			}
-			
+
 			if (strcmp(conDisasm.Instruction.Mnemonic, "nop") == 0) { //NOP
 				dwRetnCodeLen = 1;
 				qwReturnValue = conDisasm.EIP;
 				break;
 			}
-			
+
 			if ((memcmp((LPVOID)conDisasm.EIP, "\xCC\xCC", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x00\x00", 2) == 0)) {
 				dwRetnCodeLen = 2;
 				qwReturnValue = conDisasm.EIP;
@@ -256,13 +261,13 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 					break;
 				}
 			}
-			
-			if (((memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, 3) == 0) || (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE2, 3) == 0)) && (conDisasm.EIP != qwFuncHeadAddress)) {
+
+			if (((memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, 3) == 0) || (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE2, 3) == 0) || (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE3, 3) == 0)) && (conDisasm.EIP != qwFuncHeadAddress)) {
 				dwRetnCodeLen = 3;
 				qwReturnValue = conDisasm.EIP;
 				break;
 			}
-			
+
 			conDisasm.EIP = conDisasm.EIP + len;
 			//conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 		}
