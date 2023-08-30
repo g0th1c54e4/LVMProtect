@@ -4,7 +4,7 @@
 #include "../StubInfo_Public.h"
 
 #define STD_FUNCTION_HEADCODE "\x55\x8B\xEC" //push ebp|mov ebp,esp
-#define STD_FUNCTION_HEADCODE_SIZE 3
+#define STD_FUNCTION_HEADCODE2 "\x56\x8B\xF1" //push esi|mov esi,ecx
 
 DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, BOOL bFileType) {
 	DISASM conDisasm = { 0 };
@@ -17,8 +17,7 @@ DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 	while((conDisasm.EIP <= (qwSectionStartAddress + dwSectionSize)) && (!Error)){
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
-			//if ((strcmp(conDisasm.Instruction.Mnemonic,"push") == 0) && (conDisasm.Operand2.Registers.gpr == REG5)) { //push ebp
-			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, STD_FUNCTION_HEADCODE_SIZE) == 0) {
+			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, 3) == 0) {
 				qwReturnValue = conDisasm.EIP;
 			}
 			if (conDisasm.EIP == qwLVMPBeginAddress) {
@@ -105,7 +104,11 @@ DWORD64 WINAPI FindFunctionHead(DWORD64 qwStartFindAddress, DWORD64 qwEndAddress
 	while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
-			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, STD_FUNCTION_HEADCODE_SIZE) == 0) { //push ebp
+			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, 3) == 0) { //push ebp
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE2, 3) == 0) {
 				qwReturnValue = conDisasm.EIP;
 				break;
 			}
@@ -184,6 +187,7 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	conDisasm.EIP = qwFuncHeadAddress;
+	//conDisasm.VirtualAddr = 0x00401004;
 
 	INT len = 0, Error = 0;
 	DWORD64 qwReturnValue = 0;
@@ -203,18 +207,22 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				//conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 				continue;
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
+				//conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
 				continue;
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+				//conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
 				continue;
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+				//conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
 				continue;
 			}
 			if ((conDisasm.Instruction.BranchType != 0) && (conDisasm.Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) && (conDisasm.Instruction.Mnemonic[0] == 'j')) {
@@ -222,15 +230,41 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 					dwJumpMaxAddress = conDisasm.Instruction.AddrValue;
 				}
 			}
-			/*
-			if (memcpy((LPVOID)conDisasm.EIP, "\x90", 1) == 0) { //NOP
-				dwRetnCodeLen = 0;
+			
+			if (strcmp(conDisasm.Instruction.Mnemonic, "nop") == 0) { //NOP
+				dwRetnCodeLen = 1;
 				qwReturnValue = conDisasm.EIP;
 				break;
 			}
-			*/
-
+			
+			if ((memcmp((LPVOID)conDisasm.EIP, "\xCC\xCC", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x00\x00", 2) == 0)) {
+				dwRetnCodeLen = 2;
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+			if ((conDisasm.Instruction.BranchType == JmpType) && (conDisasm.Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) && (conDisasm.Instruction.Mnemonic[0] == 'j')) {
+				if (conDisasm.Instruction.AddrValue > qwFuncHeadAddress) {
+					if (conDisasm.EIP == qwFuncHeadAddress) {
+						dwRetnCodeLen = len;
+						qwReturnValue = conDisasm.EIP;
+						break;
+					}
+				}
+				else {
+					dwRetnCodeLen = len;
+					qwReturnValue = conDisasm.EIP;
+					break;
+				}
+			}
+			
+			if (((memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE, 3) == 0) || (memcmp((LPVOID)conDisasm.EIP, STD_FUNCTION_HEADCODE2, 3) == 0)) && (conDisasm.EIP != qwFuncHeadAddress)) {
+				dwRetnCodeLen = 3;
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+			
 			conDisasm.EIP = conDisasm.EIP + len;
+			//conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 		}
 		else {
 			qwReturnValue = 0; //有可能检测到其他的VM标志.
