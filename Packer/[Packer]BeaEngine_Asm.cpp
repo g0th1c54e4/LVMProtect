@@ -53,6 +53,7 @@ DWORD64 WINAPI FindSDKFunctionHead(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 
 DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwSectionStartAddress, DWORD dwSectionSize, BOOL bFileType, DWORD& dwRetnCodeLen) {
 	DISASM conDisasm = { 0 };
+	DWORD64 dwJumpMaxAddress = 0;
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	conDisasm.EIP = qwLVMPBeginAddress + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
@@ -63,9 +64,15 @@ DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 		len = Disasm((LPDISASM)&conDisasm);
 		if (len != UNKNOWN_OPCODE) {
 			if (conDisasm.Instruction.BranchType == RetType) {
-				dwRetnCodeLen = len;
-				qwReturnValue = conDisasm.EIP;
-				break;
+				if (dwJumpMaxAddress > conDisasm.EIP) {
+					conDisasm.EIP = dwJumpMaxAddress;
+					continue;
+				}
+				else {
+					dwRetnCodeLen = len;
+					qwReturnValue = conDisasm.EIP;
+					break;
+				}
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
@@ -83,6 +90,23 @@ DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
 				continue;
 			}
+			if ((conDisasm.Instruction.BranchType != 0) && (conDisasm.Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) && (conDisasm.Instruction.Mnemonic[0] == 'j')) {
+				if (conDisasm.Instruction.AddrValue > dwJumpMaxAddress) {
+					dwJumpMaxAddress = conDisasm.Instruction.AddrValue;
+				}
+			}
+			if (strcmp(conDisasm.Instruction.Mnemonic, "nop") == 0) { //NOP
+				dwRetnCodeLen = 1;
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+
+			if ((memcmp((LPVOID)conDisasm.EIP, "\xCC\xCC", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x00\x00", 2) == 0)) {
+				dwRetnCodeLen = 2;
+				qwReturnValue = conDisasm.EIP;
+				break;
+			}
+
 			conDisasm.EIP = conDisasm.EIP + len;
 		}
 		else {
@@ -192,7 +216,6 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
 	conDisasm.EIP = qwFuncHeadAddress;
-	//conDisasm.VirtualAddr = 0x00401004;
 
 	INT len = 0, Error = 0;
 	DWORD64 qwReturnValue = 0;
@@ -212,22 +235,18 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-				//conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
 				continue;
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
-				//conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
 				continue;
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
-				//conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
 				continue;
 			}
 			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
 				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
-				//conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
 				continue;
 			}
 			if ((conDisasm.Instruction.BranchType != 0) && (conDisasm.Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) && (conDisasm.Instruction.Mnemonic[0] == 'j')) {
@@ -269,7 +288,6 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 			}
 
 			conDisasm.EIP = conDisasm.EIP + len;
-			//conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
 		}
 		else {
 			qwReturnValue = 0; //有可能检测到其他的VM标志.

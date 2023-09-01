@@ -12,6 +12,7 @@ DWORD g_dwStubOriginEntryPointOffest64 = 0;//64位壳程序OEP的相对地址
 
 DWORD g_dwAllVMBlockSize = 0;//所有VMBlock的大小总和
 #define DWALLVMBLOCKSIZE_TMPSIZE 0xB00 //VMBlock的缓冲大小
+#define DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE 0x1000 //异常还原域的大小
 
 BOOL IsLoad32StubFile = FALSE;
 BOOL IsLoad64StubFile = FALSE;

@@ -7,6 +7,7 @@
 #pragma comment(linker, "/merge:.data=.text")
 #pragma comment(linker, "/merge:.rdata=.text")
 #pragma comment(linker, "/section:.text,RWE")
+LONG CALLBACK VEHExceptionLVMPCallBack(PEXCEPTION_POINTERS ExceptionInfo);
 
 VOID WINAPI APIInit() {
 #ifdef _WIN64
@@ -46,6 +47,8 @@ VOID WINAPI APIInit() {
 	_GetLastError = (GETLASTERROR)_GetProcAddress((HANDLE)dwKernel32Base, ("GetLastError"));
 	_ExitThread = (EXITTHREAD)_GetProcAddress((HANDLE)dwKernel32Base, ("ExitThread"));
 	_GetModuleHandleExW = (GETMODULEHANDLEEXW)_GetProcAddress((HANDLE)dwKernel32Base, ("GetModuleHandleExW"));
+	_AddVectoredExceptionHandler = (ADDVECTOREDEXCEPTIONHANDLER)_GetProcAddress((HANDLE)dwKernel32Base, ("AddVectoredExceptionHandler"));
+	_RemoveVectoredExceptionHandler = (REMOVEVECTOREDEXCEPTIONHANDLER)_GetProcAddress((HANDLE)dwKernel32Base, ("RemoveVectoredExceptionHandler"));
 }
 
 #ifndef _WIN64
@@ -66,6 +69,7 @@ VOID WINAPI Call_Entry() {
 		//无法获取句柄
 		return;
 	}
+	_AddVectoredExceptionHandler(1, (PVECTORED_EXCEPTION_HANDLER)VEHExceptionLVMPCallBack);
 	_DisableThreadLibraryCalls(g_hCurrentModuleHandle);
 	//TODO：在此处随意编写你的壳代码-------------------------------
 	
@@ -73,4 +77,8 @@ VOID WINAPI Call_Entry() {
 	
 	//-----------------------------------------------------------
 	return;
+}
+
+LONG CALLBACK VEHExceptionLVMPCallBack(PEXCEPTION_POINTERS ExceptionInfo){
+	
 }

@@ -35,7 +35,13 @@ typedef BOOL(WINAPI* GETMODULEHANDLEEXW)(
 	LPCWSTR lpModuleName,
 	HMODULE* phModule
 	);
-
+typedef PVOID (WINAPI* ADDVECTOREDEXCEPTIONHANDLER)(
+	ULONG                       First,
+	PVECTORED_EXCEPTION_HANDLER Handler
+);
+typedef ULONG (WINAPI * REMOVEVECTOREDEXCEPTIONHANDLER)(
+	PVOID Handle
+);
 //--------------------------------------------------------------------------
 GETPROCADDRESS _GetProcAddress;
 LOADLIBRARYA _LoadLibraryA;
@@ -52,6 +58,8 @@ EXITPROCESS _ExitProcess;
 GETLASTERROR _GetLastError;
 EXITTHREAD _ExitThread;
 GETMODULEHANDLEEXW _GetModuleHandleExW;
+ADDVECTOREDEXCEPTIONHANDLER _AddVectoredExceptionHandler;
+REMOVEVECTOREDEXCEPTIONHANDLER _RemoveVectoredExceptionHandler;
 //--------------------------------------------------------------------------
 
 #endif

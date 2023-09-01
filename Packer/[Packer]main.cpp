@@ -251,6 +251,7 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	cout << "[+]壳程序的代码区块[.text]的大小为: 0x" << NewSectionSize << endl;
 	DWORD dwFillZeroMemorySize = Align(dwFileAlignValue, NewSectionSize) - NewSectionSize;
 	DWORD dwFileZeroMemorySizeForVMBlock = Align(dwFileAlignValue, g_dwAllVMBlockSize) - g_dwAllVMBlockSize;
+	DWORD dwFileZeroMemorySizeForExceptionRestoreArea = Align(dwFileAlignValue, DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE) - DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE;
 
 	//填充的内存大小
 	LPVOID lpBuffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, dwFileSize + NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock);
@@ -313,11 +314,12 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	cout << "[+]新区块的Characteristics: 0x" << newSec.Characteristics << endl;
 	newSec.VirtualAddress = AlignSection(pNt, pLastSec->VirtualAddress + pLastSec->Misc.VirtualSize);
 	cout << "[+]新区块的VirtualAddress: 0x" << newSec.VirtualAddress << endl;
-	newSec.Misc.VirtualSize = NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize;
+	newSec.Misc.VirtualSize = NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE + dwFileZeroMemorySizeForExceptionRestoreArea;
+	//警告:这里不知道是否要省略dwFileZeroMemorySizeForExceptionRestoreArea
 	cout << "[+]新区块的Misc.VirtualSize: 0x" << newSec.Misc.VirtualSize << endl;
 	newSec.PointerToRawData = AlignFile(pNt, pLastSec->PointerToRawData + pLastSec->SizeOfRawData);
 	cout << "[+]新区块的PointerToRawData: 0x" << newSec.PointerToRawData << endl;
-	newSec.SizeOfRawData = AlignFile(pNt, NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize);
+	newSec.SizeOfRawData = AlignFile(pNt, NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE + dwFileZeroMemorySizeForExceptionRestoreArea);
 	cout << "[+]新区块的SizeOfRawData: 0x" << newSec.SizeOfRawData << endl;
 	RtlCopyMemory(pNewSec, &newSec, sizeof(IMAGE_SECTION_HEADER));
 
@@ -341,7 +343,7 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		cout << "[+]开始处理VM代码。" << endl << endl;
 		DWORD64 lpVMBlockAreaBuffer = (DWORD64)lpBuffer + pNewSec->PointerToRawData + NewSectionSize + dwFillZeroMemorySize;//VMBlock在的拓展区块的地址
 		DWORD dwVMBlockAreaBufferRVA = pNewSec->VirtualAddress + NewSectionSize + dwFillZeroMemorySize;
-		memset((LPVOID)lpVMBlockAreaBuffer, 0xFF, g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock);
+		memset((LPVOID)lpVMBlockAreaBuffer, 0xFF, g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock + DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE + dwFileZeroMemorySizeForExceptionRestoreArea);
 		DWORD dwVMStartFuncAddr = 0;
 		GetExportFunctionAddress32(pNtStub, (LPVOID)lpStubBuffer, "VMEntry", &dwVMStartFuncAddr);
 		dwVMStartFuncAddr = dwVMStartFuncAddr - pSecText->VirtualAddress + pNewSec->VirtualAddress + pNt->OptionalHeader.ImageBase;
@@ -374,7 +376,7 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	pNt->OptionalHeader.AddressOfEntryPoint = pNewSec->VirtualAddress + stub.StubOriginEntryPointOffest;
 	cout << "[+]新的程序入口点为: 0x" << pNt->OptionalHeader.AddressOfEntryPoint << endl;
 
-	dwFileSize = dwFileSize + NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock;
+	dwFileSize = dwFileSize + NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock + DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE + dwFileZeroMemorySizeForExceptionRestoreArea;
 	if (pNt->OptionalHeader.CheckSum != 0) {
 		DWORD dwHeaderSum = 0;
 		DWORD dwCheckSum = 0;
