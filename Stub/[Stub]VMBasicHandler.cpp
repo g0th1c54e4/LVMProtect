@@ -105,6 +105,7 @@ VOID WINAPI VMBasicHandlerInit() {
 #ifndef _WIN64
 _declspec(naked)
 VOID WINAPI VMEntry() {
+	//push 字节码
 	_asm {
 		push eax
 		push ebx
@@ -189,7 +190,7 @@ VOID WINAPI VMCheckESP() {
 		cmp eax, ebp
 		jl VMDispatcher
 
-		lea ecx, dword ptr[esi + VM_CONTEXT_SIZE] //此时ecx指向VM_CONTEXT的尾部
+		lea ecx, dword ptr[esi + VM_CONTEXT_SIZE]
 		sub ecx, esp  //此时ecx是要复制的大小(VM栈顶部到VM_CONTEXT的尾部)
 
 		mov eax, edi   //原始edi是虚拟字节码，需要保存。这里使用eax保存原始edi
