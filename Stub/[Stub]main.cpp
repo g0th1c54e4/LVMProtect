@@ -7,7 +7,8 @@
 #pragma comment(linker, "/merge:.data=.text")
 #pragma comment(linker, "/merge:.rdata=.text")
 #pragma comment(linker, "/section:.text,RWE")
-LONG CALLBACK VEHExceptionLVMPCallBack(PEXCEPTION_POINTERS ExceptionInfo);
+LONG CALLBACK VEHExceptionLVMPCallBack1(PEXCEPTION_POINTERS ExceptionInfo);
+VOID WINAPI ExceptionVMRet();
 
 VOID WINAPI APIInit() {
 #ifdef _WIN64
@@ -69,7 +70,7 @@ VOID WINAPI Call_Entry() {
 		//无法获取句柄
 		return;
 	}
-	_AddVectoredExceptionHandler(1, (PVECTORED_EXCEPTION_HANDLER)VEHExceptionLVMPCallBack);
+	_AddVectoredExceptionHandler(1, (PVECTORED_EXCEPTION_HANDLER)VEHExceptionLVMPCallBack1);
 	_DisableThreadLibraryCalls(g_hCurrentModuleHandle);
 	//TODO：在此处随意编写你的壳代码-------------------------------
 	
@@ -79,6 +80,35 @@ VOID WINAPI Call_Entry() {
 	return;
 }
 
-LONG CALLBACK VEHExceptionLVMPCallBack(PEXCEPTION_POINTERS ExceptionInfo){
-	
+LONG CALLBACK VEHExceptionLVMPCallBack1(PEXCEPTION_POINTERS ExceptionInfo){
+	if (((ExceptionInfo->ContextRecord->Eip >= share_info.dwVMEngineCodeAreaVA) && (ExceptionInfo->ContextRecord->Eip <= share_info.dwVMEngineCodeAreaVA + share_info.dwVMEngineCodeAreaSize)) &&
+		((ExceptionInfo->ContextRecord->Edi >= share_info.dwVMOpcodeAreaVA) && (ExceptionInfo->ContextRecord->Edi <= share_info.dwVMOpcodeAreaVA + share_info.dwVMOpcodeAreaSize))) {
+		//
+		BYTE* pbVMExceptionResotreArea = (BYTE*)share_info.dwExceptionResotreAreaVA;
+		DWORD dwVMStackSize = ExceptionInfo->ContextRecord->Esi - ExceptionInfo->ContextRecord->Esp;
+		*(DWORD*)pbVMExceptionResotreArea = dwVMStackSize;
+		pbVMExceptionResotreArea += sizeof(DWORD);
+		Memcpy((LPVOID)pbVMExceptionResotreArea, (LPVOID)ExceptionInfo->ContextRecord->Esp, dwVMStackSize);//从低地址到高地址复制
+		pbVMExceptionResotreArea += dwVMStackSize;
+		*(DWORD*)pbVMExceptionResotreArea = ExceptionInfo->ContextRecord->Eip;
+		//
+		DWORD pVMCONTEXT = ExceptionInfo->ContextRecord->Esi;
+		ExceptionInfo->ContextRecord->Eax = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EAX_OFFSET);
+		ExceptionInfo->ContextRecord->Ebx = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EBX_OFFSET);
+		ExceptionInfo->ContextRecord->Ecx = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_ECX_OFFSET);
+		ExceptionInfo->ContextRecord->Edx = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EDX_OFFSET);
+		ExceptionInfo->ContextRecord->Esp = ExceptionInfo->ContextRecord->Ebp;
+		ExceptionInfo->ContextRecord->Ebp = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EBP_OFFSET);
+		ExceptionInfo->ContextRecord->Esi = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_ESI_OFFSET);
+		ExceptionInfo->ContextRecord->Edi = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EDI_OFFSET);
+		ExceptionInfo->ContextRecord->EFlags = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EFLAGS_OFFSET);
+
+		ExceptionInfo->ContextRecord->Eip = (DWORD)ExceptionVMRet; //异常处理折返
+	}
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+
+VOID WINAPI ExceptionVMRet() {
+
+	return;
 }

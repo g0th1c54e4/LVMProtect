@@ -18,7 +18,6 @@ typedef struct _SHARE_INFO {
 	DWORD dwVMEngineCodeAreaVA; //VM引擎的VA地址
 	DWORD dwVMEngineCodeAreaSize;//VM引擎的VA大小
 
-
 }SHARE_INFO;
 
 

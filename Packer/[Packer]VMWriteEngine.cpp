@@ -437,16 +437,16 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 		DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		//DEBUG 只vm异常处理函数
-		//if (dwFuncHeadAddrVA != 0x004016F9){
-		//	address = (BYTE*)(qwFuncTailAddr + dwRetnCodeLen);
-		//	continue;
-		//}
-		//DEBUG
-		//DEBUG 只vm受异常监控函数
-		if (dwFuncHeadAddrVA != 0x00401030) {
+		if (dwFuncHeadAddrVA != 0x004016F9){
 			address = (BYTE*)(qwFuncTailAddr + dwRetnCodeLen);
 			continue;
 		}
+		//DEBUG
+		//DEBUG 只vm受异常监控函数
+		//if (dwFuncHeadAddrVA != 0x00401030) {
+		//	address = (BYTE*)(qwFuncTailAddr + dwRetnCodeLen);
+		//	continue;
+		//}
 		//DEBUG
 		//DEBUG 两个都vm
 		//if (dwFuncHeadAddrVA != 0x00401030 && dwFuncHeadAddrVA != 0x004016F9) {

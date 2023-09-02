@@ -59,7 +59,7 @@ int __cdecl main() {
 	CloseHandle(hFile32);
 
 	cout << "[#]请自行退出程序......" << endl;
-	while (1);
+	//while (1);
 	return 0;
 }
 
@@ -180,8 +180,8 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 			DWORD dwVMBlockNum = 0;
 			for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 				if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-					//LVMProtect_PreAnalysis_SDKFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum);
-					LVMProtect_PreAnalysis_AllFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum);
+					LVMProtect_PreAnalysis_SDKFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum);
+					//LVMProtect_PreAnalysis_AllFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum);
 				}
 			}
 			g_dwAllVMBlockSize += DWALLVMBLOCKSIZE_TMPSIZE;
@@ -254,7 +254,7 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	DWORD dwFileZeroMemorySizeForExceptionRestoreArea = Align(dwFileAlignValue, DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE) - DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE;
 
 	//填充的内存大小
-	LPVOID lpBuffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, dwFileSize + NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock);
+	LPVOID lpBuffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, dwFileSize + NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock + DWALLVMBLOCKSIZE_EXCEPTION_RESTORE_AREASIZE + dwFileZeroMemorySizeForExceptionRestoreArea);
 
 	if (lpBuffer == 0) {
 		HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
@@ -326,6 +326,11 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	SHARE_INFO stub = { 0 };
 	stub.OriginEntryPoint32 = pNt->OptionalHeader.ImageBase + pNt->OptionalHeader.AddressOfEntryPoint;
 	stub.StubOriginEntryPointOffest = g_dwStubOriginEntryPointOffest32;
+	stub.dwExceptionResotreAreaVA = pNt->OptionalHeader.ImageBase + pNewSec->VirtualAddress + NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock;
+	stub.dwVMOpcodeAreaVA = pNt->OptionalHeader.ImageBase + pNewSec->VirtualAddress + NewSectionSize + dwFillZeroMemorySize;
+	stub.dwVMOpcodeAreaSize = g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock;
+	stub.dwVMEngineCodeAreaVA = pNt->OptionalHeader.ImageBase + pNewSec->VirtualAddress;
+	stub.dwVMEngineCodeAreaSize = NewSectionSize + dwFillZeroMemorySize;
 	RtlCopyMemory((LPVOID)GetExportFunctionAddress32(pNtStub, lpStubBuffer, SHARE_INFO_NAME, NULL), &stub, sizeof(SHARE_INFO));
 
 	pNt->FileHeader.NumberOfSections++;
@@ -352,8 +357,8 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		DWORD dwVMBlockNum = 0;
 		for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 			if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-				//LVMProtect_WriteVMCode_SDKFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
-				LVMProtect_WriteVMCode_AllFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
+				LVMProtect_WriteVMCode_SDKFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
+				//LVMProtect_WriteVMCode_AllFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum);
 			}
 		}
 		cout << "[#]总计处理了VMBlock共 " << dec << dwVMBlockNum << hex << " 块。" << endl;
