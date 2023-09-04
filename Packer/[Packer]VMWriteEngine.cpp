@@ -322,10 +322,10 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 					}
 
 					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-					//cout << "| 0x" << conDisasm.VirtualAddr << " | ";
-					//cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-					//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
-					//cout << conDisasm.CompleteInstr << endl;
+					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
+					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
+					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+					cout << conDisasm.CompleteInstr << endl;
 
 
 					conDisasm.EIP = conDisasm.EIP + len;
@@ -529,10 +529,10 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 				}
 
 				dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-				cout << "| 0x" << conDisasm.VirtualAddr << " | ";
-				cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-				cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
-				cout << conDisasm.CompleteInstr << endl;
+				//cout << "| 0x" << conDisasm.VirtualAddr << " | ";
+				//cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
+				//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+				//cout << conDisasm.CompleteInstr << endl;
 				
 
 				conDisasm.EIP = conDisasm.EIP + len;
