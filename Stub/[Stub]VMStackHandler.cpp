@@ -2,7 +2,7 @@
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
 
-extern DWORD JumpTable[255];
+extern DWORD JumpTable[0xFFFF];
 extern VOID WINAPI VMStackHandlerInit();
 extern VOID WINAPI VMDispatcher();
 extern VOID WINAPI VMCheckESP();

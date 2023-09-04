@@ -2,7 +2,7 @@
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
 
-extern DWORD JumpTable[255];
+extern DWORD JumpTable[0xFFFF];
 extern VOID WINAPI VMNormalHandlerInit();
 extern VOID WINAPI VMDispatcher();
 extern VOID WINAPI VMCheckESP();
@@ -889,7 +889,7 @@ VOID WINAPI vTest8() {
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI vLeave() {
+VOID WINAPI vLeave() { //可能可以转换为更多的原子指令?
 	_asm {
 		mov eax, dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
 		mov ebp, eax

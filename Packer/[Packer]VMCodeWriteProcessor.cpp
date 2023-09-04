@@ -42,17 +42,17 @@ DWORD WINAPI VMSpecialOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, D
 
 DWORD WINAPI VMUnknownOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMEntryAddr, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, BOOL onlyReturnLenght){
 	BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
-	if (onlyReturnLenght == TRUE) { return (6 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1); }
+	if (onlyReturnLenght == TRUE) { return (12 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1); }
 
-	*(pbVMBlockCode) = VMD_PUSH_IMM32;
-	*(DWORD*)(pbVMBlockCode + 1) = (DWORD)(dwVMBlockCodeVirtualAddress + 6); //要跳转的地址
+	*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
+	*(DWORD*)(pbVMBlockCode + 4) = (DWORD)(dwVMBlockCodeVirtualAddress + 12); //要跳转的地址
 
-	*(pbVMBlockCode + 5) = VM_UNKNOWN_OPCODE;
+	*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_UNKNOWN_OPCODE);
 
-	*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 6 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1); //指示字节码的位置
+	*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 12 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1); //写入下一个字节码的位置
 	*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址
-	RtlCopyMemory((pbVMBlockCode + 6 + dwOriginCodelen), code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
-	memcpy((LPVOID)(pbVMBlockCode + 6), (LPVOID)pConDisasm->EIP, dwOriginCodelen);
+	RtlCopyMemory((pbVMBlockCode + 12 + dwOriginCodelen), code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
+	RtlCopyMemory((LPVOID)(pbVMBlockCode + 12), (LPVOID)pConDisasm->EIP, dwOriginCodelen);
 
-	return (6 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1);
+	return (12 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1);
 }

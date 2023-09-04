@@ -13,7 +13,7 @@ VOID WINAPI VMNormalHandlerInit();
 VOID WINAPI VMControlHandlerInit();
 VOID WINAPI VMStackHandlerInit();
 
-DWORD JumpTable[0xFF] = { 0 };
+DWORD JumpTable[0xFFFF] = { 0 };
 
 VOID WINAPI VMInit() {
 	VMBasicHandlerInit();

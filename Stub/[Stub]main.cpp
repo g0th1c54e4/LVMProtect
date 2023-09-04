@@ -70,7 +70,7 @@ VOID WINAPI Call_Entry() {
 		//无法获取句柄
 		return;
 	}
-	_AddVectoredExceptionHandler(1, (PVECTORED_EXCEPTION_HANDLER)VEHExceptionLVMPCallBack1);
+	//_AddVectoredExceptionHandler(1, (PVECTORED_EXCEPTION_HANDLER)VEHExceptionLVMPCallBack1);
 	_DisableThreadLibraryCalls(g_hCurrentModuleHandle);
 	//TODO：在此处随意编写你的壳代码-------------------------------
 	
@@ -83,7 +83,7 @@ VOID WINAPI Call_Entry() {
 LONG CALLBACK VEHExceptionLVMPCallBack1(PEXCEPTION_POINTERS ExceptionInfo){
 	if (((ExceptionInfo->ContextRecord->Eip >= share_info.dwVMEngineCodeAreaVA) && (ExceptionInfo->ContextRecord->Eip <= share_info.dwVMEngineCodeAreaVA + share_info.dwVMEngineCodeAreaSize)) &&
 		((ExceptionInfo->ContextRecord->Edi >= share_info.dwVMOpcodeAreaVA) && (ExceptionInfo->ContextRecord->Edi <= share_info.dwVMOpcodeAreaVA + share_info.dwVMOpcodeAreaSize))) {
-		//
+		// 这里要做大修改
 		BYTE* pbVMExceptionResotreArea = (BYTE*)share_info.dwExceptionResotreAreaVA;
 
 		*(DWORD*)(pbVMExceptionResotreArea + VM_CONTEXT_EAX_OFFSET) = ExceptionInfo->ContextRecord->Eax;
