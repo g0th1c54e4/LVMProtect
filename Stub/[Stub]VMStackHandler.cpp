@@ -230,6 +230,9 @@ VOID WINAPI vPopReg16() {
 _declspec(naked)
 VOID WINAPI vPopMem32() {
 	_asm {
+		xor edx, edx
+		xor ecx, ecx
+
 		mov eax, dword ptr[esp + 0x10] //eax = BaseReg_offset
 		cmp eax, VM_CONTEXT_ESP
 		je IsEsp_reg1
@@ -315,6 +318,9 @@ VOID WINAPI vPopMem32() {
 _declspec(naked)
 VOID WINAPI vPopMem16() {
 	_asm {
+		xor edx, edx
+		xor ecx, ecx
+
 		mov eax, dword ptr[esp + 0x10] //eax = BaseReg_offset
 		cmp eax, VM_CONTEXT_ESP
 		je IsEsp_reg1

@@ -533,7 +533,6 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 				//cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
 				//cout << "×Ö½ÚÂëÎ»ÖÃ: 0x" << dwVMBlockCodeVirtualAddr << "          ";
 				//cout << conDisasm.CompleteInstr << endl;
-				
 
 				conDisasm.EIP = conDisasm.EIP + len;
 				conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
