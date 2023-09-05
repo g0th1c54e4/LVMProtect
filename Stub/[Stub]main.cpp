@@ -14,6 +14,12 @@ EXCEPTION_DISPOSITION __cdecl SEH_ExceptionHandler_MiddleAgent(PEXCEPTION_RECORD
 VOID WINAPI VEH_VMEnter();
 VOID WINAPI SEH_VMEnter();
 
+//异常处理中间代理 - 新方法
+PVOID WINAPI Hook_AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HANDLER Handler);
+VOID _stdcall VEH_MiddleAgent(PEXCEPTION_POINTERS ExceptionInfo); //每个新创建的VEH的Handler都优先执行这个
+VOID _cdecl SEH_MiddleAgent(PEXCEPTION_RECORD ExceptionRecord, LPVOID EstablisherFrame, PCONTEXT ContextRecord, LPVOID DispatcherContext); //每个新创建的SEH的Handler都优先执行这个
+VOID WINAPI Exception_VMEnter(); //异常处理完后都返回到这里
+
 extern VOID WINAPI VMEntry();
 
 VOID WINAPI APIInit() {
@@ -198,5 +204,51 @@ VOID WINAPI SEH_VMEnter() {
 		pop eax
 		push VMEntry
 		retn
+	}
+}
+
+
+//  以下是针对异常处理的新方法
+
+PVOID WINAPI Hook_AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HANDLER Handler) {
+
+}
+
+_declspec(naked)
+VOID _stdcall VEH_MiddleAgent(PEXCEPTION_POINTERS ExceptionInfo) {
+	_asm {
+		push ebp
+		mov ebp, esp
+	}
+
+
+
+	_asm {
+		mov esp,ebp
+		pop ebp
+		retn
+	}
+}
+
+_declspec(naked)
+VOID _cdecl SEH_MiddleAgent(PEXCEPTION_RECORD ExceptionRecord, LPVOID EstablisherFrame, PCONTEXT ContextRecord, LPVOID DispatcherContext) {
+	_asm {
+		push ebp
+		mov ebp, esp
+	}
+
+
+
+	_asm {
+		mov esp, ebp
+		pop ebp
+		retn
+	}
+}
+
+_declspec(naked)
+VOID WINAPI Exception_VMEnter() {
+	_asm {
+
 	}
 }
