@@ -287,6 +287,14 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		//HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
 		//return FALSE;
 	}
+	if (pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG].VirtualAddress != 0) {
+		//通过清零加载配置表以关闭SafeSEH功能
+		LPVOID lpLoadConfigMem = (LPVOID)((DWORD64)lpBuffer + RVAToFOA32(pNt, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG].VirtualAddress));
+		memset(lpLoadConfigMem, 0, pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG].Size);
+		pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG].VirtualAddress = 0;
+		pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG].Size = 0;
+		cout << "[+]已关闭SafeSEH保护。" << endl;
+	}
 	//关闭动态基址
 	if ((pNt->OptionalHeader.DllCharacteristics & IMAGE_DLLCHARACTERISTICS_NX_COMPAT) != 0) {
 		pNt->OptionalHeader.DllCharacteristics ^= IMAGE_DLLCHARACTERISTICS_NX_COMPAT;

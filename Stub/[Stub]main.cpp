@@ -193,6 +193,7 @@ PVOID CallBack_AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HAND
 	PVOID result = 0;
 	
 	if (!conX32Hook.SuspendHook()) { return 0; }
+
 	result = _AddVectoredExceptionHandler(First, Handler);
 	
 	if (!conX32Hook.ResumeHook()){ return 0; }
