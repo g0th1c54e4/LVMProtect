@@ -12,7 +12,6 @@ typedef struct _SHARE_INFO {
 	//壳程序的执行入口偏移
 	DWORD StubOriginEntryPointOffest;
 
-	DWORD dwExceptionResotreAreaVA; //异常还原域的VA地址
 	DWORD dwVMOpcodeAreaVA; //虚拟指令字节码域的VA地址
 	DWORD dwVMOpcodeAreaSize; //虚拟指令字节码域的大小
 	DWORD dwVMEngineCodeAreaVA; //VM引擎的VA地址

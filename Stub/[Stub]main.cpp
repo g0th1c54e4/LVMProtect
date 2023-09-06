@@ -10,6 +10,7 @@
 #pragma comment(linker, "/section:.text,RWE")
 
 #define SEH_EXCEPTION_STRUCTION_OFFSET 0x500
+#define SEH_OLD_BYTECODE_SAVE_FSOFFSET 0x1138 //此偏移来自TEB结构的glReserved1成员
 
 //异常处理中间代理
 LONG CALLBACK VEH_ExceptionHandler_MiddleAgent(PEXCEPTION_POINTERS ExceptionInfo);
@@ -103,9 +104,12 @@ LONG CALLBACK VEH_ExceptionHandler_MiddleAgent(PEXCEPTION_POINTERS ExceptionInfo
 		//BYTE bStackBackTrackBytes = *((BYTE*)&dwVMOpCode + 3);
 		BYTE bVMEIPBackTrackBytes = *((BYTE*)&dwVMOpCode + 2);
 		//保存原始字节码指针
-		BYTE* pbVMExceptionResotreArea = (BYTE*)share_info.dwExceptionResotreAreaVA;
-		*(DWORD*)(pbVMExceptionResotreArea + 0) = ExceptionInfo->ContextRecord->Edi - 4 - bVMEIPBackTrackBytes;
-		
+		DWORD dwOldByteCode = ExceptionInfo->ContextRecord->Edi - 4 - bVMEIPBackTrackBytes;
+		_asm {
+			mov eax, dwOldByteCode
+			mov dword ptr fs : [SEH_OLD_BYTECODE_SAVE_FSOFFSET] , eax
+		 }
+
 		DWORD pVMCONTEXT = ExceptionInfo->ContextRecord->Esi;
 		ExceptionInfo->ContextRecord->Eax = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EAX_OFFSET);
 		ExceptionInfo->ContextRecord->Ebx = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EBX_OFFSET);
@@ -147,8 +151,11 @@ EXCEPTION_DISPOSITION __cdecl SEH_ExceptionHandler_MiddleAgent(PEXCEPTION_RECORD
 		//BYTE bStackBackTrackBytes = *((BYTE*)&dwVMOpCode + 3);
 		BYTE bVMEIPBackTrackBytes = *((BYTE*)&dwVMOpCode + 2);
 		//保存原始字节码指针
-		BYTE* pbVMExceptionResotreArea = (BYTE*)share_info.dwExceptionResotreAreaVA;
-		*(DWORD*)(pbVMExceptionResotreArea + 0) = ContextRecord->Edi - 4 - bVMEIPBackTrackBytes;
+		DWORD dwOldByteCode = ContextRecord->Edi - 4 - bVMEIPBackTrackBytes;
+		_asm {
+			mov eax, dwOldByteCode
+			mov dword ptr fs : [SEH_OLD_BYTECODE_SAVE_FSOFFSET] , eax
+		}
 		
 		DWORD pVMCONTEXT = ContextRecord->Esi;
 		ContextRecord->Eax = *(DWORD*)(pVMCONTEXT + VM_CONTEXT_EAX_OFFSET);
@@ -177,12 +184,7 @@ VOID WINAPI ExceptionVMEnter() {
 		pop eax
 
 		//进入VMEntry
-		push dword ptr[share_info.dwExceptionResotreAreaVA]
-		push eax
-		mov eax, dword ptr[share_info.dwExceptionResotreAreaVA]
-		mov eax, dword ptr[eax]
-		mov dword ptr[esp + 4], eax
-		pop eax
+		push dword ptr fs:[SEH_OLD_BYTECODE_SAVE_FSOFFSET]
 		push VMEntry
 		retn
 	}
