@@ -42,6 +42,12 @@ typedef PVOID (WINAPI* ADDVECTOREDEXCEPTIONHANDLER)(
 typedef ULONG (WINAPI * REMOVEVECTOREDEXCEPTIONHANDLER)(
 	PVOID Handle
 );
+typedef BOOL (WINAPI* VIRTUALPROTECT)(
+	LPVOID lpAddress,
+	SIZE_T dwSize,
+	DWORD  flNewProtect,
+	PDWORD lpflOldProtect
+);
 //--------------------------------------------------------------------------
 GETPROCADDRESS _GetProcAddress;
 LOADLIBRARYA _LoadLibraryA;
@@ -60,6 +66,7 @@ EXITTHREAD _ExitThread;
 GETMODULEHANDLEEXW _GetModuleHandleExW;
 ADDVECTOREDEXCEPTIONHANDLER _AddVectoredExceptionHandler;
 REMOVEVECTOREDEXCEPTIONHANDLER _RemoveVectoredExceptionHandler;
+VIRTUALPROTECT _VirtualProtect;
 //--------------------------------------------------------------------------
 
 #endif

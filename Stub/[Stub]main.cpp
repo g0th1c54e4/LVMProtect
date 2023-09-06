@@ -3,6 +3,7 @@
 #include "[Stub]APIInit.h"
 #include "[Stub]basic_define.h"
 #include "[Stub]main.h"
+#include "[Stub]x32Hook.h"
 
 #pragma comment(linker, "/merge:.data=.text")
 #pragma comment(linker, "/merge:.rdata=.text")
@@ -14,6 +15,9 @@
 LONG CALLBACK VEH_ExceptionHandler_MiddleAgent(PEXCEPTION_POINTERS ExceptionInfo);
 EXCEPTION_DISPOSITION __cdecl SEH_ExceptionHandler_MiddleAgent(PEXCEPTION_RECORD ExceptionRecord, LPVOID EstablisherFrame, PCONTEXT ContextRecord, LPVOID DispatcherContext);
 VOID WINAPI ExceptionVMEnter();
+
+x32hook conX32Hook;
+PVOID CallBack_AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HANDLER Handler);
 
 extern VOID WINAPI VMEntry();
 
@@ -57,6 +61,7 @@ VOID WINAPI APIInit() {
 	_GetModuleHandleExW = (GETMODULEHANDLEEXW)_GetProcAddress((HANDLE)dwKernel32Base, ("GetModuleHandleExW"));
 	_AddVectoredExceptionHandler = (ADDVECTOREDEXCEPTIONHANDLER)_GetProcAddress((HANDLE)dwKernel32Base, ("AddVectoredExceptionHandler"));
 	_RemoveVectoredExceptionHandler = (REMOVEVECTOREDEXCEPTIONHANDLER)_GetProcAddress((HANDLE)dwKernel32Base, ("RemoveVectoredExceptionHandler"));
+	_VirtualProtect = (VIRTUALPROTECT)_GetProcAddress((HANDLE)dwKernel32Base, ("VirtualProtect"));
 }
 
 #ifndef _WIN64
@@ -77,8 +82,9 @@ VOID WINAPI Call_Entry() {
 		//无法获取句柄
 		return;
 	}
-	_AddVectoredExceptionHandler(1, (PVECTORED_EXCEPTION_HANDLER)VEH_ExceptionHandler_MiddleAgent);
+	_AddVectoredExceptionHandler(TRUE, (PVECTORED_EXCEPTION_HANDLER)VEH_ExceptionHandler_MiddleAgent);
 	_DisableThreadLibraryCalls(g_hCurrentModuleHandle);
+	conX32Hook.InstallHook(_AddVectoredExceptionHandler, CallBack_AddVectoredExceptionHandler);
 	//TODO：在此处随意编写你的壳代码-------------------------------
 	
 	_MessageBoxW(NULL, L"Welcome to LVMProtect.", L"LVMProtect:", MB_OK);
@@ -180,4 +186,15 @@ VOID WINAPI ExceptionVMEnter() {
 		push VMEntry
 		retn
 	}
+}
+
+PVOID CallBack_AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HANDLER Handler) {
+	First = FALSE;
+	PVOID result = 0;
+	
+	if (!conX32Hook.SuspendHook()) { return 0; }
+	result = _AddVectoredExceptionHandler(First, Handler);
+	
+	if (!conX32Hook.ResumeHook()){ return 0; }
+	return result;
 }
