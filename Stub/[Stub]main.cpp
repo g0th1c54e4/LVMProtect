@@ -10,7 +10,7 @@
 #pragma comment(linker, "/section:.text,RWE")
 
 #define SEH_EXCEPTION_STRUCTION_OFFSET 0x500
-#define SEH_OLD_BYTECODE_SAVE_FSOFFSET 0x1138 //此偏移来自TEB结构的glReserved1成员
+#define OLD_BYTECODE_SAVE_FSOFFSET 0x80 //此偏移来自TEB结构的User32Reserved成员
 
 //异常处理中间代理
 LONG CALLBACK VEH_ExceptionHandler_MiddleAgent(PEXCEPTION_POINTERS ExceptionInfo);
@@ -107,7 +107,7 @@ LONG CALLBACK VEH_ExceptionHandler_MiddleAgent(PEXCEPTION_POINTERS ExceptionInfo
 		DWORD dwOldByteCode = ExceptionInfo->ContextRecord->Edi - 4 - bVMEIPBackTrackBytes;
 		_asm {
 			mov eax, dwOldByteCode
-			mov dword ptr fs : [SEH_OLD_BYTECODE_SAVE_FSOFFSET] , eax
+			mov dword ptr fs : [OLD_BYTECODE_SAVE_FSOFFSET] , eax
 		 }
 
 		DWORD pVMCONTEXT = ExceptionInfo->ContextRecord->Esi;
@@ -154,7 +154,7 @@ EXCEPTION_DISPOSITION __cdecl SEH_ExceptionHandler_MiddleAgent(PEXCEPTION_RECORD
 		DWORD dwOldByteCode = ContextRecord->Edi - 4 - bVMEIPBackTrackBytes;
 		_asm {
 			mov eax, dwOldByteCode
-			mov dword ptr fs : [SEH_OLD_BYTECODE_SAVE_FSOFFSET] , eax
+			mov dword ptr fs : [OLD_BYTECODE_SAVE_FSOFFSET] , eax
 		}
 		
 		DWORD pVMCONTEXT = ContextRecord->Esi;
@@ -184,7 +184,7 @@ VOID WINAPI ExceptionVMEnter() {
 		pop eax
 
 		//进入VMEntry
-		push dword ptr fs:[SEH_OLD_BYTECODE_SAVE_FSOFFSET]
+		push dword ptr fs:[OLD_BYTECODE_SAVE_FSOFFSET]
 		push VMEntry
 		retn
 	}

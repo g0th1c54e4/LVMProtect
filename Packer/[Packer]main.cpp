@@ -194,7 +194,7 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 	}//------------------------------------------
 
 	cout << "[#]加壳操作即将开始......" << endl;
-	//Sleep(3000);//延时3秒给用户看下信息
+	Sleep(1500);//延时1.5秒给用户看下信息
 
 	if (bFileType == TRUE) {
 		//开始进行64位程序的加壳操作
@@ -303,48 +303,30 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		pNt->OptionalHeader.DllCharacteristics ^= IMAGE_DLLCHARACTERISTICS_DYNAMIC_BASE;
 		cout << "[+]已关闭动态基址。" << endl;
 	}
-	PIMAGE_SECTION_HEADER pSection = IMAGE_FIRST_SECTION32(pNt);
-	memset(&pSection[pNt->FileHeader.NumberOfSections + 1], 0, sizeof(IMAGE_SECTION_HEADER));
-	PIMAGE_SECTION_HEADER pNewSec = &pSection[pNt->FileHeader.NumberOfSections];
-	PIMAGE_SECTION_HEADER pLastSec = &pSection[pNt->FileHeader.NumberOfSections - 1];
-
-	IMAGE_SECTION_HEADER newSec = { 0 };
-	//BYTE pSecName[8] = { 0 };
-	BYTE pSecName[8] = ".lvmp0";
-	cout << "[*]请输入你的区块名(限定最多8个字节)(例如\".LVMP\"): .lvmp0";
-	//cin >> pSecName;
-
-	cout << "[+]当前壳的区块名已设置为: " << pSecName << endl;
-	RtlCopyMemory(&newSec.Name, pSecName, sizeof(pSecName));
-
-	newSec.Characteristics = IMAGE_SCN_CNT_CODE | IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE | IMAGE_SCN_CNT_INITIALIZED_DATA;
-	cout << "[+]新区块的Characteristics: 0x" << newSec.Characteristics << endl;
-	newSec.VirtualAddress = AlignSection(pNt, pLastSec->VirtualAddress + pLastSec->Misc.VirtualSize);
-	cout << "[+]新区块的VirtualAddress: 0x" << newSec.VirtualAddress << endl;
-	newSec.Misc.VirtualSize = NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize;
-	//警告:这里不知道是否要省略dwFileZeroMemorySizeForExceptionRestoreArea
-	cout << "[+]新区块的Misc.VirtualSize: 0x" << newSec.Misc.VirtualSize << endl;
-	newSec.PointerToRawData = AlignFile(pNt, pLastSec->PointerToRawData + pLastSec->SizeOfRawData);
-	cout << "[+]新区块的PointerToRawData: 0x" << newSec.PointerToRawData << endl;
-	newSec.SizeOfRawData = AlignFile(pNt, NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize);
-	cout << "[+]新区块的SizeOfRawData: 0x" << newSec.SizeOfRawData << endl;
-	RtlCopyMemory(pNewSec, &newSec, sizeof(IMAGE_SECTION_HEADER));
+	IMAGE_SECTION_HEADER newSec_VMEngine = { 0 };
+	BYTE pVMEngineSecName[8] = ".lvmp0";
+	if (AddNewSection32(pNt, lpBuffer, FALSE, pVMEngineSecName, NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize, &newSec_VMEngine) == FALSE) {
+		return FALSE;
+	}
+	//IMAGE_SECTION_HEADER newSec_VMOpcode = { 0 };
+	//BYTE pVMOpcodeSecName[8] = ".lvmp1";
+	//if (AddNewSection32(pNt, lpBuffer, FALSE, pVMOpcodeSecName, g_dwAllVMBlockSize, &newSec_VMOpcode) == FALSE) {
+	//	return FALSE;
+	//}
 
 	SHARE_INFO stub = { 0 };
 	stub.OriginEntryPoint32 = pNt->OptionalHeader.ImageBase + pNt->OptionalHeader.AddressOfEntryPoint;
 	stub.StubOriginEntryPointOffest = g_dwStubOriginEntryPointOffest32;
-	stub.dwVMOpcodeAreaVA = pNt->OptionalHeader.ImageBase + pNewSec->VirtualAddress + NewSectionSize + dwFillZeroMemorySize;
+	stub.dwVMOpcodeAreaVA = pNt->OptionalHeader.ImageBase + newSec_VMEngine.VirtualAddress + NewSectionSize + dwFillZeroMemorySize;
 	stub.dwVMOpcodeAreaSize = g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock;
-	stub.dwVMEngineCodeAreaVA = pNt->OptionalHeader.ImageBase + pNewSec->VirtualAddress;
+	stub.dwVMEngineCodeAreaVA = pNt->OptionalHeader.ImageBase + newSec_VMEngine.VirtualAddress;
 	stub.dwVMEngineCodeAreaSize = NewSectionSize + dwFillZeroMemorySize;
 	RtlCopyMemory((LPVOID)GetExportFunctionAddress32(pNtStub, lpStubBuffer, SHARE_INFO_NAME, NULL), &stub, sizeof(SHARE_INFO));
 
-	pNt->FileHeader.NumberOfSections++;
-	cout << "[+]当前区块数为: 0x" << pNt->FileHeader.NumberOfSections << endl;
-	pNt->OptionalHeader.SizeOfImage = pNewSec->VirtualAddress + AlignSection(pNt, pNewSec->SizeOfRawData);
+	pNt->OptionalHeader.SizeOfImage = newSec_VMEngine.VirtualAddress + AlignSection(pNt, newSec_VMEngine.SizeOfRawData);
 	cout << "[+]SizeOfImage已修改为: 0x" << pNt->OptionalHeader.SizeOfImage << endl;
 	if (pSecReloc != 0) {
-		RepairReloc32(pNtStub, lpStubBuffer, pSecText->VirtualAddress, pNt->OptionalHeader.ImageBase, pNewSec->VirtualAddress, pSecText);
+		RepairReloc32(pNtStub, lpStubBuffer, pSecText->VirtualAddress, pNt->OptionalHeader.ImageBase, newSec_VMEngine.VirtualAddress, pSecText);
 		cout << "[+]已完成重定位修复。" << endl;
 	}
 
@@ -352,12 +334,12 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		//处理VMBlock ----------------------------------------------------------------------
 		cout << endl << "###########################################" << endl;
 		cout << "[+]开始处理VM代码。" << endl << endl;
-		DWORD64 lpVMBlockAreaBuffer = (DWORD64)lpBuffer + pNewSec->PointerToRawData + NewSectionSize + dwFillZeroMemorySize;//VMBlock在的拓展区块的地址
-		DWORD dwVMBlockAreaBufferRVA = pNewSec->VirtualAddress + NewSectionSize + dwFillZeroMemorySize;
+		DWORD64 lpVMBlockAreaBuffer = (DWORD64)lpBuffer + newSec_VMEngine.PointerToRawData + NewSectionSize + dwFillZeroMemorySize;//VMBlock在的拓展区块的地址
+		DWORD dwVMBlockAreaBufferRVA = newSec_VMEngine.VirtualAddress + NewSectionSize + dwFillZeroMemorySize;
 		memset((LPVOID)lpVMBlockAreaBuffer, 0xFF, g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock);
 		DWORD dwVMStartFuncAddr = 0;
 		GetExportFunctionAddress32(pNtStub, (LPVOID)lpStubBuffer, "VMEntry", &dwVMStartFuncAddr);
-		dwVMStartFuncAddr = dwVMStartFuncAddr - pSecText->VirtualAddress + pNewSec->VirtualAddress + pNt->OptionalHeader.ImageBase;
+		dwVMStartFuncAddr = dwVMStartFuncAddr - pSecText->VirtualAddress + newSec_VMEngine.VirtualAddress + pNt->OptionalHeader.ImageBase;
 		//SetVMBlock32((DWORD64)lpBuffer, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)dwFileSize, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA);
 		PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
 		DWORD dwVMBlockNum = 0;
@@ -381,9 +363,9 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	RemoveStubExportTable32(pNtStub, lpStubBuffer);
 	RemoveStubDebugTable32(pNtStub, lpStubBuffer);
 	cout << "[+]已移除残留的导出表及调试表的信息。" << endl;
-	RtlCopyMemory((LPVOID)((DWORD64)lpBuffer + pNewSec->PointerToRawData), (LPVOID)((DWORD64)lpStubBuffer + RVAToFOA32(pNtStub, (DWORD)pSecText->VirtualAddress)), NewSectionSize);
+	RtlCopyMemory((LPVOID)((DWORD64)lpBuffer + newSec_VMEngine.PointerToRawData), (LPVOID)((DWORD64)lpStubBuffer + RVAToFOA32(pNtStub, (DWORD)pSecText->VirtualAddress)), NewSectionSize);
 
-	pNt->OptionalHeader.AddressOfEntryPoint = pNewSec->VirtualAddress + stub.StubOriginEntryPointOffest;
+	pNt->OptionalHeader.AddressOfEntryPoint = newSec_VMEngine.VirtualAddress + stub.StubOriginEntryPointOffest;
 	cout << "[+]新的程序入口点为: 0x" << pNt->OptionalHeader.AddressOfEntryPoint << endl;
 
 	dwFileSize = dwFileSize + NewSectionSize + dwFillZeroMemorySize + g_dwAllVMBlockSize + dwFileZeroMemorySizeForVMBlock;
@@ -536,5 +518,36 @@ BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	}
 	HeapFree(GetProcessHeap(), NULL, lpBuffer);
 	HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
+	return TRUE;
+}
+
+BOOL WINAPI AddNewSection32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, BOOL bFileType, BYTE* pSecName, DWORD dwSecSize, PIMAGE_SECTION_HEADER pSecRetn) {
+	cout << "[+]添加新区块: [" << pSecName << "]" << endl;
+	if (CheckSectionTableSpace(lpBuffer, 1, bFileType) == FALSE){
+		return FALSE;
+	}
+	PIMAGE_SECTION_HEADER pSection = IMAGE_FIRST_SECTION32(pNt);
+	memset(&pSection[pNt->FileHeader.NumberOfSections + 1], 0, sizeof(IMAGE_SECTION_HEADER));
+	PIMAGE_SECTION_HEADER pNewSec = &pSection[pNt->FileHeader.NumberOfSections];
+	PIMAGE_SECTION_HEADER pLastSec = &pSection[pNt->FileHeader.NumberOfSections - 1];
+
+	IMAGE_SECTION_HEADER newSec = { 0 };
+	RtlCopyMemory(&newSec.Name, pSecName, sizeof(pSecName));
+	newSec.Characteristics = IMAGE_SCN_CNT_CODE | IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE | IMAGE_SCN_CNT_INITIALIZED_DATA;
+	cout << "[+]区块 [" << pSecName << "] Characteristics: 0x" << newSec.Characteristics << endl;
+	newSec.VirtualAddress = AlignSection(pNt, pLastSec->VirtualAddress + pLastSec->Misc.VirtualSize);
+	cout << "[+]区块 [" << pSecName << "] VirtualAddress: 0x" << newSec.VirtualAddress << endl;
+	newSec.Misc.VirtualSize = dwSecSize;
+	cout << "[+]区块 [" << pSecName << "] Misc.VirtualSize: 0x" << newSec.Misc.VirtualSize << endl;
+	newSec.PointerToRawData = AlignFile(pNt, pLastSec->PointerToRawData + pLastSec->SizeOfRawData);
+	cout << "[+]区块 [" << pSecName << "] PointerToRawData: 0x" << newSec.PointerToRawData << endl;
+	newSec.SizeOfRawData = AlignFile(pNt, dwSecSize);
+	cout << "[+]区块 [" << pSecName << "] SizeOfRawData: 0x" << newSec.SizeOfRawData << endl;
+	RtlCopyMemory(pNewSec, &newSec, sizeof(IMAGE_SECTION_HEADER));
+	pNt->FileHeader.NumberOfSections++;
+	cout << "[+]区块 [" << pSecName << "] 区块添加完毕! 当前区块数有 " << dec << pNt->FileHeader.NumberOfSections << " 个。" << hex << endl;
+	
+	RtlCopyMemory(pSecRetn, &newSec, sizeof(IMAGE_SECTION_HEADER));
+
 	return TRUE;
 }

@@ -21,5 +21,6 @@ BOOL WINAPI Load64StubFile(WCHAR* szStubFilePath, HANDLE* hFile);
 BOOL WINAPI PrePacker(LPCSTR lpFilePath);//‘§º”ø«¥¶¿Ì
 BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
 BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignValue, LPCSTR lpFilePath);
+BOOL WINAPI AddNewSection32(PIMAGE_NT_HEADERS32 pNt, LPVOID lpBuffer, BOOL bFileType, BYTE* pSecName, DWORD dwSecSize, PIMAGE_SECTION_HEADER pSecRetn);
 
 #endif
