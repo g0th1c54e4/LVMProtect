@@ -162,6 +162,11 @@ VOID WINAPI LVMProtect_PreAnalysis_SDKFunction(DWORD64 qwSectionStartAddress, DW
 			DWORD dwRetnCodeLen = 0;
 			DWORD64 qwFuncTailAddr = FindSDKFunctionTail((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType, dwRetnCodeLen);
 			if (qwFuncTailAddr == 0) { return; }
+			//if (((qwFuncTailAddr + dwRetnCodeLen) - qwFuncHeadAddr) < MIN_ORIGINCODE_SIZE_CONDITION) {
+			//	//虚拟化长度不够
+			//  //SDK方式还需要清空VM标志
+			//	continue;
+			//}
 			DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 			DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 
@@ -243,6 +248,11 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 			DWORD dwRetnCodeLen = 0;
 			DWORD64 qwFuncTailAddr = FindSDKFunctionTail((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType, dwRetnCodeLen);
 			if (qwFuncTailAddr == 0) { return; }
+			//if (((qwFuncTailAddr + dwRetnCodeLen) - qwFuncHeadAddr) < MIN_ORIGINCODE_SIZE_CONDITION) {
+			//	//虚拟化长度不够
+			//  //SDK方式还需要清空VM标志
+			//	continue;
+			//}
 			DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 			DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 
@@ -359,6 +369,11 @@ VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DW
 		DWORD dwRetnCodeLen = 0;
 		DWORD64 qwFuncTailAddr = FindFunctionTailNew(qwFuncHeadAddr, qwEndAddress, bFileType, dwRetnCodeLen);
 		if (qwFuncTailAddr == 0) { return; }
+		if (((qwFuncTailAddr + dwRetnCodeLen) - qwFuncHeadAddr) < MIN_ORIGINCODE_SIZE_CONDITION) {
+			//虚拟化长度不够
+			address = (BYTE*)(qwFuncTailAddr + dwRetnCodeLen);
+			continue;
+		}
 		DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		dwVMBlockSize = 0;
@@ -434,6 +449,11 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 		DWORD dwRetnCodeLen = 0;
 		DWORD64 qwFuncTailAddr = FindFunctionTailNew(qwFuncHeadAddr, qwEndAddress, bFileType, dwRetnCodeLen);
 		if (qwFuncTailAddr == 0) { return; }
+		if (((qwFuncTailAddr + dwRetnCodeLen) - qwFuncHeadAddr) < MIN_ORIGINCODE_SIZE_CONDITION) {
+			//虚拟化长度不够
+			address = (BYTE*)(qwFuncTailAddr + dwRetnCodeLen);
+			continue;
+		}
 		DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		dwVMBlockCodeWriteOffset = 0;
@@ -511,10 +531,10 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 				}
 
 				dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-				cout << "| 0x" << conDisasm.VirtualAddr << " | ";
-				cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-				cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
-				cout << conDisasm.CompleteInstr << endl;
+				//cout << "| 0x" << conDisasm.VirtualAddr << " | ";
+				//cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
+				//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+				//cout << conDisasm.CompleteInstr << endl;
 
 				conDisasm.EIP = conDisasm.EIP + len;
 				conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;

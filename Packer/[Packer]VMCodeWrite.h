@@ -19,6 +19,10 @@ extern "C" {
 #define OP32 32
 #define OP16 16
 #define OP8 8
+
+//VM虚拟化指令长度最低要求
+#define MIN_ORIGINCODE_SIZE_CONDITION 12U // push/push/ret方式
+
 // LVMProtect标志
 #define LVMPROTECT_BEGIN_SIGNATURE "\xEB\x11\x4C\x56\x4D\x50\x72\x6F\x74\x65\x63\x74\x20\x42\x65\x67\x69\x6E\x00"
 #define LVMPROTECT_BEGIN_SIGNATURE_SIZE 0x13
