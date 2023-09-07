@@ -261,6 +261,24 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 			dwEchoVMBlockNum += 1;
 			cout << " 发现第" << dec << dwEchoVMBlockNum << hex << "块VMBlock" << endl;
 			cout << " 函数头位置: 0x" << dwFuncHeadAddrVA << "    函数尾位置: 0x" << dwFuncTailAddrVA << endl;
+			
+			DWORD dwVirtualScopeTableAddr = 0;
+			DWORD64 qwScopeTableAddr = 0;
+			DWORD64 qwExceptionHandlerAddr = 0;
+			if (IsSehFunction(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
+				cout << "[#]发现VC-SEH3异常处理特征" << endl;
+				//解析ScopeTable数组,并发现位于函数内部的Handler
+				qwScopeTableAddr = RVAToFOA32(pNt, dwVirtualScopeTableAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
+				DWORD* pdwScopeTable = (DWORD*)qwScopeTableAddr;
+				for (UINT i = 0; i < 25 * sizeof(DWORD); i++) { //默认检测25条DWORD
+					if ((pdwScopeTable[i] >= dwFuncHeadAddrVA) && (pdwScopeTable[i] <= dwFuncTailAddrVA)) {
+						cout << "[#][VC-SEH3] Function: 0x" << pdwScopeTable[i] << endl;
+						qwExceptionHandlerAddr = RVAToFOA32(pNt, pdwScopeTable[i] - pNt->OptionalHeader.ImageBase) + lpBuffer;
+
+					}
+				}
+			}
+			
 			cout << "_________________________________________________________________________" << endl;
 
 			conDisasm.EIP = qwFuncHeadAddr;
@@ -332,10 +350,10 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 					}
 
 					dwVMBlockCodeWriteOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen;
-					//cout << "| 0x" << conDisasm.VirtualAddr << " | ";
-					//cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
-					//cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
-					//cout << conDisasm.CompleteInstr << endl;
+					cout << "| 0x" << conDisasm.VirtualAddr << " | ";
+					cout << "VirtualSize: 0x" << dwVMOpcodeLen + dwVMSpecialOpcodeLen + dwVMUnknownOpcodeLen << " Bytes" << "       ";
+					cout << "字节码位置: 0x" << dwVMBlockCodeVirtualAddr << "          ";
+					cout << conDisasm.CompleteInstr << endl;
 
 
 					conDisasm.EIP = conDisasm.EIP + len;

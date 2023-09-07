@@ -297,3 +297,132 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 
 	return qwReturnValue;
 }
+
+BOOL WINAPI IsSehFunction(DWORD64 qwFuncHeadAddress, DWORD64 qwFuncTailAddress, DWORD dwVirtualFuncHeadAddress, DWORD dwVirtualFuncTailAddress, BOOL bFileType, DWORD* pdwScopeTableAddr) {
+	DISASM conDisasm = { 0 };
+	conDisasm.EIP = qwFuncHeadAddress;
+	conDisasm.VirtualAddr = dwVirtualFuncHeadAddress;
+	conDisasm.Archi = !bFileType;
+	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
+	DWORD64 qwCurrentEIP = 0;
+	DWORD64 qwCurrentVirtualAddr = 0;
+	BOOL bRet = FALSE;
+
+	INT len_main = 0, Error = 0, len = 0;
+	while ((conDisasm.EIP <= qwFuncTailAddress) && (!Error)) {
+		*pdwScopeTableAddr = 0;
+		qwCurrentEIP = conDisasm.EIP;
+		qwCurrentVirtualAddr = conDisasm.VirtualAddr;
+		len_main = Disasm((LPDISASM)&conDisasm);
+		if (len_main != UNKNOWN_OPCODE) {
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+			len = len_main;
+			if (strcmp(conDisasm.Instruction.Mnemonic, "push") == 0) {
+				if ((conDisasm.Operand2.OpSize != 8) || (conDisasm.Operand2.OpType != ABSOLUTE_ + CONSTANT_TYPE)) {
+					conDisasm.EIP = qwCurrentEIP;
+					conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+					conDisasm.EIP += len_main;
+					conDisasm.VirtualAddr += len_main;
+					continue;
+				}
+			}
+			else {
+				conDisasm.EIP = qwCurrentEIP;
+				conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+				conDisasm.EIP += len_main;
+				conDisasm.VirtualAddr += len_main;
+				continue;
+			}
+			conDisasm.EIP += len;
+			conDisasm.VirtualAddr += len;
+			len = Disasm((LPDISASM)&conDisasm);
+			if (strcmp(conDisasm.Instruction.Mnemonic, "push") == 0) { //ScopeTable
+				if ((conDisasm.Operand2.OpSize != 32) || (conDisasm.Operand2.OpType != ABSOLUTE_ + CONSTANT_TYPE)) {
+					conDisasm.EIP = qwCurrentEIP;
+					conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+					conDisasm.EIP += len_main;
+					conDisasm.VirtualAddr += len_main;
+					continue;
+				}
+			}
+			else {
+				conDisasm.EIP = qwCurrentEIP;
+				conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+				conDisasm.EIP += len_main;
+				conDisasm.VirtualAddr += len_main;
+				continue;
+			}
+			*pdwScopeTableAddr = (DWORD)conDisasm.Instruction.Immediat;
+			conDisasm.EIP += len;
+			conDisasm.VirtualAddr += len;
+			len = Disasm((LPDISASM)&conDisasm);
+			if (strcmp(conDisasm.Instruction.Mnemonic, "push") == 0) {
+				if ((conDisasm.Operand2.OpSize != 32) || (conDisasm.Operand2.OpType != ABSOLUTE_ + CONSTANT_TYPE)) {
+					conDisasm.EIP = qwCurrentEIP;
+					conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+					conDisasm.EIP += len_main;
+					conDisasm.VirtualAddr += len_main;
+					continue;
+				}
+			}
+			else {
+				conDisasm.EIP = qwCurrentEIP;
+				conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+				conDisasm.EIP += len_main;
+				conDisasm.VirtualAddr += len_main;
+				continue;
+			}
+			conDisasm.EIP += len;
+			conDisasm.VirtualAddr += len;
+			len = Disasm((LPDISASM)&conDisasm);
+			if (strcmp(conDisasm.Instruction.Mnemonic, "mov") == 0) {
+				if ((conDisasm.Operand2.OpSize != 32) || (conDisasm.Operand2.SegmentReg != FSReg) || (conDisasm.Operand2.OpType != MEMORY_TYPE) || (conDisasm.Operand2.Memory.Displacement != 0) || (conDisasm.Operand1.OpType != REGISTER_TYPE)) {
+					conDisasm.EIP = qwCurrentEIP;
+					conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+					conDisasm.EIP += len_main;
+					conDisasm.VirtualAddr += len_main;
+					continue;
+				}
+			}
+			else {
+				conDisasm.EIP = qwCurrentEIP;
+				conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+				conDisasm.EIP += len_main;
+				conDisasm.VirtualAddr += len_main;
+				continue;
+			}
+			//走到这里说明已符合VC-SEH特征
+			
+			bRet = TRUE;
+			break;
+		}
+		else {
+			Error = 1;
+		}
+		conDisasm.EIP = qwCurrentEIP;
+		conDisasm.VirtualAddr = qwCurrentVirtualAddr;
+		conDisasm.EIP += len_main;
+		conDisasm.VirtualAddr += len_main;
+	}
+	return bRet;
+}
