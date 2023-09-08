@@ -3,6 +3,7 @@
 
 #include <Windows.h>
 #include "../VMInstructionSet.h"
+#include <vector>
 
 //------------BeaEngine引擎--Load------------
 #define BEA_ENGINE_STATIC
@@ -87,4 +88,7 @@ DWORD WINAPI FillVMOpcode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, 
 
 //获取操作数大小对应的字节数(0x04,0x02,0x01)
 BYTE WINAPI GetOpSizeBytes(OPTYPE* pOpType);
+
+//专门处理VC-SEH3异常处理函数的虚拟化处理器。
+DWORD WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD* pdwVMBlockCodeIndex,DWORD64 lpBuffer);
 #endif

@@ -273,7 +273,8 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 				for (UINT i = 0; i < 25 * sizeof(DWORD); i++) { //默认检测25条DWORD
 					if ((pdwScopeTable[i] >= dwFuncHeadAddrVA) && (pdwScopeTable[i] <= dwFuncTailAddrVA)) {
 						cout << "[#][VC-SEH3] Function: 0x" << pdwScopeTable[i] << endl;
-						qwExceptionHandlerAddr = RVAToFOA32(pNt, pdwScopeTable[i] - pNt->OptionalHeader.ImageBase) + lpBuffer;
+						qwExceptionHandlerAddr = (DWORD64)RVAToFOA32(pNt, pdwScopeTable[i] - pNt->OptionalHeader.ImageBase) + lpBuffer;
+						//通过i的取模运算来判断是Filter还是Handler(不一定:Filter是retn结尾,Handler是jmp结尾)
 
 					}
 				}
@@ -294,9 +295,6 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 						memset((LPVOID)qwFuncHeadAddr, 0x90, dwOriginBlockSize);
 
 						//2.构建VMStart引导代码并写入
-						//		push 字节码起始位置
-						//		push VMEntry
-						//		retn
 						BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
 						*(DWORD*)(code_VMEntryStub + 0x1) = pNt->OptionalHeader.ImageBase + dwVMBlockAreaBufferRVA + dwVMBlockCodeIndex; //字节码起始位置
 						*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddress; //VMEntry入口地址
@@ -392,6 +390,8 @@ VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DW
 			address = (BYTE*)(qwFuncTailAddr + dwRetnCodeLen);
 			continue;
 		}
+
+
 		DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		dwVMBlockSize = 0;
@@ -474,6 +474,7 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 		}
 		DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
+
 		dwVMBlockCodeWriteOffset = 0;
 		dwSubSignSize = 0;
 		dwEchoVMBlockNum += 1;
@@ -481,9 +482,22 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 		cout << " 函数头位置: 0x" << dwFuncHeadAddrVA << "    ";
 		cout << "字节码位置: 0x" << pNt->OptionalHeader.ImageBase + dwVMBlockAreaBufferRVA + dwVMBlockCodeIndex << "    ";
 		cout << "函数尾位置: 0x" << dwFuncTailAddrVA << endl;
+
+		// 处理VC-SEH3异常
+		DWORD dwVirtualScopeTableAddr = 0;
+		DWORD64 qwScopeTableAddr = 0;
+		if (IsSehFunction(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
+			cout << "[#]发现VC-SEH3异常处理特征!" << endl;
+			//解析ScopeTable数组,并发现位于函数内部的Handler
+			qwScopeTableAddr = (DWORD64)RVAToFOA32(pNt, dwVirtualScopeTableAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
+			std::vector<DWORD64> JmpFuncAddressArray;
+			GetSehFunctionJmpAddr(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &JmpFuncAddressArray);
+			VMOpcodeProcessor_VCSEH3(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, &dwVMBlockCodeIndex, lpBuffer);
+			cout << "[#]VC-SEH3异常处理VM虚拟化完成。" << endl;
+		}
+
 		cout << "_________________________________________________________________________" << endl;
 		conDisasm.EIP = qwFuncHeadAddr;
-		//conDisasm.VirtualAddr = (DWORD64)FOAToRVA32(pNt, (DWORD)(qwFuncHeadAddr - (DWORD64)lpBuffer)) + (DWORD64)pNt->OptionalHeader.ImageBase;
 		conDisasm.VirtualAddr = (DWORD64)dwFuncHeadAddrVA;
 		INT len = 0, Error = 0;
 		while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
@@ -496,9 +510,6 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 					memset((LPVOID)qwFuncHeadAddr, 0x90, dwOriginBlockSize);
 
 					//2.构建VMStart引导代码并写入
-					//		push 字节码起始位置
-					//		push VMEntry
-					//		retn
 					BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
 					*(DWORD*)(code_VMEntryStub + 0x1) = pNt->OptionalHeader.ImageBase + dwVMBlockAreaBufferRVA + dwVMBlockCodeIndex; //字节码起始位置
 					*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddress; //VMEntry入口地址
