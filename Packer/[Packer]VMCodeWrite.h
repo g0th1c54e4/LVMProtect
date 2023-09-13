@@ -89,6 +89,27 @@ DWORD WINAPI FillVMOpcode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, 
 //获取操作数大小对应的字节数(0x04,0x02,0x01)
 BYTE WINAPI GetOpSizeBytes(OPTYPE* pOpType);
 
+
+typedef struct _FillBackVCSeh3VMCodeInfo {
+	DWORD64 qwTargetCheckEIP;
+	DWORD* pdwFillVMCodeAddr;//对应字节码的VA
+}FillBackVCSeh3VMCodeInfo;
+
+typedef struct _ScopeFunc {
+	DWORD dwFuncAddr;
+	DWORD* pdwScopeFuncAddr;
+}ScopeFunc;
+
 //专门处理VC-SEH3异常处理函数的虚拟化处理器。
-DWORD WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD* pdwVMBlockCodeIndex,DWORD64 lpBuffer);
+
+VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, PDWORD& pdwVMBlockCodeIndex, DWORD64 lpBuffer, std::vector<FillBackVCSeh3VMCodeInfo>* fillBackVCSeh3Array, PBYTE& lpVCSeh3VMBlockAreaBuffer);
+DWORD WINAPI VMOpcodeProcessor_VCSEH3_Pre(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD* pdwVMBlockCodeIndex,DWORD64 lpBuffer);
+
+//专门处理VC-SEH3异常处理函数的单个流程的虚拟化处理。(搭配VMOpcodeProcessor_VCSEH3)
+//IsFilterOrHandler:TRUE  ==>  Filter
+//IsFilterOrHandler:FALSE  ==>  Handler
+VOID WINAPI SingleVMOpcodeWrite(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, PDWORD& pdwVMBlockCodeIndex, DWORD64 lpBuffer, BOOL IsFilterOrHandler, std::vector<FillBackVCSeh3VMCodeInfo>* fillBackVCSeh3Array, DWORD* pdwScopeTableFuncAddr, PBYTE& lpVCSeh3VMBlockAreaBuffer);
+DWORD WINAPI SingleVMOpcodePreAnalysis(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD* pdwVMBlockCodeIndex, DWORD64 lpBuffer, BOOL IsFilterOrHandler);
+
+
 #endif
