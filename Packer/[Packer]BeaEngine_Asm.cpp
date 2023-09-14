@@ -255,13 +255,7 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 				}
 			}
 
-			if (strcmp(conDisasm.Instruction.Mnemonic, "nop") == 0) { //NOP
-				dwRetnCodeLen = 1;
-				qwReturnValue = conDisasm.EIP;
-				break;
-			}
-
-			if ((memcmp((LPVOID)conDisasm.EIP, "\xCC\xCC", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x00\x00", 2) == 0)) {
+			if ((memcmp((LPVOID)conDisasm.EIP, "\xCC\xCC", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x00\x00", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x90\x90", 2) == 0)) {
 				dwRetnCodeLen = 2;
 				qwReturnValue = conDisasm.EIP;
 				break;
