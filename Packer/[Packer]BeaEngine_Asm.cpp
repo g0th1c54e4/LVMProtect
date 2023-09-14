@@ -95,13 +95,8 @@ DWORD64 WINAPI FindSDKFunctionTail(CONST DWORD64 qwLVMPBeginAddress, DWORD64 qwS
 					dwJumpMaxAddress = conDisasm.Instruction.AddrValue;
 				}
 			}
-			if (strcmp(conDisasm.Instruction.Mnemonic, "nop") == 0) { //NOP
-				dwRetnCodeLen = 1;
-				qwReturnValue = conDisasm.EIP;
-				break;
-			}
 
-			if ((memcmp((LPVOID)conDisasm.EIP, "\xCC\xCC", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x00\x00", 2) == 0)) {
+			if ((memcmp((LPVOID)conDisasm.EIP, "\xCC\xCC", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x00\x00", 2) == 0) || (memcmp((LPVOID)conDisasm.EIP, "\x90\x90", 2) == 0)) {
 				dwRetnCodeLen = 2;
 				qwReturnValue = conDisasm.EIP;
 				break;
@@ -168,49 +163,6 @@ DWORD64 WINAPI FindFunctionHead(DWORD64 qwStartFindAddress, DWORD64 qwEndAddress
 }
 
 DWORD64 WINAPI FindFunctionTail(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwRetnCodeLen) {
-	DISASM conDisasm = { 0 };
-	conDisasm.Archi = !bFileType;
-	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
-	conDisasm.EIP = qwFuncHeadAddress;
-
-	INT len = 0, Error = 0;
-	DWORD64 qwReturnValue = 0;
-	while ((conDisasm.EIP <= qwEndAddress) && (!Error)) {
-		len = Disasm((LPDISASM)&conDisasm);
-		if (len != UNKNOWN_OPCODE) {
-			if (conDisasm.Instruction.BranchType == RetType) {
-				dwRetnCodeLen = len;
-				qwReturnValue = conDisasm.EIP;
-				break;
-			}
-			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
-				continue;
-			}
-			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
-				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
-				continue;
-			}
-			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
-				conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
-				continue;
-			}
-			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
-				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
-				continue;
-			}
-			conDisasm.EIP = conDisasm.EIP + len;
-		}
-		else {
-			qwReturnValue = 0; //有可能检测到其他的VM标志.
-			Error = 1;
-		}
-	}
-
-	return qwReturnValue;
-}
-
-DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwRetnCodeLen) {
 	DISASM conDisasm = { 0 };
 	DWORD64 dwJumpMaxAddress = 0; //记录的最大跳转地址
 	conDisasm.Archi = !bFileType;
@@ -292,7 +244,7 @@ DWORD64 WINAPI FindFunctionTailNew(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddre
 	return qwReturnValue;
 }
 
-BOOL WINAPI IsSehFunction(DWORD64 qwFuncHeadAddress, DWORD64 qwFuncTailAddress, DWORD dwVirtualFuncHeadAddress, DWORD dwVirtualFuncTailAddress, BOOL bFileType, DWORD* pdwScopeTableAddr) {
+BOOL WINAPI IsVcSeh3Function(DWORD64 qwFuncHeadAddress, DWORD64 qwFuncTailAddress, DWORD dwVirtualFuncHeadAddress, DWORD dwVirtualFuncTailAddress, BOOL bFileType, DWORD* pdwScopeTableAddr) {
 	DISASM conDisasm = { 0 };
 	conDisasm.EIP = qwFuncHeadAddress;
 	conDisasm.VirtualAddr = dwVirtualFuncHeadAddress;

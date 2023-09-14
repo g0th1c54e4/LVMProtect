@@ -85,7 +85,7 @@ DWORD WINAPI VMOpcodeProcessor_VCSEH3_Pre(DWORD64 qwFuncHeadAddr, DWORD dwVirtua
 	for (UINT i = 0; i < FilterFuncAddrArray.size(); i++) {
 		DWORD64 qwFilterFuncHeadAddr = (DWORD64)RVAToFOA32(pNt, FilterFuncAddrArray[i] - pNt->OptionalHeader.ImageBase) + lpBuffer;
 		DWORD dwRetnCodeLen = 0;
-		DWORD64 qwFilterFuncTailAddr = FindFunctionTailNew(qwFilterFuncHeadAddr, qwFuncTailAddr, bFileType, dwRetnCodeLen);
+		DWORD64 qwFilterFuncTailAddr = FindFunctionTail(qwFilterFuncHeadAddr, qwFuncTailAddr, bFileType, dwRetnCodeLen);
 		if (qwFilterFuncTailAddr == 0) { return 0; }
 		// 函数大小: (qwFilterFuncTailAddr + dwRetnCodeLen) - qwFilterFuncHeadAddr
 		DWORD dwVirtualFilterTailFuncAddr = FilterFuncAddrArray[i] + ((qwFilterFuncTailAddr + dwRetnCodeLen) - qwFilterFuncHeadAddr);
@@ -149,7 +149,7 @@ VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFunc
 		cout << "[#][VC-SEH3] Filter Head Address: 0x" << FilterFuncAddrArray[i].dwFuncAddr;
 		DWORD64 qwFilterFuncHeadAddr = (DWORD64)RVAToFOA32(pNt, FilterFuncAddrArray[i].dwFuncAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
 		DWORD dwRetnCodeLen = 0;
-		DWORD64 qwFilterFuncTailAddr = FindFunctionTailNew(qwFilterFuncHeadAddr, qwFuncTailAddr, bFileType, dwRetnCodeLen);
+		DWORD64 qwFilterFuncTailAddr = FindFunctionTail(qwFilterFuncHeadAddr, qwFuncTailAddr, bFileType, dwRetnCodeLen);
 		if (qwFilterFuncTailAddr == 0) { return; }
 		// 函数大小: (qwFilterFuncTailAddr + dwRetnCodeLen) - qwFilterFuncHeadAddr
 		DWORD dwVirtualFilterTailFuncAddr = FilterFuncAddrArray[i].dwFuncAddr + ((qwFilterFuncTailAddr + dwRetnCodeLen) - qwFilterFuncHeadAddr);
@@ -157,7 +157,7 @@ VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFunc
 
 
 
-		cout << "   Filter Tail Address: 0x" << dwVirtualFilterTailFuncAddr << "  new location: 0x" << *FilterFuncAddrArray[i].pdwScopeFuncAddr << endl;
+		cout << "   Filter Tail Address: 0x" << dwVirtualFilterTailFuncAddr << "     New Filter location: 0x" << *FilterFuncAddrArray[i].pdwScopeFuncAddr << endl;
 
 	}
 
@@ -186,7 +186,7 @@ VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFunc
 
 
 
-		cout << "   Handler Tail Address: 0x" << dwVirtualHandlerTailFuncAddr << "  new location: 0x" << *HandlerFuncAddrArray[i].pdwScopeFuncAddr << endl;
+		cout << "   Handler Tail Address: 0x" << dwVirtualHandlerTailFuncAddr << "     New Handler location: 0x" << *HandlerFuncAddrArray[i].pdwScopeFuncAddr << endl;
 
 	}
 
