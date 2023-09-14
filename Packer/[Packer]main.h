@@ -12,7 +12,7 @@ DWORD g_dwStubOriginEntryPointOffest64 = 0;//64位壳程序OEP的相对地址
 
 DWORD g_dwAllVMBlockSize = 0;//所有VMBlock的大小总和
 DWORD g_dwAllVCSehVMBlockSize = 0;//所有VC-SEH函数的大小总和
-#define DWALLVMBLOCKSIZE_TMPSIZE 0xB00 //VMBlock的缓冲大小
+#define DWALLVMBLOCKSIZE_TMPSIZE 0x500 //VMBlock的缓冲大小
 
 BOOL IsLoad32StubFile = FALSE;
 BOOL IsLoad64StubFile = FALSE;

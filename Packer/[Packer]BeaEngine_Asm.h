@@ -16,9 +16,7 @@ DWORD64 WINAPI FindFunctionHead(DWORD64 qwStartFindAddress, DWORD64 qwEndAddress
 //从函数头位置开始定位函数尾
 DWORD64 WINAPI FindFunctionTail(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwRetnCodeLen);
 
-//是否为VC-SEH异常函数
+//判断函数是否注册为VC-SEH异常函数
 BOOL WINAPI IsVcSehFunction(DWORD64 qwFuncHeadAddress, DWORD64 qwFuncTailAddress, DWORD dwVirtualFuncHeadAddress, DWORD dwVirtualFuncTailAddress, BOOL bFileType, DWORD* pdwScopeTableAddr);
 
-//获取VC-SEH异常函数内用trylevel赋值后Jmp跳转划分的函数地址
-VOID WINAPI GetSehFunctionJmpAddr(DWORD64 qwFuncHeadAddress, DWORD64 qwFuncTailAddress, DWORD dwVirtualFuncHeadAddress, DWORD dwVirtualFuncTailAddress, BOOL bFileType, std::vector<DWORD64>* pJmpFuncAddressArray);
 #endif

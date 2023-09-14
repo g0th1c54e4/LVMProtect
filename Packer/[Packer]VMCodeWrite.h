@@ -95,21 +95,4 @@ typedef struct _FillBackVCSehVMCodeInfo {
 	DWORD* pdwFillVMCodeAddr;//对应字节码的VA
 }FillBackVCSehVMCodeInfo;
 
-typedef struct _ScopeFunc {
-	DWORD dwFuncAddr;
-	DWORD* pdwScopeFuncAddr;
-}ScopeFunc;
-
-//专门处理VC-SEH异常处理函数的虚拟化处理器。
-
-VOID WINAPI VMOpcodeProcessor_VCSEH(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, PDWORD& pdwVMBlockCodeIndex, DWORD64 lpBuffer, std::vector<FillBackVCSehVMCodeInfo>* fillBackVCSehArray, PBYTE& lpVCSehVMBlockAreaBuffer);
-DWORD WINAPI VMOpcodeProcessor_VCSEH_Pre(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD* pdwVMBlockCodeIndex,DWORD64 lpBuffer);
-
-//专门处理VC-SEH异常处理函数的单个流程的虚拟化处理。(搭配VMOpcodeProcessor_VCSEH)
-//IsFilterOrHandler:TRUE  ==>  Filter
-//IsFilterOrHandler:FALSE  ==>  Handler
-VOID WINAPI SingleVMOpcodeWrite(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, PDWORD& pdwVMBlockCodeIndex, DWORD64 lpBuffer, BOOL IsFilterOrHandler, std::vector<FillBackVCSehVMCodeInfo>* fillBackVCSehArray, DWORD* pdwScopeTableFuncAddr, PBYTE& lpVCSehVMBlockAreaBuffer);
-DWORD WINAPI SingleVMOpcodePreAnalysis(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD* pdwVMBlockCodeIndex, DWORD64 lpBuffer, BOOL IsFilterOrHandler);
-
-
 #endif
