@@ -150,7 +150,7 @@ VOID WINAPI SetVMBlock32(DWORD64 qwStartAddress, DWORD64 lpBuffer, PIMAGE_NT_HEA
 
 //SDK Functions
 
-VOID WINAPI LVMProtect_PreAnalysis_SDKFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize, DWORD& dwVMBlockNum, DWORD* dwVCSeh3FuncSize) {
+VOID WINAPI LVMProtect_PreAnalysis_SDKFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize, DWORD& dwVMBlockNum, DWORD* dwVCSehFuncSize) {
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 	DWORD dwVMBlockSize = 0;
 
@@ -172,15 +172,15 @@ VOID WINAPI LVMProtect_PreAnalysis_SDKFunction(DWORD64 qwSectionStartAddress, DW
 			//	continue;
 			//}
 
-			// 处理VC-SEH3异常
+			// 处理VC-SEH异常
 			DWORD dwVirtualScopeTableAddr = 0;
 			DWORD64 qwScopeTableAddr = 0;
-			if (IsVcSeh3Function(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
+			if (IsVcSehFunction(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
 				//解析ScopeTable数组,并发现位于函数内部的Handler
 				qwScopeTableAddr = (DWORD64)RVAToFOA32(pNt, dwVirtualScopeTableAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
 				std::vector<DWORD64> JmpFuncAddressArray;
 				GetSehFunctionJmpAddr(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &JmpFuncAddressArray);
-				*dwVCSeh3FuncSize += VMOpcodeProcessor_VCSEH3_Pre(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, NULL, NULL, bFileType, NULL, NULL, lpBuffer);
+				*dwVCSehFuncSize += VMOpcodeProcessor_VCSEH_Pre(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, NULL, NULL, bFileType, NULL, NULL, lpBuffer);
 			}
 
 			dwVMBlockSize = 0;
@@ -244,7 +244,7 @@ VOID WINAPI LVMProtect_PreAnalysis_SDKFunction(DWORD64 qwSectionStartAddress, DW
 	}
 }
 
-VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum, DWORD64 lpVCSeh3VMBlockAreaBuffer) {
+VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum, DWORD64 lpVCSehVMBlockAreaBuffer) {
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 
 	DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引(第1块VMBlock,第2块VMBlock...)
@@ -254,7 +254,7 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
-	BYTE* pbVCSeh3VMBlockAreaBuffer = (BYTE*)lpVCSeh3VMBlockAreaBuffer;
+	BYTE* pbVCSehVMBlockAreaBuffer = (BYTE*)lpVCSehVMBlockAreaBuffer;
 	while ((DWORD64)address < (qwEndAddress)) {
 		if (memcmp(address, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
 			DWORD64 qwFuncHeadAddr = FindSDKFunctionHead((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
@@ -276,21 +276,21 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 			cout << " 发现第" << dec << dwEchoVMBlockNum << hex << "块VMBlock" << endl;
 			cout << " 函数头位置: 0x" << dwFuncHeadAddrVA << "    函数尾位置: 0x" << dwFuncTailAddrVA << endl;
 			
-			// 处理VC-SEH3异常
+			// 处理VC-SEH异常
 			DWORD dwVirtualScopeTableAddr = 0;
 			DWORD64 qwScopeTableAddr = 0;
-			std::vector<FillBackVCSeh3VMCodeInfo> fillBackVCSeh3InfoArray;
-			fillBackVCSeh3InfoArray.clear();
-			if (IsVcSeh3Function(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
-				cout << "[#]发现VC-SEH3异常处理特征!   ScopeTable地址:0x" << dwVirtualScopeTableAddr << endl;
+			std::vector<FillBackVCSehVMCodeInfo> fillBackVCSehInfoArray;
+			fillBackVCSehInfoArray.clear();
+			if (IsVcSehFunction(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
+				cout << "[#]发现VC-SEH异常处理特征!   ScopeTable地址:0x" << dwVirtualScopeTableAddr << endl;
 				//解析ScopeTable数组,并发现位于函数内部的Handler
 				qwScopeTableAddr = (DWORD64)RVAToFOA32(pNt, dwVirtualScopeTableAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
 				std::vector<DWORD64> JmpFuncAddressArray;
 				GetSehFunctionJmpAddr(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &JmpFuncAddressArray);
 				DWORD* pdwVMBlockCodeIndex = &dwVMBlockCodeIndex;
-				VMOpcodeProcessor_VCSEH3(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, pdwVMBlockCodeIndex, lpBuffer, &fillBackVCSeh3InfoArray, pbVCSeh3VMBlockAreaBuffer);
+				VMOpcodeProcessor_VCSEH(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, pdwVMBlockCodeIndex, lpBuffer, &fillBackVCSehInfoArray, pbVCSehVMBlockAreaBuffer);
 				dwVMBlockCodeIndex = *pdwVMBlockCodeIndex;
-				cout << "[#]VC-SEH3异常处理VM虚拟化完成。" << endl;
+				cout << "[#]VC-SEH异常处理VM虚拟化完成。" << endl;
 			}
 			
 			cout << "_________________________________________________________________________" << endl;
@@ -351,10 +351,10 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 
 					BYTE* pbvmCode = (BYTE*)(lpVMBlockAreaBuffer + dwVMBlockCodeIndex);
 					pbvmCode += dwVMBlockCodeWriteOffset;
-					for (UINT i = 0; i < fillBackVCSeh3InfoArray.size(); i++) {
-						if (fillBackVCSeh3InfoArray[i].qwTargetCheckEIP == conDisasm.EIP) {
+					for (UINT i = 0; i < fillBackVCSehInfoArray.size(); i++) {
+						if (fillBackVCSehInfoArray[i].qwTargetCheckEIP == conDisasm.EIP) {
 							DWORD dwFillVmCodeAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)pbvmCode - lpBuffer)) + pNt->OptionalHeader.ImageBase;//pbvmCode
-							*fillBackVCSeh3InfoArray[i].pdwFillVMCodeAddr = dwFillVmCodeAddr;
+							*fillBackVCSehInfoArray[i].pdwFillVMCodeAddr = dwFillVmCodeAddr;
 						}
 					}
 
@@ -394,7 +394,7 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 // All Functions
 
 
-VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize, DWORD& dwVMBlockNum, DWORD* dwVCSeh3FuncSize) {
+VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize, DWORD& dwVMBlockNum, DWORD* dwVCSehFuncSize) {
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 	DWORD dwVMBlockSize = 0;
 
@@ -416,15 +416,15 @@ VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DW
 			continue;
 		}
 
-		// 处理VC-SEH3异常
+		// 处理VC-SEH异常
 		DWORD dwVirtualScopeTableAddr = 0;
 		DWORD64 qwScopeTableAddr = 0;
-		if (IsVcSeh3Function(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
+		if (IsVcSehFunction(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
 			//解析ScopeTable数组,并发现位于函数内部的Handler
 			qwScopeTableAddr = (DWORD64)RVAToFOA32(pNt, dwVirtualScopeTableAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
 			std::vector<DWORD64> JmpFuncAddressArray;
 			GetSehFunctionJmpAddr(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &JmpFuncAddressArray);
-			*dwVCSeh3FuncSize += VMOpcodeProcessor_VCSEH3_Pre(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, NULL, NULL, bFileType, NULL, NULL, lpBuffer);
+			*dwVCSehFuncSize += VMOpcodeProcessor_VCSEH_Pre(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, NULL, NULL, bFileType, NULL, NULL, lpBuffer);
 		}
 
 		dwVMBlockSize = 0;
@@ -487,7 +487,7 @@ VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DW
 }
 
 
-VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum, DWORD64 lpVCSeh3VMBlockAreaBuffer) {
+VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD& dwEchoVMBlockNum, DWORD64 lpVCSehVMBlockAreaBuffer) {
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 
 	DWORD dwVMBlockCodeIndex = 0;//用于VMBlock Code 的索引(第1块VMBlock,第2块VMBlock...)
@@ -497,7 +497,7 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
-	BYTE* pbVCSeh3VMBlockAreaBuffer = (BYTE*)lpVCSeh3VMBlockAreaBuffer;
+	BYTE* pbVCSehVMBlockAreaBuffer = (BYTE*)lpVCSehVMBlockAreaBuffer;
 
 	while ((DWORD64)address < (qwEndAddress)) {
 		DWORD64 qwFuncHeadAddr = FindFunctionHead((DWORD64)address, qwEndAddress, bFileType);
@@ -527,21 +527,21 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 		cout << "字节码位置: 0x" << pNt->OptionalHeader.ImageBase + dwVMBlockAreaBufferRVA + dwVMBlockCodeIndex << "    ";
 		cout << "函数尾位置: 0x" << dwFuncTailAddrVA << endl;
 
-		// 处理VC-SEH3异常
+		// 处理VC-SEH异常
 		DWORD dwVirtualScopeTableAddr = 0;
 		DWORD64 qwScopeTableAddr = 0;
-		std::vector<FillBackVCSeh3VMCodeInfo> fillBackVCSeh3InfoArray;
-		fillBackVCSeh3InfoArray.clear();
-		if (IsVcSeh3Function(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
-			cout << "[#]发现VC-SEH3异常处理特征!   ScopeTable地址:0x" << dwVirtualScopeTableAddr << endl;
+		std::vector<FillBackVCSehVMCodeInfo> fillBackVCSehInfoArray;
+		fillBackVCSehInfoArray.clear();
+		if (IsVcSehFunction(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {
+			cout << "[#]发现VC-SEH异常处理特征!   ScopeTable地址:0x" << dwVirtualScopeTableAddr << endl;
 			//解析ScopeTable数组,并发现位于函数内部的Handler
 			qwScopeTableAddr = (DWORD64)RVAToFOA32(pNt, dwVirtualScopeTableAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
 			std::vector<DWORD64> JmpFuncAddressArray;
 			GetSehFunctionJmpAddr(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &JmpFuncAddressArray);
 			DWORD* pdwVMBlockCodeIndex = &dwVMBlockCodeIndex;
-			VMOpcodeProcessor_VCSEH3(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, pdwVMBlockCodeIndex, lpBuffer, &fillBackVCSeh3InfoArray, pbVCSeh3VMBlockAreaBuffer);
+			VMOpcodeProcessor_VCSEH(qwFuncHeadAddr, dwFuncHeadAddrVA, qwFuncTailAddr, dwFuncTailAddrVA, qwScopeTableAddr, &JmpFuncAddressArray, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, pdwVMBlockCodeIndex, lpBuffer, &fillBackVCSehInfoArray, pbVCSehVMBlockAreaBuffer);
 			dwVMBlockCodeIndex = *pdwVMBlockCodeIndex;
-			cout << "[#]VC-SEH3异常处理VM虚拟化完成。" << endl;
+			cout << "[#]VC-SEH异常处理VM虚拟化完成。" << endl;
 		}
 
 		cout << "_________________________________________________________________________" << endl;
@@ -601,10 +601,10 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 
 				BYTE* pbvmCode = (BYTE*)(lpVMBlockAreaBuffer + dwVMBlockCodeIndex);
 				pbvmCode += dwVMBlockCodeWriteOffset;
-				for (UINT i = 0; i < fillBackVCSeh3InfoArray.size(); i++){
-					if (fillBackVCSeh3InfoArray[i].qwTargetCheckEIP == conDisasm.EIP) {
+				for (UINT i = 0; i < fillBackVCSehInfoArray.size(); i++){
+					if (fillBackVCSehInfoArray[i].qwTargetCheckEIP == conDisasm.EIP) {
 						DWORD dwFillVmCodeAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)pbvmCode - lpBuffer)) + pNt->OptionalHeader.ImageBase;//pbvmCode
-						*fillBackVCSeh3InfoArray[i].pdwFillVMCodeAddr = dwFillVmCodeAddr;
+						*fillBackVCSehInfoArray[i].pdwFillVMCodeAddr = dwFillVmCodeAddr;
 					}
 				}
 				DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, pbvmCode, FALSE); //指令虚拟化后的长度

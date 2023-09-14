@@ -244,7 +244,7 @@ DWORD64 WINAPI FindFunctionTail(DWORD64 qwFuncHeadAddress, DWORD64 qwEndAddress,
 	return qwReturnValue;
 }
 
-BOOL WINAPI IsVcSeh3Function(DWORD64 qwFuncHeadAddress, DWORD64 qwFuncTailAddress, DWORD dwVirtualFuncHeadAddress, DWORD dwVirtualFuncTailAddress, BOOL bFileType, DWORD* pdwScopeTableAddr) {
+BOOL WINAPI IsVcSehFunction(DWORD64 qwFuncHeadAddress, DWORD64 qwFuncTailAddress, DWORD dwVirtualFuncHeadAddress, DWORD dwVirtualFuncTailAddress, BOOL bFileType, DWORD* pdwScopeTableAddr) {
 	DISASM conDisasm = { 0 };
 	conDisasm.EIP = qwFuncHeadAddress;
 	conDisasm.VirtualAddr = dwVirtualFuncHeadAddress;

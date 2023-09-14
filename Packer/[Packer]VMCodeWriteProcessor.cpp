@@ -59,7 +59,7 @@ DWORD WINAPI VMUnknownOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, D
 	return (12 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1);
 }
 
-DWORD WINAPI VMOpcodeProcessor_VCSEH3_Pre(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD* pdwVMBlockCodeIndex, DWORD64 lpBuffer) {
+DWORD WINAPI VMOpcodeProcessor_VCSEH_Pre(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, DWORD* pdwVMBlockCodeIndex, DWORD64 lpBuffer) {
 	//目前只能处理__try/__except,还无法处理__try/__finally
 	//我们要做的就是把Filter和Handler的VM_EntryStub都换到其他地方(更换ScopeTable地址),然后常规地翻译成虚拟字节码
 	//然后返回让VMOpcodeWriteEngine接着处理整个函数就可以了
@@ -120,7 +120,7 @@ DWORD WINAPI VMOpcodeProcessor_VCSEH3_Pre(DWORD64 qwFuncHeadAddr, DWORD dwVirtua
 	return dwSize;
 }
 
-VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, PDWORD& pdwVMBlockCodeIndex, DWORD64 lpBuffer, std::vector<FillBackVCSeh3VMCodeInfo>* fillBackVCSeh3Array, PBYTE& lpVCSeh3VMBlockAreaBuffer) {
+VOID WINAPI VMOpcodeProcessor_VCSEH(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, DWORD64 qwScopeTableAddr, std::vector<DWORD64>* JmpFuncAddressArray, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, PDWORD& pdwVMBlockCodeIndex, DWORD64 lpBuffer, std::vector<FillBackVCSehVMCodeInfo>* fillBackVCSehArray, PBYTE& lpVCSehVMBlockAreaBuffer) {
 	//目前只能处理__try/__except,还无法处理__try/__finally
 	//我们要做的就是把Filter和Handler的VM_EntryStub都换到其他地方(更换ScopeTable地址),然后常规地翻译成虚拟字节码
 	//然后返回让VMOpcodeWriteEngine接着处理整个函数就可以了
@@ -146,14 +146,14 @@ VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFunc
 	}
 	//先处理Fliter Function
 	for (UINT i = 0; i < FilterFuncAddrArray.size(); i++) {
-		cout << "[#][VC-SEH3] Filter Head Address: 0x" << FilterFuncAddrArray[i].dwFuncAddr;
+		cout << "[#][VC-SEH] Filter Head Address: 0x" << FilterFuncAddrArray[i].dwFuncAddr;
 		DWORD64 qwFilterFuncHeadAddr = (DWORD64)RVAToFOA32(pNt, FilterFuncAddrArray[i].dwFuncAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
 		DWORD dwRetnCodeLen = 0;
 		DWORD64 qwFilterFuncTailAddr = FindFunctionTail(qwFilterFuncHeadAddr, qwFuncTailAddr, bFileType, dwRetnCodeLen);
 		if (qwFilterFuncTailAddr == 0) { return; }
 		// 函数大小: (qwFilterFuncTailAddr + dwRetnCodeLen) - qwFilterFuncHeadAddr
 		DWORD dwVirtualFilterTailFuncAddr = FilterFuncAddrArray[i].dwFuncAddr + ((qwFilterFuncTailAddr + dwRetnCodeLen) - qwFilterFuncHeadAddr);
-		SingleVMOpcodeWrite(qwFilterFuncHeadAddr, FilterFuncAddrArray[i].dwFuncAddr, (qwFilterFuncTailAddr + dwRetnCodeLen), dwVirtualFilterTailFuncAddr, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, pdwVMBlockCodeIndex, lpBuffer, TRUE, fillBackVCSeh3Array, FilterFuncAddrArray[i].pdwScopeFuncAddr, lpVCSeh3VMBlockAreaBuffer);
+		SingleVMOpcodeWrite(qwFilterFuncHeadAddr, FilterFuncAddrArray[i].dwFuncAddr, (qwFilterFuncTailAddr + dwRetnCodeLen), dwVirtualFilterTailFuncAddr, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, pdwVMBlockCodeIndex, lpBuffer, TRUE, fillBackVCSehArray, FilterFuncAddrArray[i].pdwScopeFuncAddr, lpVCSehVMBlockAreaBuffer);
 
 
 
@@ -163,7 +163,7 @@ VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFunc
 
 	//再处理Handler Function
 	for (UINT i = 0; i < HandlerFuncAddrArray.size(); i++) {
-		cout << "[#][VC-SEH3] Handler Head Address: 0x" << HandlerFuncAddrArray[i].dwFuncAddr;
+		cout << "[#][VC-SEH] Handler Head Address: 0x" << HandlerFuncAddrArray[i].dwFuncAddr;
 		DWORD64 qwHandlerFuncHeadAddr = (DWORD64)RVAToFOA32(pNt, HandlerFuncAddrArray[i].dwFuncAddr - pNt->OptionalHeader.ImageBase) + lpBuffer;
 		DWORD dwRetnCodeLen = 0;
 		DWORD64 qwHandlerFuncTailAddr = 0;
@@ -181,7 +181,7 @@ VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFunc
 		}
 		qwHandlerFuncTailAddr = qwHandlerFuncCount;
 		DWORD dwVirtualHandlerTailFuncAddr = HandlerFuncAddrArray[i].dwFuncAddr + (qwHandlerFuncTailAddr - qwHandlerFuncHeadAddr);
-		SingleVMOpcodeWrite(qwHandlerFuncHeadAddr, HandlerFuncAddrArray[i].dwFuncAddr, qwHandlerFuncTailAddr, dwVirtualHandlerTailFuncAddr, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, pdwVMBlockCodeIndex, lpBuffer, FALSE, fillBackVCSeh3Array, HandlerFuncAddrArray[i].pdwScopeFuncAddr, lpVCSeh3VMBlockAreaBuffer);
+		SingleVMOpcodeWrite(qwHandlerFuncHeadAddr, HandlerFuncAddrArray[i].dwFuncAddr, qwHandlerFuncTailAddr, dwVirtualHandlerTailFuncAddr, pNt, dwVMEntryAddress, lpVMBlockAreaBuffer, bFileType, dwVMBlockAreaBufferRVA, pdwVMBlockCodeIndex, lpBuffer, FALSE, fillBackVCSehArray, HandlerFuncAddrArray[i].pdwScopeFuncAddr, lpVCSehVMBlockAreaBuffer);
 
 
 
@@ -192,7 +192,7 @@ VOID WINAPI VMOpcodeProcessor_VCSEH3(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFunc
 
 }
 
-VOID WINAPI SingleVMOpcodeWrite(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, PDWORD& pdwVMBlockCodeIndex, DWORD64 lpBuffer, BOOL IsFilterOrHandler, std::vector<FillBackVCSeh3VMCodeInfo>* fillBackVCSeh3Array, DWORD* pdwScopeTableFuncAddr, PBYTE& lpVCSeh3VMBlockAreaBuffer) {
+VOID WINAPI SingleVMOpcodeWrite(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadAddr, DWORD64 qwFuncTailAddr, DWORD dwVirtualFuncTailAddr, PIMAGE_NT_HEADERS32 pNt, DWORD dwVMEntryAddress, DWORD64 lpVMBlockAreaBuffer, BOOL bFileType, DWORD dwVMBlockAreaBufferRVA, PDWORD& pdwVMBlockCodeIndex, DWORD64 lpBuffer, BOOL IsFilterOrHandler, std::vector<FillBackVCSehVMCodeInfo>* fillBackVCSehArray, DWORD* pdwScopeTableFuncAddr, PBYTE& lpVCSehVMBlockAreaBuffer) {
 	DWORD dwVMBlockCodeWriteOffset = 0;//写入VMBlock Code中具体字节位置的偏移(第1块VMBlock第1个字节,第1块VMBlock第2个字节...)
 	
 	DISASM conDisasm = { 0 };
@@ -216,10 +216,10 @@ VOID WINAPI SingleVMOpcodeWrite(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadA
 					*(DWORD*)(pbvmCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
 					*(DWORD*)(pbvmCode + 4) = (DWORD)0x80000000; //下一字节码起始位置
 					//这里的下一字节码起始位置由回调写入
-					FillBackVCSeh3VMCodeInfo fillBackVcSeh3 = { 0 };
-					fillBackVcSeh3.pdwFillVMCodeAddr = (DWORD*)(pbvmCode + 4);
-					fillBackVcSeh3.qwTargetCheckEIP = conDisasm.EIP;
-					fillBackVCSeh3Array->push_back(fillBackVcSeh3);
+					FillBackVCSehVMCodeInfo fillBackVcSeh = { 0 };
+					fillBackVcSeh.pdwFillVMCodeAddr = (DWORD*)(pbvmCode + 4);
+					fillBackVcSeh.qwTargetCheckEIP = conDisasm.EIP;
+					fillBackVCSehArray->push_back(fillBackVcSeh);
 					*(DWORD*)(pbvmCode + 8) = FillVMOpcode(0x04, 12, VM_PUSH32);
 					*(DWORD*)(pbvmCode + 12) = FillVMOpcode(0x04, 4, VMD_PUSH_IMM32);
 					*(DWORD*)(pbvmCode + 16) = (DWORD)dwVMEntryAddress; //VMEntry入口地址
@@ -241,9 +241,9 @@ VOID WINAPI SingleVMOpcodeWrite(DWORD64 qwFuncHeadAddr, DWORD dwVirtualFuncHeadA
 				*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddress; //VMEntry入口地址
 				
 
-				RtlCopyMemory((LPVOID)lpVCSeh3VMBlockAreaBuffer, code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
-				*pdwScopeTableFuncAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)lpVCSeh3VMBlockAreaBuffer - lpBuffer)) + pNt->OptionalHeader.ImageBase;
-				lpVCSeh3VMBlockAreaBuffer += sizeof(code_VMEntryStub) - 1;
+				RtlCopyMemory((LPVOID)lpVCSehVMBlockAreaBuffer, code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
+				*pdwScopeTableFuncAddr = FOAToRVA32(pNt, (DWORD)((DWORD64)lpVCSehVMBlockAreaBuffer - lpBuffer)) + pNt->OptionalHeader.ImageBase;
+				lpVCSehVMBlockAreaBuffer += sizeof(code_VMEntryStub) - 1;
 
 				dwVMBlockCodeWriteOffset = Align(dwVMBlockCodeWriteOffset, 0x10);
 				*pdwVMBlockCodeIndex += dwVMBlockCodeWriteOffset;
