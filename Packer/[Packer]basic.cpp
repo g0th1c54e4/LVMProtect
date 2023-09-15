@@ -39,12 +39,12 @@ BOOL WINAPI CheckSectionTableSpace(LPVOID lpBuffer, UINT uNumOfInsertSection, BO
 }
 
 DWORD WINAPI RVAToFOA32(PIMAGE_NT_HEADERS32 pNt, DWORD targetRVA) {
-	if (targetRVA <= pNt->OptionalHeader.SizeOfHeaders) {
+	if (targetRVA < pNt->OptionalHeader.SizeOfHeaders) {
 		return targetRVA;
 	}
 	PIMAGE_SECTION_HEADER pFirstSec = IMAGE_FIRST_SECTION32(pNt);
 	for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
-		if (targetRVA >= pFirstSec[i].VirtualAddress && targetRVA <= pFirstSec[i].VirtualAddress + pFirstSec[i].SizeOfRawData) {
+		if (targetRVA >= pFirstSec[i].VirtualAddress && targetRVA < pFirstSec[i].VirtualAddress + pFirstSec[i].SizeOfRawData) {
 			DWORD ret = (targetRVA - pFirstSec[i].VirtualAddress) + pFirstSec[i].PointerToRawData;
 			return ret;
 		}
@@ -53,12 +53,12 @@ DWORD WINAPI RVAToFOA32(PIMAGE_NT_HEADERS32 pNt, DWORD targetRVA) {
 }
 
 DWORD WINAPI RVAToFOA64(PIMAGE_NT_HEADERS64 pNt, DWORD targetRVA) {
-	if (targetRVA <= pNt->OptionalHeader.SizeOfHeaders) {
+	if (targetRVA < pNt->OptionalHeader.SizeOfHeaders) {
 		return targetRVA;
 	}
 	PIMAGE_SECTION_HEADER pFirstSec = IMAGE_FIRST_SECTION64(pNt);
 	for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
-		if (targetRVA >= pFirstSec[i].VirtualAddress && targetRVA <= pFirstSec[i].VirtualAddress + pFirstSec[i].SizeOfRawData) {
+		if (targetRVA >= pFirstSec[i].VirtualAddress && targetRVA < pFirstSec[i].VirtualAddress + pFirstSec[i].SizeOfRawData) {
 			DWORD ret = (targetRVA - pFirstSec[i].VirtualAddress) + pFirstSec[i].PointerToRawData;
 			return ret;
 		}
@@ -254,12 +254,12 @@ DWORD WINAPI Align(DWORD dwAlignValue, DWORD Value) {
 }
 
 DWORD WINAPI FOAToRVA32(PIMAGE_NT_HEADERS32 pNt, DWORD targetFOA) {
-	if (targetFOA <= pNt->OptionalHeader.SizeOfHeaders) {
+	if (targetFOA < pNt->OptionalHeader.SizeOfHeaders) {
 		return targetFOA;
 	}
 	PIMAGE_SECTION_HEADER pFirstSec = IMAGE_FIRST_SECTION32(pNt);
 	for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
-		if (targetFOA >= pFirstSec[i].PointerToRawData && targetFOA <= pFirstSec[i].PointerToRawData + pFirstSec[i].SizeOfRawData) {
+		if (targetFOA >= pFirstSec[i].PointerToRawData && targetFOA < pFirstSec[i].PointerToRawData + pFirstSec[i].SizeOfRawData) {
 			DWORD ret = (targetFOA - pFirstSec[i].PointerToRawData) + pFirstSec[i].VirtualAddress;
 			return ret;
 		}
@@ -268,12 +268,12 @@ DWORD WINAPI FOAToRVA32(PIMAGE_NT_HEADERS32 pNt, DWORD targetFOA) {
 }
 
 DWORD WINAPI FOAToRVA64(PIMAGE_NT_HEADERS64 pNt, DWORD targetFOA) {
-	if (targetFOA <= pNt->OptionalHeader.SizeOfHeaders) {
+	if (targetFOA < pNt->OptionalHeader.SizeOfHeaders) {
 		return targetFOA;
 	}
 	PIMAGE_SECTION_HEADER pFirstSec = IMAGE_FIRST_SECTION64(pNt);
 	for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
-		if (targetFOA >= pFirstSec[i].PointerToRawData && targetFOA <= pFirstSec[i].PointerToRawData + pFirstSec[i].SizeOfRawData) {
+		if (targetFOA >= pFirstSec[i].PointerToRawData && targetFOA < pFirstSec[i].PointerToRawData + pFirstSec[i].SizeOfRawData) {
 			DWORD ret = (targetFOA - pFirstSec[i].PointerToRawData) + pFirstSec[i].VirtualAddress;
 			return ret;
 		}

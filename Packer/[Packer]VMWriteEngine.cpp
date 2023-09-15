@@ -311,7 +311,7 @@ VOID WINAPI LVMProtect_WriteVMCode_SDKFunction(DWORD64 qwSectionStartAddress, DW
 
 						fillBackVCSehInfoArray.push_back(fillBackVcSeh);
 
-						cout << "      ScopeTable Point Set to: 0x" << dwVirtualVCSehVMBlockAreaBuffer << endl;
+						cout << "      ScopeTable Point Set to 0x" << dwVirtualVCSehVMBlockAreaBuffer << endl;
 					}
 				}
 				cout << "[#][VC-SEH] 异常处理VM虚拟化完成。" << endl;
@@ -586,7 +586,7 @@ VOID WINAPI LVMProtect_WriteVMCode_AllFunction(DWORD64 qwSectionStartAddress, DW
 
 					fillBackVCSehInfoArray.push_back(fillBackVcSeh);
 
-					cout << "      ScopeTable Point Set to: 0x" << dwVirtualVCSehVMBlockAreaBuffer << endl;
+					cout << "      ScopeTable Point Set to 0x" << dwVirtualVCSehVMBlockAreaBuffer << endl;
 				}
 			}
 			cout << "[#][VC-SEH] 异常处理VM虚拟化完成。" << endl;
