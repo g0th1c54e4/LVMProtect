@@ -19,6 +19,7 @@ VOID WINAPI ExceptionVMEnter();
 
 x32hook conX32Hook;
 PVOID CallBack_AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HANDLER Handler);
+PVOID VehMiddleAgent_ExceptionHandler = 0;
 
 extern VOID WINAPI VMEntry();
 
@@ -83,7 +84,7 @@ VOID WINAPI Call_Entry() {
 		//无法获取句柄
 		return;
 	}
-	_AddVectoredExceptionHandler(TRUE, (PVECTORED_EXCEPTION_HANDLER)VEH_ExceptionHandler_MiddleAgent);
+	VehMiddleAgent_ExceptionHandler = _AddVectoredExceptionHandler(TRUE, (PVECTORED_EXCEPTION_HANDLER)VEH_ExceptionHandler_MiddleAgent);
 	_DisableThreadLibraryCalls(g_hCurrentModuleHandle);
 	conX32Hook.InstallHook(_AddVectoredExceptionHandler, CallBack_AddVectoredExceptionHandler);
 	//TODO：在此处随意编写你的壳代码-------------------------------
@@ -191,13 +192,13 @@ VOID WINAPI ExceptionVMEnter() {
 }
 
 PVOID CallBack_AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HANDLER Handler) {
-	First = FALSE;
+	_RemoveVectoredExceptionHandler(VehMiddleAgent_ExceptionHandler);
 	PVOID result = 0;
-	
 	if (!conX32Hook.SuspendHook()) { return 0; }
 
 	result = _AddVectoredExceptionHandler(First, Handler);
-	
-	if (!conX32Hook.ResumeHook()){ return 0; }
+	VehMiddleAgent_ExceptionHandler = _AddVectoredExceptionHandler(TRUE, (PVECTORED_EXCEPTION_HANDLER)VEH_ExceptionHandler_MiddleAgent);
+
+	if (!conX32Hook.ResumeHook()) { return 0; }
 	return result;
 }
