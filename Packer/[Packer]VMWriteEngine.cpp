@@ -178,7 +178,7 @@ VOID WINAPI LVMProtect_PreAnalysis_SDKFunction(DWORD64 qwSectionStartAddress, DW
 				
 				//解析ScopeTable数组
 				DWORD* pqwScopeTableAddr = (DWORD*)((DWORD64)RVAToFOA32(pNt, dwVirtualScopeTableAddr - pNt->OptionalHeader.ImageBase) + lpBuffer);
-				for (UINT i = 0, uCount = 0; i < 50; i++) { //默认检测前50条DWORD
+				for (UINT i = 0, uCount = 0; i < 100; i++) { //默认检测前100条DWORD
 					if ((pqwScopeTableAddr[i] >= dwFuncHeadAddrVA) && (pqwScopeTableAddr[i] <= dwFuncTailAddrVA)) {
 						*dwVCSehFuncSize += MIN_ORIGINCODE_SIZE_CONDITION;
 
@@ -448,7 +448,7 @@ VOID WINAPI LVMProtect_PreAnalysis_AllFunction(DWORD64 qwSectionStartAddress, DW
 
 			//解析ScopeTable数组
 			DWORD* pqwScopeTableAddr = (DWORD*)((DWORD64)RVAToFOA32(pNt, dwVirtualScopeTableAddr - pNt->OptionalHeader.ImageBase) + lpBuffer);
-			for (UINT i = 0, uCount = 0; i < 50; i++) { //默认检测前50条DWORD
+			for (UINT i = 0, uCount = 0; i < 100; i++) { //默认检测前100条DWORD
 				if ((pqwScopeTableAddr[i] >= dwFuncHeadAddrVA) && (pqwScopeTableAddr[i] <= dwFuncTailAddrVA)) {
 					*dwVCSehFuncSize += MIN_ORIGINCODE_SIZE_CONDITION;
 

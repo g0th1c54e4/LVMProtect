@@ -138,6 +138,7 @@
     <ClCompile Include="[Packer]basic.cpp" />
     <ClCompile Include="[Packer]BeaEngine_Asm.cpp" />
     <ClCompile Include="[Packer]main.cpp" />
+    <ClCompile Include="[Packer]VMCodeWriteFactory.cpp" />
     <ClCompile Include="[Packer]VMCodeWriteProcessor.cpp" />
     <ClCompile Include="[Packer]VMCodeWriteAssistFunc.cpp" />
     <ClCompile Include="[Packer]VMCodeWrite_DoubleOperand.cpp" />
@@ -156,6 +157,7 @@
     <ClInclude Include="[Packer]main.h" />
     <ClInclude Include="[Packer]VM.h" />
     <ClInclude Include="[Packer]VMCodeWrite.h" />
+    <ClInclude Include="[Packer]VMCodeWriteFactory.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

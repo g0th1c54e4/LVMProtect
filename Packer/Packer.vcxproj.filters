@@ -57,6 +57,9 @@
     <ClCompile Include="[Packer]VMCodeWrite_NoneOperand.cpp">
       <Filter>源文件\VMCodeWrite_Normal</Filter>
     </ClCompile>
+    <ClCompile Include="[Packer]VMCodeWriteFactory.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\StubInfo_Public.h">
@@ -78,6 +81,9 @@
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="[Packer]main.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="[Packer]VMCodeWriteFactory.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>

@@ -4,6 +4,7 @@
 #include "[Packer]basic_define.h"
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
+#include "[Packer]VMCodeWriteFactory.h"
 
 DWORD WINAPI Build_mov(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 DWORD WINAPI Build_sub(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
@@ -53,62 +54,92 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 }
 
 DWORD WINAPI Build_mov(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght){
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 		if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-			if (onlyReturnLenght == TRUE) { return 10; }
 
-			*(DWORD*)(pbVMBlockCode) = FillPushRegOpCode(0x00, 4, &pConDisasm->Operand2);
-			*(pbVMBlockCode + 4) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
+			//if (onlyReturnLenght == TRUE) { return 10; }
+			//
+			//*(DWORD*)(pbVMBlockCode) = FillPushRegOpCode(0x00, 4, &pConDisasm->Operand2);
+			//*(pbVMBlockCode + 4) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
+			//
+			//*(DWORD*)(pbVMBlockCode + 5) = FillPopRegOpCode(GetOpSizeBytes(&pConDisasm->Operand2), 9, &pConDisasm->Operand1);
+			//*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+			//
+			//return 10;
 
-			*(DWORD*)(pbVMBlockCode + 5) = FillPopRegOpCode(GetOpSizeBytes(&pConDisasm->Operand2), 9, &pConDisasm->Operand1);
-			*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+			vmwf.vdPushReg(&pConDisasm->Operand2);
+			vmwf.vdPopReg(&pConDisasm->Operand1);
 
-			return 10;
+			return vmwf.WriteEnd();
 		}
 		if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
-			if (onlyReturnLenght == TRUE) { return 26; }
+			//if (onlyReturnLenght == TRUE) { return 26; }
+			//
+			//*(DWORD*)(pbVMBlockCode) = FillPushMemOpCode(0x00, 4, &pConDisasm->Operand2);
+			//FillMemParam(&pConDisasm->Operand2, pbVMBlockCode + 4);
+			//
+			//*(DWORD*)(pbVMBlockCode + 21) = FillPopRegOpCode(GetOpSizeBytes(&pConDisasm->Operand2), 25, &pConDisasm->Operand1);
+			//*(pbVMBlockCode + 25) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+			//
+			//return 26;
 
-			*(DWORD*)(pbVMBlockCode) = FillPushMemOpCode(0x00, 4, &pConDisasm->Operand2);
-			FillMemParam(&pConDisasm->Operand2, pbVMBlockCode + 4);
+			vmwf.vdPushMem(&pConDisasm->Operand2);
+			vmwf.vdPopReg(&pConDisasm->Operand1);
 
-			*(DWORD*)(pbVMBlockCode + 21) = FillPopRegOpCode(GetOpSizeBytes(&pConDisasm->Operand2), 25, &pConDisasm->Operand1);
-			*(pbVMBlockCode + 25) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-
-			return 26;
+			return vmwf.WriteEnd();
 		}
 		if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
-			if (onlyReturnLenght == TRUE) { return 13; }
+			//if (onlyReturnLenght == TRUE) { return 13; }
+			//
+			//*(DWORD*)(pbVMBlockCode) = FillPushImmOpcode(0x00, 4, &pConDisasm->Operand1); //这里必须是Operand1，因为类型是看被操作数而不是立即数的类型
+			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.Immediat;
+			//
+			//*(DWORD*)(pbVMBlockCode + 8) = FillPopRegOpCode(GetOpSizeBytes(&pConDisasm->Operand1), 12, &pConDisasm->Operand1);
+			//*(pbVMBlockCode + 12) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
+			//return 13;
 
-			*(DWORD*)(pbVMBlockCode) = FillPushImmOpcode(0x00, 4, &pConDisasm->Operand1); //这里必须是Operand1，因为类型是看被操作数而不是立即数的类型
-			*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.Immediat;
+			vmwf.vdPushImm(pConDisasm, pConDisasm->Operand1.OpSize);
+			vmwf.vdPopReg(&pConDisasm->Operand1);
 
-			*(DWORD*)(pbVMBlockCode + 8) = FillPopRegOpCode(GetOpSizeBytes(&pConDisasm->Operand1), 12, &pConDisasm->Operand1);
-			*(pbVMBlockCode + 12) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-			return 13;
+			return vmwf.WriteEnd();
 		}
 	}
 	if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
 		if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
-			if (onlyReturnLenght == TRUE) { return 26; }
+			//if (onlyReturnLenght == TRUE) { return 26; }
+			//
+			//*(DWORD*)(pbVMBlockCode) = FillPushRegOpCode(0x00, 4, &pConDisasm->Operand2);
+			//*(pbVMBlockCode + 4) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
+			//
+			//*(DWORD*)(pbVMBlockCode + 5) = FillPopMemOpCode(GetOpSizeBytes(&pConDisasm->Operand2), 9, &pConDisasm->Operand1);
+			//FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 9);
+			//
+			//return 26;
 
-			*(DWORD*)(pbVMBlockCode) = FillPushRegOpCode(0x00, 4, &pConDisasm->Operand2);
-			*(pbVMBlockCode + 4) = GprGetRegOffset(pConDisasm->Operand2.Registers.gpr);
+			vmwf.vdPushReg(&pConDisasm->Operand2);
+			vmwf.vdPopMem(&pConDisasm->Operand1);
 
-			*(DWORD*)(pbVMBlockCode + 5) = FillPopMemOpCode(GetOpSizeBytes(&pConDisasm->Operand2), 9, &pConDisasm->Operand1);
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 9);
+			return vmwf.WriteEnd();
 
-			return 26;
 		}
 		if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
-			if (onlyReturnLenght == TRUE) { return 29; }
+			//if (onlyReturnLenght == TRUE) { return 29; }
+			//
+			//*(DWORD*)(pbVMBlockCode) = FillPushImmOpcode(0x00, 4, &pConDisasm->Operand1);//这里必须是Operand1，因为类型是看被操作数而不是立即数的类型
+			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.Immediat;
+			//
+			//*(DWORD*)(pbVMBlockCode + 8) = FillPopMemOpCode(GetOpSizeBytes(&pConDisasm->Operand1), 12, &pConDisasm->Operand1);
+			//FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 12);
+			//
+			//return 29;
 
-			*(DWORD*)(pbVMBlockCode) = FillPushImmOpcode(0x00, 4, &pConDisasm->Operand1);//这里必须是Operand1，因为类型是看被操作数而不是立即数的类型
-			*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.Immediat;
+			vmwf.vdPushImm(pConDisasm, pConDisasm->Operand1.OpSize);
+			vmwf.vdPopMem(&pConDisasm->Operand1);
 
-			*(DWORD*)(pbVMBlockCode + 8) = FillPopMemOpCode(GetOpSizeBytes(&pConDisasm->Operand1), 12, &pConDisasm->Operand1);
-			FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 12);
-
-			return 29;
+			return vmwf.WriteEnd();
 		}
 	}
 	return 0;

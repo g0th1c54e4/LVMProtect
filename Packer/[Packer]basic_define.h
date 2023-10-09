@@ -3,11 +3,13 @@
 
 #include <Windows.h>
 
+//通过NT头获取第一个区块头 32位
 #define IMAGE_FIRST_SECTION32( ntheader ) ((PIMAGE_SECTION_HEADER)        \
     ((ULONG_PTR)(ntheader) +                                            \
      FIELD_OFFSET( IMAGE_NT_HEADERS32, OptionalHeader ) +                 \
      ((ntheader))->FileHeader.SizeOfOptionalHeader   \
     ))
+//通过NT头获取第一个区块头 64位
 #define IMAGE_FIRST_SECTION64( ntheader ) ((PIMAGE_SECTION_HEADER)        \
     ((ULONG_PTR)(ntheader) +                                            \
      FIELD_OFFSET( IMAGE_NT_HEADERS64, OptionalHeader ) +                 \
