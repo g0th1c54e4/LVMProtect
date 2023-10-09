@@ -2,6 +2,7 @@
 #define _LVMPROTECT_PACKER_VMCODEWRITE_FACTORY
 
 #include <Windows.h>
+#include "[Packer]VMCodeWrite.h"
 
 class VMCodeWriteFactory {
 private:
@@ -35,7 +36,7 @@ public:
 	VOID vdPushReg(OPTYPE* pOpType); //通过参数来将数据传输到VM栈中
 
 	//向VM栈中压入立即数数据
-	VOID vdPushImm(DISASM* pConDisasm, Int32 opSize); //第二个参数 [opSize] 仅仅指明实际需要压入VM栈的大小
+	VOID vdPushImm(DISASM* pConDisasm, OPTYPE* pOpType); //第二个参数 [opSize] 仅仅指明实际需要压入VM栈的大小
 
 	//从VM栈中弹出数据到寄存器
 	VOID vdPopReg(OPTYPE* pOpType);

@@ -69,6 +69,8 @@ DWORD WINAPI Build_mov(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			//*(pbVMBlockCode + 9) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 			//
 			//return 10;
+			
+
 
 			vmwf.vdPushReg(&pConDisasm->Operand2);
 			vmwf.vdPopReg(&pConDisasm->Operand1);
@@ -85,7 +87,7 @@ DWORD WINAPI Build_mov(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			//*(pbVMBlockCode + 25) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 			//
 			//return 26;
-
+			
 			vmwf.vdPushMem(&pConDisasm->Operand2);
 			vmwf.vdPopReg(&pConDisasm->Operand1);
 
@@ -100,8 +102,8 @@ DWORD WINAPI Build_mov(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			//*(DWORD*)(pbVMBlockCode + 8) = FillPopRegOpCode(GetOpSizeBytes(&pConDisasm->Operand1), 12, &pConDisasm->Operand1);
 			//*(pbVMBlockCode + 12) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
 			//return 13;
-
-			vmwf.vdPushImm(pConDisasm, pConDisasm->Operand1.OpSize);
+			
+			vmwf.vdPushImm(pConDisasm, &pConDisasm->Operand1);
 			vmwf.vdPopReg(&pConDisasm->Operand1);
 
 			return vmwf.WriteEnd();
@@ -136,7 +138,7 @@ DWORD WINAPI Build_mov(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			//
 			//return 29;
 
-			vmwf.vdPushImm(pConDisasm, pConDisasm->Operand1.OpSize);
+			vmwf.vdPushImm(pConDisasm, &pConDisasm->Operand1);
 			vmwf.vdPopMem(&pConDisasm->Operand1);
 
 			return vmwf.WriteEnd();
