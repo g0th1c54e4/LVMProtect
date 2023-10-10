@@ -57,17 +57,17 @@ DWORD WINAPI Opcode2OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 DWORD WINAPI FillMemParam(OPTYPE* pOpType, BYTE* pbVMBlockCode);
 
 //构建VM内部指令的VMOpcode
-DWORD WINAPI FillPushImmOpcode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType);
-DWORD WINAPI FillPushRegOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType);
-DWORD WINAPI FillPopRegOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType);
-DWORD WINAPI FillPushMemOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType);
-DWORD WINAPI FillPopMemOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType);
+DWORD WINAPI FillPushImmOpcode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize);
+DWORD WINAPI FillPushRegOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize, CHAR* opMnemonic);
+DWORD WINAPI FillPopRegOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize, CHAR* opMnemonic);
+DWORD WINAPI FillPushMemOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize);
+DWORD WINAPI FillPopMemOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize);
 
 //判断8位寄存器的高低位 (0:L 1:H | 即0为低位,1为高位)
-BYTE WINAPI JudgeHL8Bit(OPTYPE* pOpType);
+BYTE WINAPI JudgeHL8Bit(CHAR* opMnemonic);
 
 //转换为适配于LVMProtect的DWORD型的有符号立即数数值
-DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, OPTYPE* pImmOpType, OPTYPE* pDestOpType);
+DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, Int32 pImmOpSize, Int32 pDestOpSize);
 
 //特殊指令虚拟化处理器。如果 onlyReturnLenght 为TRUE，则可以直接给pbVMBlockCode和lpVMBlockAreaBuffer传NULL
 DWORD WINAPI VMSpecialOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght);
@@ -86,8 +86,8 @@ DWORD WINAPI VMUnknownOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, D
 //构造DWORD型opcode  (bVMEIPBackTrackBytes本身是虚拟指令总长度)
 DWORD WINAPI FillVMOpcode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, WORD wdVMOpcode);
 
-//获取操作数大小对应的字节数(0x04,0x02,0x01)
-BYTE WINAPI GetOpSizeBytes(OPTYPE* pOpType);
+//获取操作数位数对应的字节数(0x04,0x02,0x01)
+BYTE WINAPI GetOpSizeBytes(Int32 opSize);
 
 
 typedef struct _FillBackVCSehVMCodeInfo {

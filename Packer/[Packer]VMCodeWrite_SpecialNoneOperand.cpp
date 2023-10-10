@@ -4,6 +4,7 @@
 #include "[Packer]basic_define.h"
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
+#include "[Packer]VMCodeWriteFactory.h"
 
 DWORD WINAPI Build_retn(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 
@@ -17,9 +18,16 @@ DWORD WINAPI SpecialOpcode0OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 }
 
 DWORD WINAPI Build_retn(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
-	if (onlyReturnLenght == TRUE) { return 6; }
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
-	*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_RETN);
-	*(WORD*)(pbVMBlockCode + 4) = (WORD)0x0000;
-	return 6;
+	//if (onlyReturnLenght == TRUE) { return 6; }
+	//
+	//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_RETN);
+	//*(WORD*)(pbVMBlockCode + 4) = (WORD)0x0000;
+	//return 6;
+
+	vmwf.vdRetn(0x0000);
+
+	return vmwf.WriteEnd();
 }

@@ -4,6 +4,7 @@
 #include "[Packer]basic_define.h"
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
+#include "[Packer]VMCodeWriteFactory.h"
 
 DWORD WINAPI Build_call(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght);
 DWORD WINAPI Build_loop(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght);
@@ -674,12 +675,17 @@ DWORD WINAPI Build_jcxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlock
 }
 
 DWORD WINAPI Build_retn(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght) {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 	if (pConDisasm->Operand1.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 6; }
+		//if (onlyReturnLenght == TRUE) { return 6; }
+		//
+		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_RETN);
+		//*(WORD*)(pbVMBlockCode + 4) = (WORD)pConDisasm->Instruction.Immediat;
+		//return 6;
+		vmwf.vdRetn((WORD)pConDisasm->Instruction.Immediat);
 
-		*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_RETN);
-		*(WORD*)(pbVMBlockCode + 4) = (WORD)pConDisasm->Instruction.Immediat;
-		return 6;
+		return vmwf.WriteEnd();
 	}
 	return 0;
 }

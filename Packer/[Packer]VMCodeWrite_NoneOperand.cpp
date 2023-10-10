@@ -4,6 +4,7 @@
 #include "[Packer]basic_define.h"
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
+#include "[Packer]VMCodeWriteFactory.h"
 
 DWORD WINAPI Build_pushad(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);
 DWORD WINAPI Build_popad(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght);

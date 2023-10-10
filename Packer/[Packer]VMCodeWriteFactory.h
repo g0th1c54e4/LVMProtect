@@ -36,8 +36,8 @@ public:
 	VOID vdPushReg(OPTYPE* pOpType); //通过参数来将数据传输到VM栈中
 
 	//向VM栈中压入立即数数据
-	VOID vdPushImm(DISASM* pConDisasm, OPTYPE* pOpType); //第二个参数 [opSize] 仅仅指明实际需要压入VM栈的大小
-
+	VOID vdPushImm(DWORD dwImmValue,Int32 Opsize); //第二个参数 [opSize] 仅仅指明实际需要压入VM栈的大小
+	
 	//从VM栈中弹出数据到寄存器
 	VOID vdPopReg(OPTYPE* pOpType);
 
@@ -48,10 +48,10 @@ public:
 	VOID vdFree();
 
 	//写入VMBlock执行终止的虚拟字节码
-	VOID vdRetn();
+	VOID vdRetn(WORD wdReleaseBytes);
 
 	// 构建VMCODE
-	VOID BuildVMOpcode();
+	VOID BuildVMOpcode(BYTE bStackBackTrackBytes, WORD wdVMOpcode);
 
 	// 结束虚拟字节码写入状态，并返回写入的虚拟化指令的长度
 	DWORD WriteEnd();

@@ -5,143 +5,229 @@
 #include "../VMInstructionSet.h"
 #include "../StubInfo_Public.h"
 
-DWORD WINAPI FillPushRegOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType) {
-	DWORD bOpcode = 0xFFFFFFFF;
-	if (pOpType->OpSize == OP32) {
-		//bOpcode = VMD_PUSH_REG32;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG32);
-	}
-	if (pOpType->OpSize == OP16) {
-		//bOpcode = VMD_PUSH_REG16;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG16);
-	}
-	if (pOpType->OpSize == OP8) {
-		BYTE bHL8bit = JudgeHL8Bit(pOpType);
+DWORD WINAPI FillPushRegOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize, CHAR* opMnemonic) {
+	//if (opSize == OP32) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG32);
+	//}
+	//if (opSize == OP16) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG16);
+	//}
+	//if (opSize == OP8) {
+	//	BYTE bHL8bit = JudgeHL8Bit(opMnemonic);
+	//	if (bHL8bit != 0xFF && bHL8bit == 0) { //Low 8Bit
+	//		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG8L);
+	//	}
+	//	if (bHL8bit != 0xFF && bHL8bit == 1) { //High 8Bit
+	//		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG8H);
+	//	}
+	//}
+
+	switch (opSize) {
+	case OP32:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG32);
+
+	case OP16:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG16);
+
+	case OP8:
+		BYTE bHL8bit = JudgeHL8Bit(opMnemonic);
 		if (bHL8bit != 0xFF && bHL8bit == 0) { //Low 8Bit
-			//bOpcode = VMD_PUSH_REG8L;
-			bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG8L);
+			return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG8L);
 		}
 		if (bHL8bit != 0xFF && bHL8bit == 1) { //High 8Bit
-			//bOpcode = VMD_PUSH_REG8H;
-			bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG8H);
+			return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_REG8H);
 		}
+
 	}
-	return bOpcode;
+
+	return 0xFFFFFFFF;
 }
 
-DWORD WINAPI FillPopRegOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType) {
-	DWORD bOpcode = 0xFFFFFFFF;
-	if (pOpType->OpSize == OP32) {
-		//bOpcode = VMD_POP_REG32;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG32);
-	}
-	if (pOpType->OpSize == OP16) {
-		//bOpcode = VMD_POP_REG16;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG16);
-	}
-	if (pOpType->OpSize == OP8) {
-		BYTE bHL8bit = JudgeHL8Bit(pOpType);
+DWORD WINAPI FillPopRegOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize, CHAR* opMnemonic) {
+	//if (opSize == OP32) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG32);
+	//}
+	//if (opSize == OP16) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG16);
+	//}
+	//if (opSize == OP8) {
+	//	BYTE bHL8bit = JudgeHL8Bit(opMnemonic);
+	//	if (bHL8bit != 0xFF && bHL8bit == 0) { //Low 8Bit
+	//		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG8L);
+	//	}
+	//	if (bHL8bit != 0xFF && bHL8bit == 1) { //High 8Bit
+	//		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG8H);
+	//	}
+	//}
+
+	switch (opSize) {
+	case OP32:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG32);
+
+	case OP16:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG16);
+
+	case OP8:
+		BYTE bHL8bit = JudgeHL8Bit(opMnemonic);
 		if (bHL8bit != 0xFF && bHL8bit == 0) { //Low 8Bit
-			//bOpcode = VMD_POP_REG8L;
-			bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG8L);
+			return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG8L);
 		}
 		if (bHL8bit != 0xFF && bHL8bit == 1) { //High 8Bit
-			//bOpcode = VMD_POP_REG8H;
-			bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG8H);
+			return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_REG8H);
 		}
+
 	}
-	return bOpcode;
+
+	return 0xFFFFFFFF;
 }
 
-DWORD WINAPI FillPushMemOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType) {
-	DWORD bOpcode = 0xFFFFFFFF;
-	if (pOpType->OpSize == OP32) {
-		//bOpcode = VMD_PUSH_MEM32;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM32);
+DWORD WINAPI FillPushMemOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize) {
+	//if (opSize == OP32) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM32);
+	//}
+	//if (opSize == OP16) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM16);
+	//}
+	//if (opSize == OP8) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM8);
+	//}
+
+	switch (opSize) {
+	case OP32:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM32);
+
+	case OP16:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM16);
+
+	case OP8:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM8);
+
 	}
-	if (pOpType->OpSize == OP16) {
-		//bOpcode = VMD_PUSH_MEM16;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM16);
-	}
-	if (pOpType->OpSize == OP8) {
-		//bOpcode = VMD_PUSH_MEM8;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_MEM8);
-	}
-	return bOpcode;
+
+	return 0xFFFFFFFF;
 }
 
-DWORD WINAPI FillPopMemOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType) {
-	DWORD bOpcode = 0xFFFFFFFF;
-	if (pOpType->OpSize == OP32) {
-		//bOpcode = VMD_POP_MEM32;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM32);
+DWORD WINAPI FillPopMemOpCode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize) {
+	//if (opSize == OP32) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM32);
+	//}
+	//if (opSize == OP16) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM16);
+	//}
+	//if (opSize == OP8) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM8);
+	//}
+
+	switch (opSize) {
+	case OP32:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM32);
+
+	case OP16:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM16);
+
+	case OP8:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM8);
+
 	}
-	if (pOpType->OpSize == OP16) {
-		//bOpcode = VMD_POP_MEM16;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM16);
-	}
-	if (pOpType->OpSize == OP8) {
-		//bOpcode = VMD_POP_MEM8;
-		bOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_POP_MEM8);
-	}
-	return bOpcode;
+
+	return 0xFFFFFFFF;
 }
 
-DWORD WINAPI FillPushImmOpcode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, OPTYPE* pOpType) {
-	DWORD dwOpcode = 0xFFFFFFFF;
-	if (pOpType->OpSize == OP32) {
-		//dwOpcode = VMD_PUSH_IMM32;
-		dwOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM32);
-	}
-	if (pOpType->OpSize == OP16) {
-		//dwOpcode = VMD_PUSH_IMM16;
-		dwOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM16);
-	}
-	if (pOpType->OpSize == OP8) {
-		//dwOpcode = VMD_PUSH_IMM8;
-		dwOpcode = FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM8);
+DWORD WINAPI FillPushImmOpcode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, Int32 opSize) {
+	//if (opSize == OP32) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM32);
+	//}
+	//if (opSize == OP16) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM16);
+	//}
+	//if (opSize == OP8) {
+	//	return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM8);
+	//}
+
+	switch (opSize){
+	case OP32:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM32);
+
+	case OP16:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM16);
+
+	case OP8:
+		return FillVMOpcode(bStackBackTrackBytes, bVMEIPBackTrackBytes, VMD_PUSH_IMM8);
+
 	}
 
-	return dwOpcode;
+	return 0xFFFFFFFF;
 }
 
-BYTE WINAPI JudgeHL8Bit(OPTYPE* pOpType) {
-	if (strstr("al|bl|cl|dl", pOpType->OpMnemonic) != 0) {
+BYTE WINAPI JudgeHL8Bit(CHAR* opMnemonic) {
+	if (strstr("al|bl|cl|dl", opMnemonic) != 0) {
 		return 0;
 	}
-	if (strstr("ah|bh|ch|dh", pOpType->OpMnemonic) != 0) {
+	if (strstr("ah|bh|ch|dh", opMnemonic) != 0) {
 		return 1;
 	}
 	return 0xFF;
+
 }
 
-DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, OPTYPE* pImmOpType, OPTYPE* pDestOpType) {
+DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, Int32 pImmOpSize, Int32 pDestOpSize) {
 	DWORD dwValue = 0;
-	if (pImmOpType->OpSize == OP32) {
+	//if (pImmOpSize == OP32) {
+	//	dwValue = (DWORD)(qwImmValue);
+	//	signed long dwSignedByte = (signed long)dwValue;
+	//	dwValue = (DWORD)dwSignedByte;
+	//}
+	//if (pImmOpSize == OP16) {
+	//	dwValue = (DWORD)(qwImmValue);
+	//	signed short int dwSignedByte = (signed short int)dwValue;
+	//	dwValue = (DWORD)dwSignedByte;
+	//}
+	//if (pImmOpSize == OP8) {
+	//	dwValue = (DWORD)(qwImmValue);
+	//	signed char dwSignedByte = (signed char)dwValue;
+	//	dwValue = (DWORD)dwSignedByte;
+	//}
+
+	switch (pImmOpSize) {
+	case OP32:
 		dwValue = (DWORD)(qwImmValue);
 		signed long dwSignedByte = (signed long)dwValue;
 		dwValue = (DWORD)dwSignedByte;
-	}
-	if (pImmOpType->OpSize == OP16) {
+
+	case OP16:
 		dwValue = (DWORD)(qwImmValue);
 		signed short int dwSignedByte = (signed short int)dwValue;
 		dwValue = (DWORD)dwSignedByte;
-	}
-	if (pImmOpType->OpSize == OP8) {
+
+	case OP8:
 		dwValue = (DWORD)(qwImmValue);
 		signed char dwSignedByte = (signed char)dwValue;
 		dwValue = (DWORD)dwSignedByte;
+
 	}
 
-	if (pDestOpType->OpSize == OP32) {
+	//if (pDestOpSize == OP32) {
+	//	dwValue = (DWORD)(DWORD)(dwValue);
+	//}
+	//if (pDestOpSize == OP16) {
+	//	dwValue = (DWORD)(WORD)(dwValue);
+	//}
+	//if (pDestOpSize == OP8) {
+	//	dwValue = (DWORD)(BYTE)(dwValue);
+	//}
+
+	switch (pDestOpSize) {
+	case OP32:
 		dwValue = (DWORD)(DWORD)(dwValue);
-	}
-	if (pDestOpType->OpSize == OP16) {
+
+	case OP16:
 		dwValue = (DWORD)(WORD)(dwValue);
-	}
-	if (pDestOpType->OpSize == OP8) {
+
+	case OP8:
 		dwValue = (DWORD)(BYTE)(dwValue);
+
 	}
+
 	return dwValue;
 }
 
@@ -313,15 +399,28 @@ DWORD WINAPI FillVMOpcode(BYTE bStackBackTrackBytes, BYTE bVMEIPBackTrackBytes, 
 	return dwOpcodeRet;
 }
 
-BYTE WINAPI GetOpSizeBytes(OPTYPE* pOpType){
-	if (pOpType->OpSize == OP32) {
+BYTE WINAPI GetOpSizeBytes(Int32 opSize){
+	//if (opSize == OP32) {
+	//	return 0x04;
+	//}
+	//if (opSize == OP16) {
+	//	return 0x02;
+	//}
+	//if (opSize == OP8) {
+	//	return 0x01;
+	//}
+
+	switch (opSize) {
+	case OP32:
 		return 0x04;
-	}
-	if (pOpType->OpSize == OP16) {
+
+	case OP16:
 		return 0x02;
-	}
-	if (pOpType->OpSize == OP8) {
+
+	case OP8:
 		return 0x01;
+
 	}
+
 	return 0x00;
 }
