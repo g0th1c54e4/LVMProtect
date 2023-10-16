@@ -187,23 +187,25 @@ DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, Int32 pImmOpSize, Int32
 	//	signed char dwSignedByte = (signed char)dwValue;
 	//	dwValue = (DWORD)dwSignedByte;
 	//}
+	signed short int dwSignedByte = 0;
 
 	switch (pImmOpSize) {
 	case OP32:
 		dwValue = (DWORD)(qwImmValue);
-		signed long dwSignedByte = (signed long)dwValue;
+		dwSignedByte = (signed long)dwValue;
 		dwValue = (DWORD)dwSignedByte;
-
+		break;
 	case OP16:
 		dwValue = (DWORD)(qwImmValue);
-		signed short int dwSignedByte = (signed short int)dwValue;
+		dwSignedByte = (signed short int)dwValue;
 		dwValue = (DWORD)dwSignedByte;
+		break;
 
 	case OP8:
 		dwValue = (DWORD)(qwImmValue);
-		signed char dwSignedByte = (signed char)dwValue;
+		dwSignedByte = (signed char)dwValue;
 		dwValue = (DWORD)dwSignedByte;
-
+		break;
 	}
 
 	//if (pDestOpSize == OP32) {
@@ -219,12 +221,15 @@ DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, Int32 pImmOpSize, Int32
 	switch (pDestOpSize) {
 	case OP32:
 		dwValue = (DWORD)(DWORD)(dwValue);
+		break;
 
 	case OP16:
 		dwValue = (DWORD)(WORD)(dwValue);
+		break;
 
 	case OP8:
 		dwValue = (DWORD)(BYTE)(dwValue);
+		break;
 
 	}
 

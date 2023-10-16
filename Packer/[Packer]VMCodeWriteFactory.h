@@ -22,8 +22,6 @@ private:
 	// 从进入写入状态开始，此前写入虚拟字节码的字节数（针对异常域 VMEIPBackTrackBytes）
 	BYTE m_bExceptionWriteBytes;
 
-
-
 public:
 
 	// 进入虚拟字节码写入状态
@@ -35,8 +33,11 @@ public:
 	//向VM栈中压入寄存器数据
 	VOID vdPushReg(OPTYPE* pOpType); //通过参数来将数据传输到VM栈中
 
-	//向VM栈中压入立即数数据
-	VOID vdPushImm(DWORD dwImmValue,Int32 Opsize); //第二个参数 [opSize] 仅仅指明实际需要压入VM栈的大小
+	//向VM栈中压入立即数数据(无符号)
+	VOID vdPushImm_unsignedImm(DWORD64 dwImmValue,Int32 Opsize); //第二个参数 [opSize] 仅仅指明实际需要压入VM栈的大小
+
+	//向VM栈中压入立即数数据(有符号)
+	VOID vdPushImm_signedImm(DWORD64 dwImmValue, Int32 opImmSize,Int32 opDestSize);
 	
 	//从VM栈中弹出数据到寄存器
 	VOID vdPopReg(OPTYPE* pOpType);
@@ -56,6 +57,20 @@ public:
 	// 结束虚拟字节码写入状态，并返回写入的虚拟化指令的长度
 	DWORD WriteEnd();
 
+	// 写入8字节(qword)的数据
+	VOID InsertQwordData(DWORD64 qwData);
+
+	// 写入4字节(dword)的数据
+	VOID InsertDwordData(DWORD dwData);
+
+	// 写入2字节(word)的数据
+	VOID InsertWordData(WORD wdData);
+
+	// 写入1字节(byte)的数据
+	VOID InsertByteData(BYTE bData);
+
+	// 写入任意长度字节的数据
+	VOID InsertData(LPVOID lpData, DWORD dwSize);
 };
 
 #endif

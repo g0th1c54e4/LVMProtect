@@ -55,6 +55,8 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 		return Build_retn(pConDisasm, pbVMBlockCode, dwVMBlockCodeVirtualAddress, dwOriginCodelen, lpVMBlockAreaBuffer, dwVMEntryAddr, dwFuncHeadVA, dwFuncTailVA, onlyReturnLenght);
 	}
 	//可以判断第一个字符是不是'j'
+	
+	//这里可以优化一下，助记符的字符串判断和指令类型都可以判断一下
 	//if (strcmp(pConDisasm->Instruction.Mnemonic, "jmp") == 0) {
 	if (pConDisasm->Instruction.BranchType == JmpType) {
 		return Build_jmp(pConDisasm, pbVMBlockCode, dwVMBlockCodeVirtualAddress, dwOriginCodelen, lpVMBlockAreaBuffer, dwVMEntryAddr, dwFuncHeadVA, dwFuncTailVA, onlyReturnLenght);
@@ -151,6 +153,9 @@ DWORD WINAPI SpecialOpcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode
 }
 
 DWORD WINAPI Build_call(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)  {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 		BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
 		if (onlyReturnLenght == TRUE) { return 17 + sizeof(code_VMEntryStub); }
@@ -168,6 +173,16 @@ DWORD WINAPI Build_call(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlock
 		RtlCopyMemory((pbVMBlockCode + 17), code_VMEntryStub, sizeof(code_VMEntryStub) - 1);
 
 		return 17 + sizeof(code_VMEntryStub);
+
+		//开始延伸vmwf写法
+
+		//BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
+		//vmwf.BuildVMOpcode(0x00, VMD_PUSH_REG32);
+		//vmwf.InsertByteData(GprGetRegOffset(pConDisasm->Operand1.Registers.gpr));
+		//vmwf.BuildVMOpcode(0x04, VMD_PUSH_IMM32);
+		//vmwf.InsertDwordData((DWORD)(dwVMBlockCodeVirtualAddress + 17));
+		//vmwf.BuildVMOpcode(0x08, VM_CALL);
+		//直接在类内部实现vCall，下次再写
 	}
 
 	if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
@@ -212,6 +227,9 @@ DWORD WINAPI Build_call(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlock
 }
 
 DWORD WINAPI Build_loop(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)  {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -226,6 +244,9 @@ DWORD WINAPI Build_loop(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlock
 }
 
 DWORD WINAPI Build_loope(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght) {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -240,6 +261,9 @@ DWORD WINAPI Build_loope(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBloc
 }
 
 DWORD WINAPI Build_loopne(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght){
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -254,6 +278,9 @@ DWORD WINAPI Build_loopne(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlo
 }
 
 DWORD WINAPI Build_jmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 9; }
 
@@ -297,6 +324,9 @@ DWORD WINAPI Build_jmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_jo(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)    {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -318,6 +348,9 @@ DWORD WINAPI Build_jo(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 }
 
 DWORD WINAPI Build_jno(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -339,6 +372,9 @@ DWORD WINAPI Build_jno(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_jb(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)    {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -360,6 +396,9 @@ DWORD WINAPI Build_jb(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 }
 
 DWORD WINAPI Build_jnb(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -381,6 +420,9 @@ DWORD WINAPI Build_jnb(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_je(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)    {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -402,6 +444,9 @@ DWORD WINAPI Build_je(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 }
 
 DWORD WINAPI Build_jne(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -423,6 +468,9 @@ DWORD WINAPI Build_jne(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_jna(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -444,6 +492,9 @@ DWORD WINAPI Build_jna(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_ja(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)    {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -465,6 +516,9 @@ DWORD WINAPI Build_ja(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 }
 
 DWORD WINAPI Build_js(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)    {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -486,6 +540,9 @@ DWORD WINAPI Build_js(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 }
 
 DWORD WINAPI Build_jns(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -507,6 +564,9 @@ DWORD WINAPI Build_jns(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_jp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)    {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -528,6 +588,9 @@ DWORD WINAPI Build_jp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 }
 
 DWORD WINAPI Build_jnp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -549,6 +612,9 @@ DWORD WINAPI Build_jnp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_jl(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)    {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -570,6 +636,9 @@ DWORD WINAPI Build_jl(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 }
 
 DWORD WINAPI Build_jnl(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -591,6 +660,9 @@ DWORD WINAPI Build_jnl(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_jng(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)   {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -612,6 +684,9 @@ DWORD WINAPI Build_jng(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 }
 
 DWORD WINAPI Build_jg(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)    {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -633,6 +708,9 @@ DWORD WINAPI Build_jg(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 }
 
 DWORD WINAPI Build_jecxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght) {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 
@@ -654,6 +732,9 @@ DWORD WINAPI Build_jecxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBloc
 }
 
 DWORD WINAPI Build_jcxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght)  {
+	VMCodeWriteFactory vmwf;
+	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
 		if (onlyReturnLenght == TRUE) { return 12; }
 

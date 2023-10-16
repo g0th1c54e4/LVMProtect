@@ -86,7 +86,7 @@ VOID VMCodeWriteFactory::vdPushReg(OPTYPE* pOpType){
 	return;
 }
 
-VOID VMCodeWriteFactory::vdPushImm(DWORD dwImmValue, Int32 Opsize){
+VOID VMCodeWriteFactory::vdPushImm_unsignedImm(DWORD64 dwImmValue, Int32 Opsize){
 	if (m_bOnlyRetuenLen == TRUE) {
 		m_dwVMCodeLen += 8;
 		return;
@@ -104,6 +104,22 @@ VOID VMCodeWriteFactory::vdPushImm(DWORD dwImmValue, Int32 Opsize){
 	
 }
 
+VOID VMCodeWriteFactory::vdPushImm_signedImm(DWORD64 dwImmValue, Int32 opImmOpSize, Int32 opDestOpSize){
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += 8;
+		return;
+	}
+
+	*(DWORD*)(m_pbVMBlockCode) = FillPushImmOpcode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, opDestOpSize);
+	*(DWORD*)(m_pbVMBlockCode + 4) = (DWORD)TransformImmSingleValue(dwImmValue, opImmOpSize, opDestOpSize);
+
+	m_bExceptionPushBytes += GetOpSizeBytes(opImmOpSize);
+	m_bExceptionWriteBytes += 8;
+
+	m_dwVMCodeLen += 8;
+	m_pbVMBlockCode += 8;
+	return;
+}
 
 VOID VMCodeWriteFactory::vdPopReg(OPTYPE* pOpType){
 	if (m_bOnlyRetuenLen == TRUE) {
@@ -147,11 +163,67 @@ VOID VMCodeWriteFactory::BuildVMOpcode(BYTE bStackBackTrackBytes, WORD wdVMOpcod
 		return;
 	}
 	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(bStackBackTrackBytes, m_bExceptionWriteBytes + 4, wdVMOpcode);
-
+	
 	m_bExceptionPushBytes += bStackBackTrackBytes;
 	m_bExceptionWriteBytes += 4;
 	
 	m_dwVMCodeLen += 4;
 	m_pbVMBlockCode += 4;
+	return;
+}
+
+VOID VMCodeWriteFactory::InsertQwordData(DWORD64 qwData){
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += 8;
+		return;
+	}
+	*(DWORD64*)(m_pbVMBlockCode) = qwData;
+
+	m_dwVMCodeLen += 8;
+	m_pbVMBlockCode += 8;
+	return;
+}
+
+VOID VMCodeWriteFactory::InsertDwordData(DWORD dwData) {
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += 4;
+		return;
+	}
+
+	m_dwVMCodeLen += 4;
+	m_pbVMBlockCode += 4;
+	return;
+}
+
+VOID VMCodeWriteFactory::InsertWordData(WORD wdData) {
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += 2;
+		return;
+	}
+
+	m_dwVMCodeLen += 2;
+	m_pbVMBlockCode += 2;
+	return;
+}
+
+VOID VMCodeWriteFactory::InsertByteData(BYTE bData) {
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += 1;
+		return;
+	}
+
+	m_dwVMCodeLen += 1;
+	m_pbVMBlockCode += 1;
+	return;
+}
+
+VOID VMCodeWriteFactory::InsertData(LPVOID lpData, DWORD dwSize) {
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += dwSize;
+		return;
+	}
+
+	m_dwVMCodeLen += dwSize;
+	m_pbVMBlockCode += dwSize;
 	return;
 }

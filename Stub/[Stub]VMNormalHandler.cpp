@@ -889,7 +889,7 @@ VOID WINAPI vTest8() {
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI vLeave() { //可能可以转换为更多的原子指令?
+VOID WINAPI vLeave() { //可能可以转换为更多的原子指令? 肯定可以啊
 	_asm {
 		mov eax, dword ptr[esi + VM_CONTEXT_EBP_OFFSET]
 		mov ebp, eax
