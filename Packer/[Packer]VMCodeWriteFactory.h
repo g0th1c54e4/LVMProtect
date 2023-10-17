@@ -48,7 +48,7 @@ public:
 	//从VM栈中释放第一个数据
 	VOID vdFree();
 
-	//写入VMBlock执行终止的虚拟字节码
+	//退出虚拟机
 	VOID vdRetn(WORD wdReleaseBytes);
 
 	// 构建VMCODE
@@ -78,7 +78,8 @@ public:
 	// (内部函数)填充MEM的传参
 	VOID DFillMemParam(OPTYPE* pOpType);
 
-	
+	// (内部函数)偏移地址计算
+	DWORD JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtualAddr, DWORD dwCurrentCodeLen);
 
 };
 

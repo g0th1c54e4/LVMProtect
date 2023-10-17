@@ -21,12 +21,6 @@ DWORD WINAPI Build_retn(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturn
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
-	//if (onlyReturnLenght == TRUE) { return 6; }
-	//
-	//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_RETN);
-	//*(WORD*)(pbVMBlockCode + 4) = (WORD)0x0000;
-	//return 6;
-
 	vmwf.vdRetn(0x0000);
 
 	return vmwf.WriteEnd();

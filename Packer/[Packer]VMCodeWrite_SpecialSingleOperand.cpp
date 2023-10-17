@@ -221,16 +221,8 @@ DWORD WINAPI Build_loop(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlock
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
-		//
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_LOOP);
-		//return 12;
 
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
 		vmwf.BuildVMOpcode(0x04, VM_LOOP);
@@ -245,16 +237,8 @@ DWORD WINAPI Build_loope(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBloc
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
-		//
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_LOOPE);
-		//return 12;
 
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
 		vmwf.BuildVMOpcode(0x04, VM_LOOPE);
@@ -269,16 +253,8 @@ DWORD WINAPI Build_loopne(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
-		//
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_LOOPNE);
-		//return 12;
 
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
 		vmwf.BuildVMOpcode(0x04, VM_LOOPNE);
@@ -293,14 +269,6 @@ DWORD WINAPI Build_jmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
-		//if (onlyReturnLenght == TRUE) { return 9; }
-		//
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_REG32);
-		//*(pbVMBlockCode + 4) = GprGetRegOffset(pConDisasm->Operand1.Registers.gpr);
-		//
-		//*(DWORD*)(pbVMBlockCode + 5) = FillVMOpcode(0x04, 9, VM_JMP_OUT);
-		////退出虚拟机再跳转
-		//return 9;
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_REG32);
 		vmwf.InsertByteData(GprGetRegOffset(pConDisasm->Operand1.Registers.gpr));
@@ -310,13 +278,6 @@ DWORD WINAPI Build_jmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	}
 
 	if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
-		//if (onlyReturnLenght == TRUE) { return 25; }
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_MEM32);
-		//FillMemParam(&pConDisasm->Operand1, pbVMBlockCode + 4);
-		//
-		//*(DWORD*)(pbVMBlockCode + 21) = FillVMOpcode(0x04, 25, VM_JMP_OUT);
-		////退出虚拟机再跳转
-		//return 25;
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_REG32);
 		vmwf.DFillMemParam(&pConDisasm->Operand1);
@@ -326,14 +287,8 @@ DWORD WINAPI Build_jmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	}
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JMP_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -342,14 +297,7 @@ DWORD WINAPI Build_jmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JMP);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
 		vmwf.BuildVMOpcode(0x04, VM_JMP);
@@ -364,13 +312,8 @@ DWORD WINAPI Build_jo(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JO_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -379,14 +322,7 @@ DWORD WINAPI Build_jo(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JO);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -402,13 +338,8 @@ DWORD WINAPI Build_jno(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JNO_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -417,14 +348,7 @@ DWORD WINAPI Build_jno(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JNO);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -440,13 +364,8 @@ DWORD WINAPI Build_jb(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JB_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -455,14 +374,7 @@ DWORD WINAPI Build_jb(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JB);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -478,13 +390,8 @@ DWORD WINAPI Build_jnb(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JAE_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -493,14 +400,8 @@ DWORD WINAPI Build_jnb(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JAE);
-		//return 12;
 
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -516,13 +417,8 @@ DWORD WINAPI Build_je(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JE_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -531,14 +427,8 @@ DWORD WINAPI Build_je(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JE);
-		//return 12;
 
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -554,13 +444,8 @@ DWORD WINAPI Build_jne(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JNE_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -569,14 +454,8 @@ DWORD WINAPI Build_jne(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JNE);
-		//return 12;
 
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -592,13 +471,8 @@ DWORD WINAPI Build_jna(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JBE_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -607,14 +481,7 @@ DWORD WINAPI Build_jna(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JBE);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -630,13 +497,8 @@ DWORD WINAPI Build_ja(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JA_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -645,14 +507,7 @@ DWORD WINAPI Build_ja(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JA);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -668,13 +523,8 @@ DWORD WINAPI Build_js(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JS_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -683,14 +533,7 @@ DWORD WINAPI Build_js(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JS);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -706,13 +549,8 @@ DWORD WINAPI Build_jns(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JNS_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -721,14 +559,7 @@ DWORD WINAPI Build_jns(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JNS);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -744,13 +575,8 @@ DWORD WINAPI Build_jp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JP_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -759,14 +585,7 @@ DWORD WINAPI Build_jp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JP);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -782,13 +601,8 @@ DWORD WINAPI Build_jnp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JNP_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -797,14 +611,7 @@ DWORD WINAPI Build_jnp(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JNP);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -820,13 +627,8 @@ DWORD WINAPI Build_jl(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JL_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -835,14 +637,7 @@ DWORD WINAPI Build_jl(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JL);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -858,13 +653,8 @@ DWORD WINAPI Build_jnl(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JGE_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -873,14 +663,7 @@ DWORD WINAPI Build_jnl(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JGE);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -896,13 +679,8 @@ DWORD WINAPI Build_jng(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JLE_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -911,14 +689,7 @@ DWORD WINAPI Build_jng(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockC
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JLE);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -934,13 +705,8 @@ DWORD WINAPI Build_jg(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JG_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -949,14 +715,7 @@ DWORD WINAPI Build_jg(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCo
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JG);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -972,13 +731,8 @@ DWORD WINAPI Build_jecxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBloc
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JECXZ_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -987,14 +741,7 @@ DWORD WINAPI Build_jecxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBloc
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JECXZ);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -1010,13 +757,8 @@ DWORD WINAPI Build_jcxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlock
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 
 	if (pConDisasm->Operand1.OpType == RELATIVE_ + CONSTANT_TYPE) {
-		if (onlyReturnLenght == TRUE) { return 12; }
 
 		if (((DWORD)pConDisasm->Instruction.AddrValue < dwFuncHeadVA) || ((DWORD)pConDisasm->Instruction.AddrValue > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
-			//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-			//*(DWORD*)(pbVMBlockCode + 4) = (DWORD)pConDisasm->Instruction.AddrValue;
-			//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JCXZ_OUT);
-			//return 12;
 
 			vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 			vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.AddrValue);
@@ -1025,14 +767,7 @@ DWORD WINAPI Build_jcxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlock
 			return vmwf.WriteEnd();
 		}
 
-		//DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
-		//*(DWORD*)(pbVMBlockCode + 4) = dwJumpOffset;
-		//
-		//*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_JCXZ);
-		//return 12;
-
-		DWORD dwJumpOffset = JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
+		DWORD dwJumpOffset = vmwf.JumpOffsetCount(pConDisasm, (DWORD)pConDisasm->Instruction.AddrValue, dwOriginCodelen); //计算
 
 		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
 		vmwf.InsertDwordData(dwJumpOffset);
@@ -1047,12 +782,7 @@ DWORD WINAPI Build_retn(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlock
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
 	if (pConDisasm->Operand1.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
-		//if (onlyReturnLenght == TRUE) { return 6; }
-		//
-		//*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_RETN);
-		//*(WORD*)(pbVMBlockCode + 4) = (WORD)pConDisasm->Instruction.Immediat;
-		//return 6;
-
+		
 		vmwf.vdRetn((WORD)pConDisasm->Instruction.Immediat);
 
 		return vmwf.WriteEnd();

@@ -256,3 +256,75 @@ VOID VMCodeWriteFactory::DFillMemParam(OPTYPE* pOpType){
 	m_dwVMCodeLen += 17;
 	return;
 }
+
+
+DWORD VMCodeWriteFactory::JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD dwTargetVirtualAddr, DWORD dwCurrentCodeLen) {
+	if (m_bOnlyRetuenLen == TRUE) {
+		// 防止嵌套调用而导致的堆栈溢出
+		return 0x00000000;
+	}
+	DISASM conDisasm = { 0 };
+	RtlCopyMemory(&conDisasm, conCurrentDisasm, sizeof(DISASM));
+	signed long dwOffset = 0;//返回值
+
+	DWORD64 qwCurrenDisasmEIP = conDisasm.EIP + dwCurrentCodeLen;
+	DWORD dwCurrenDisasmtVirtualAddr = conDisasm.VirtualAddr + dwCurrentCodeLen;
+	signed long dwSubValue = dwTargetVirtualAddr - dwCurrenDisasmtVirtualAddr;
+	DWORD64 qwTargetDisasmEIP = qwCurrenDisasmEIP + dwSubValue;
+
+	INT len = 0, Error = 0;
+	conDisasm.EIP = min(qwCurrenDisasmEIP, qwTargetDisasmEIP);
+	conDisasm.VirtualAddr = min(dwCurrenDisasmtVirtualAddr, dwTargetVirtualAddr);
+	while ((!Error)) {
+		len = Disasm(&conDisasm);
+		if (len != UNKNOWN_OPCODE) {
+			if (conDisasm.VirtualAddr == max(dwCurrenDisasmtVirtualAddr, dwTargetVirtualAddr)) {
+				break;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_BEGIN_SIGNATURE, LVMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, LVMPROTECT_END_SIGNATURE, LVMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + LVMPROTECT_END_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = conDisasm.VirtualAddr + LVMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_BEGIN_SIGNATURE, VMPROTECT_BEGIN_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_BEGIN_SIGNATURE_SIZE;
+				continue;
+			}
+			if (memcmp((LPVOID)conDisasm.EIP, VMPROTECT_END_SIGNATURE, VMPROTECT_END_SIGNATURE_SIZE) == 0) {
+				conDisasm.EIP = conDisasm.EIP + VMPROTECT_END_SIGNATURE_SIZE;
+				conDisasm.VirtualAddr = conDisasm.VirtualAddr + VMPROTECT_END_SIGNATURE_SIZE;
+				continue;
+			}
+
+			DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
+			DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, NULL, NULL, TRUE);//特殊指令所构建的代码占用的字节数
+
+			if (dwVMOpcodeLen + dwVMSpecialOpcodeLen == 0) {
+				//不可模拟指令
+				dwOffset += VMUnknownOpcodeProcessor(&conDisasm, NULL, NULL, NULL, len, TRUE);
+			}
+			else {
+				dwOffset += dwVMOpcodeLen + dwVMSpecialOpcodeLen;
+			}
+
+			conDisasm.EIP = conDisasm.EIP + len;
+			conDisasm.VirtualAddr = conDisasm.VirtualAddr + len;
+		}
+		else {
+			Error = 1;
+		}
+	}
+	if (dwTargetVirtualAddr > dwCurrenDisasmtVirtualAddr) {
+		return dwOffset;
+	}
+	else {
+		return -dwOffset;
+	}
+}
