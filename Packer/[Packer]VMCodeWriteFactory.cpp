@@ -189,6 +189,7 @@ VOID VMCodeWriteFactory::InsertDwordData(DWORD dwData) {
 		m_dwVMCodeLen += 4;
 		return;
 	}
+	*(DWORD*)(m_pbVMBlockCode) = dwData;
 
 	m_dwVMCodeLen += 4;
 	m_pbVMBlockCode += 4;
@@ -200,6 +201,7 @@ VOID VMCodeWriteFactory::InsertWordData(WORD wdData) {
 		m_dwVMCodeLen += 2;
 		return;
 	}
+	*(WORD*)(m_pbVMBlockCode) = wdData;
 
 	m_dwVMCodeLen += 2;
 	m_pbVMBlockCode += 2;
@@ -211,6 +213,7 @@ VOID VMCodeWriteFactory::InsertByteData(BYTE bData) {
 		m_dwVMCodeLen += 1;
 		return;
 	}
+	*(BYTE*)(m_pbVMBlockCode) = bData;
 
 	m_dwVMCodeLen += 1;
 	m_pbVMBlockCode += 1;
@@ -222,8 +225,34 @@ VOID VMCodeWriteFactory::InsertData(LPVOID lpData, DWORD dwSize) {
 		m_dwVMCodeLen += dwSize;
 		return;
 	}
+	RtlCopyMemory(m_pbVMBlockCode, lpData, dwSize);
 
 	m_dwVMCodeLen += dwSize;
 	m_pbVMBlockCode += dwSize;
+	return;
+}
+
+VOID VMCodeWriteFactory::DFillMemParam(OPTYPE* pOpType){
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += 17;
+		return;
+	}
+
+	DWORD bBaseRegOffset = (DWORD)GprGetRegOffsetMem(pOpType->Memory.BaseRegister);
+	DWORD bIndexRegOffset = (DWORD)GprGetRegOffsetMem(pOpType->Memory.IndexRegister);
+	DWORD dwScale = (DWORD)pOpType->Memory.Scale;
+	DWORD dwDisplacement = (DWORD)pOpType->Memory.Displacement;
+	BYTE bSegReg = (BYTE)pOpType->SegmentReg;
+	if (dwScale == 0) {
+		dwScale = 1;
+	}
+	*(DWORD*)(m_pbVMBlockCode) = bBaseRegOffset;
+	*(DWORD*)(m_pbVMBlockCode + 4) = bIndexRegOffset;
+	*(DWORD*)(m_pbVMBlockCode + 8) = dwScale;
+	*(DWORD*)(m_pbVMBlockCode + 12) = dwDisplacement;
+	*(m_pbVMBlockCode + 16) = bSegReg;
+
+	m_pbVMBlockCode += 17;
+	m_dwVMCodeLen += 17;
 	return;
 }

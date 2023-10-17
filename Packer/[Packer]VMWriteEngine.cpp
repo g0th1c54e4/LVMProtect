@@ -171,7 +171,7 @@ VOID WINAPI LVMProtect_PreAnalysis_SDKFunction(DWORD64 qwSectionStartAddress, DW
 			//  //SDK方式还需要清空VM标志
 			//	continue;
 			//}
-
+			
 			// 处理VC-SEH异常
 			DWORD dwVirtualScopeTableAddr = 0;
 			if (IsVcSehFunction(qwFuncHeadAddr, qwFuncTailAddr, dwFuncHeadAddrVA, dwFuncTailAddrVA, bFileType, &dwVirtualScopeTableAddr) == TRUE) {

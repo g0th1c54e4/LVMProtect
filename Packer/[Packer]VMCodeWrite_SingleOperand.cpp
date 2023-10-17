@@ -106,8 +106,9 @@ DWORD WINAPI Build_push(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturn
 		//
 		//return 12;
 
-		vmwf.vdPushImm_unsignedImm(pConDisasm->Instruction.Immediat, OP32);
-		vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize), VM_PUSH32);
+		vmwf.BuildVMOpcode(0x00, VMD_PUSH_IMM32);
+		vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.Immediat);
+		vmwf.BuildVMOpcode(0x04, VM_PUSH32);
 
 		return vmwf.WriteEnd();
 	}

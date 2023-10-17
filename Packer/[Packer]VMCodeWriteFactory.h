@@ -71,6 +71,15 @@ public:
 
 	// 写入任意长度字节的数据
 	VOID InsertData(LPVOID lpData, DWORD dwSize);
+
+	// - - - - - - - - - - - - - 
+	// 以下为可调用的内部函数，以供特殊的虚拟化用途
+
+	// (内部函数)填充MEM的传参
+	VOID DFillMemParam(OPTYPE* pOpType);
+
+	
+
 };
 
 #endif
