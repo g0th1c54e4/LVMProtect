@@ -8,7 +8,6 @@ VOID VMCodeWriteFactory::WriteBegin(BYTE* pbVMBlockCode, BOOL bOnlyRetuenLen){
 	m_dwVMCodeLen = 0;
 	m_pbVMBlockCode = pbVMBlockCode;
 	m_bOnlyRetuenLen = bOnlyRetuenLen;
-	m_bExceptionPushBytes = 0;
 	m_bExceptionWriteBytes = 0;
 
 	return;
@@ -17,7 +16,6 @@ VOID VMCodeWriteFactory::WriteBegin(BYTE* pbVMBlockCode, BOOL bOnlyRetuenLen){
 DWORD VMCodeWriteFactory::WriteEnd(){
 	m_pbVMBlockCode = 0;
 	m_bOnlyRetuenLen = FALSE;
-	m_bExceptionPushBytes = 0;
 	m_bExceptionWriteBytes = 0;
 	return m_dwVMCodeLen;
 }
@@ -29,9 +27,8 @@ VOID VMCodeWriteFactory::vdRetn(WORD wdReleaseBytes){
 		return;
 	}
 
-	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, VMD_RETN);
+	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(m_bExceptionWriteBytes + 4, VMD_RETN);
 	*(WORD*)(m_pbVMBlockCode + 4) = wdReleaseBytes;
-	m_bExceptionPushBytes -= 4;
 	m_bExceptionWriteBytes += 6;
 
 	m_dwVMCodeLen += 6;
@@ -44,8 +41,7 @@ VOID VMCodeWriteFactory::vdFree(){
 		m_dwVMCodeLen += 4;
 		return;
 	}
-	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, VMD_FREE);
-	m_bExceptionPushBytes -= 4;
+	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(m_bExceptionWriteBytes + 4, VMD_FREE);
 	m_bExceptionWriteBytes += 4;
 
 	m_dwVMCodeLen += 4;
@@ -58,10 +54,9 @@ VOID VMCodeWriteFactory::vdPushMem(OPTYPE* pOpType){
 		m_dwVMCodeLen += 21;
 		return;
 	}
-	*(DWORD*)(m_pbVMBlockCode) = FillPushMemOpCode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, pOpType->OpSize);
+	*(DWORD*)(m_pbVMBlockCode) = FillPushMemOpCode(m_bExceptionWriteBytes + 4, pOpType->OpSize);
 	FillMemParam(pOpType, m_pbVMBlockCode + 4);
 
-	m_bExceptionPushBytes += GetOpSizeBytes(pOpType->OpSize);
 	m_bExceptionWriteBytes += 21;
 
 	m_dwVMCodeLen += 21;
@@ -75,10 +70,9 @@ VOID VMCodeWriteFactory::vdPushReg(OPTYPE* pOpType){
 		return;
 	}
 
-	*(DWORD*)(m_pbVMBlockCode) = FillPushRegOpCode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, pOpType->OpSize, pOpType->OpMnemonic);
+	*(DWORD*)(m_pbVMBlockCode) = FillPushRegOpCode(m_bExceptionWriteBytes + 4, pOpType->OpSize, pOpType->OpMnemonic);
 	*(m_pbVMBlockCode + 4) = GprGetRegOffset(pOpType->Registers.gpr);
 
-	m_bExceptionPushBytes += GetOpSizeBytes(pOpType->OpSize);
 	m_bExceptionWriteBytes += 5;
 
 	m_dwVMCodeLen += 5;
@@ -92,10 +86,9 @@ VOID VMCodeWriteFactory::vdPushImm_unsignedImm(DWORD64 dwImmValue, Int32 Opsize)
 		return;
 	}
 
-	*(DWORD*)(m_pbVMBlockCode) = FillPushImmOpcode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, Opsize);
+	*(DWORD*)(m_pbVMBlockCode) = FillPushImmOpcode(m_bExceptionWriteBytes + 4, Opsize);
 	*(DWORD*)(m_pbVMBlockCode + 4) = (DWORD)dwImmValue;
 
-	m_bExceptionPushBytes += GetOpSizeBytes(Opsize);
 	m_bExceptionWriteBytes += 8;
 
 	m_dwVMCodeLen += 8;
@@ -110,10 +103,9 @@ VOID VMCodeWriteFactory::vdPushImm_signedImm(DWORD64 dwImmValue, Int32 opImmOpSi
 		return;
 	}
 
-	*(DWORD*)(m_pbVMBlockCode) = FillPushImmOpcode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, opDestOpSize);
+	*(DWORD*)(m_pbVMBlockCode) = FillPushImmOpcode(m_bExceptionWriteBytes + 4, opDestOpSize);
 	*(DWORD*)(m_pbVMBlockCode + 4) = (DWORD)TransformImmSingleValue(dwImmValue, opImmOpSize, opDestOpSize);
 
-	m_bExceptionPushBytes += GetOpSizeBytes(opImmOpSize);
 	m_bExceptionWriteBytes += 8;
 
 	m_dwVMCodeLen += 8;
@@ -126,10 +118,9 @@ VOID VMCodeWriteFactory::vdPopReg(OPTYPE* pOpType){
 		m_dwVMCodeLen += 5;
 		return;
 	}
-	*(DWORD*)(m_pbVMBlockCode) = FillPopRegOpCode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, pOpType->OpSize, pOpType->OpMnemonic);
+	*(DWORD*)(m_pbVMBlockCode) = FillPopRegOpCode(m_bExceptionWriteBytes + 4, pOpType->OpSize, pOpType->OpMnemonic);
 	*(m_pbVMBlockCode + 4) = GprGetRegOffset(pOpType->Registers.gpr);
 
-	m_bExceptionPushBytes -= GetOpSizeBytes(pOpType->OpSize);
 	m_bExceptionWriteBytes += 5;
 
 	m_dwVMCodeLen += 5;
@@ -145,10 +136,9 @@ VOID VMCodeWriteFactory::vdPopMem(OPTYPE* pOpType){
 		return;
 	}
 
-	*(DWORD*)(m_pbVMBlockCode) = FillPopMemOpCode(m_bExceptionPushBytes, m_bExceptionWriteBytes + 4, pOpType->OpSize);
+	*(DWORD*)(m_pbVMBlockCode) = FillPopMemOpCode(m_bExceptionWriteBytes + 4, pOpType->OpSize);
 	FillMemParam(pOpType, m_pbVMBlockCode + 4);
 
-	m_bExceptionPushBytes -= GetOpSizeBytes(pOpType->OpSize);
 	m_bExceptionWriteBytes += 21;
 
 	m_dwVMCodeLen += 21;
@@ -157,14 +147,13 @@ VOID VMCodeWriteFactory::vdPopMem(OPTYPE* pOpType){
 
 }
 
-VOID VMCodeWriteFactory::BuildVMOpcode(BYTE bStackBackTrackBytes, WORD wdVMOpcode){
+VOID VMCodeWriteFactory::BuildVMOpcode(WORD wdVMOpcode){
 	if (m_bOnlyRetuenLen == TRUE) {
 		m_dwVMCodeLen += 4;
 		return;
 	}
-	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(bStackBackTrackBytes, m_bExceptionWriteBytes + 4, wdVMOpcode);
+	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(m_bExceptionWriteBytes + 4, wdVMOpcode);
 	
-	m_bExceptionPushBytes += bStackBackTrackBytes;
 	m_bExceptionWriteBytes += 4;
 	
 	m_dwVMCodeLen += 4;
@@ -179,6 +168,8 @@ VOID VMCodeWriteFactory::InsertQwordData(DWORD64 qwData){
 	}
 	*(DWORD64*)(m_pbVMBlockCode) = qwData;
 
+	m_bExceptionWriteBytes += 8;
+
 	m_dwVMCodeLen += 8;
 	m_pbVMBlockCode += 8;
 	return;
@@ -190,6 +181,8 @@ VOID VMCodeWriteFactory::InsertDwordData(DWORD dwData) {
 		return;
 	}
 	*(DWORD*)(m_pbVMBlockCode) = dwData;
+
+	m_bExceptionWriteBytes += 4;
 
 	m_dwVMCodeLen += 4;
 	m_pbVMBlockCode += 4;
@@ -203,6 +196,8 @@ VOID VMCodeWriteFactory::InsertWordData(WORD wdData) {
 	}
 	*(WORD*)(m_pbVMBlockCode) = wdData;
 
+	m_bExceptionWriteBytes += 2;
+
 	m_dwVMCodeLen += 2;
 	m_pbVMBlockCode += 2;
 	return;
@@ -215,6 +210,8 @@ VOID VMCodeWriteFactory::InsertByteData(BYTE bData) {
 	}
 	*(BYTE*)(m_pbVMBlockCode) = bData;
 
+	m_bExceptionWriteBytes += 1;
+
 	m_dwVMCodeLen += 1;
 	m_pbVMBlockCode += 1;
 	return;
@@ -226,6 +223,8 @@ VOID VMCodeWriteFactory::InsertData(LPVOID lpData, DWORD dwSize) {
 		return;
 	}
 	RtlCopyMemory(m_pbVMBlockCode, lpData, dwSize);
+
+	m_bExceptionWriteBytes += dwSize;
 
 	m_dwVMCodeLen += dwSize;
 	m_pbVMBlockCode += dwSize;
@@ -251,6 +250,8 @@ VOID VMCodeWriteFactory::DFillMemParam(OPTYPE* pOpType){
 	*(DWORD*)(m_pbVMBlockCode + 8) = dwScale;
 	*(DWORD*)(m_pbVMBlockCode + 12) = dwDisplacement;
 	*(m_pbVMBlockCode + 16) = bSegReg;
+
+	m_bExceptionWriteBytes += 17;
 
 	m_pbVMBlockCode += 17;
 	m_dwVMCodeLen += 17;

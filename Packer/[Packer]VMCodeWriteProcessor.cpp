@@ -46,10 +46,10 @@ DWORD WINAPI VMUnknownOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, D
 	BYTE code_VMEntryStub[] = "\x68\x00\x00\x00\x00\x68\x00\x00\x00\x00\xC3";
 	if (onlyReturnLenght == TRUE) { return (12 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1); }
 
-	*(DWORD*)(pbVMBlockCode) = FillVMOpcode(0x00, 4, VMD_PUSH_IMM32);
+	*(DWORD*)(pbVMBlockCode) = FillVMOpcode(4, VMD_PUSH_IMM32);
 	*(DWORD*)(pbVMBlockCode + 4) = (DWORD)(dwVMBlockCodeVirtualAddress + 12); //要跳转的地址
 
-	*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(0x04, 12, VM_UNKNOWN_OPCODE);
+	*(DWORD*)(pbVMBlockCode + 8) = FillVMOpcode(12, VM_UNKNOWN_OPCODE);
 
 	*(DWORD*)(code_VMEntryStub + 0x1) = (dwVMBlockCodeVirtualAddress + 12 + dwOriginCodelen + sizeof(code_VMEntryStub) + 1); //写入下一个字节码的位置
 	*(DWORD*)(code_VMEntryStub + 0x6) = dwVMEntryAddr; //VMEntry入口地址

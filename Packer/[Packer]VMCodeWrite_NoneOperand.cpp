@@ -80,7 +80,7 @@ DWORD WINAPI Build_pushad(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyRetu
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_PUSHAD);
+	vmwf.BuildVMOpcode(VM_PUSHAD);
 
 	return vmwf.WriteEnd();
 }
@@ -89,7 +89,7 @@ DWORD WINAPI Build_popad(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyRetur
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_POPAD);
+	vmwf.BuildVMOpcode(VM_POPAD);
 
 	return vmwf.WriteEnd();
 }
@@ -98,7 +98,7 @@ DWORD WINAPI Build_pushfd(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyRetu
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_PUSHFD);
+	vmwf.BuildVMOpcode(VM_PUSHFD);
 
 	return vmwf.WriteEnd();
 }
@@ -107,7 +107,7 @@ DWORD WINAPI Build_popfd(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyRetur
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_POPFD);
+	vmwf.BuildVMOpcode(VM_POPFD);
 
 	return vmwf.WriteEnd();
 }
@@ -116,7 +116,7 @@ DWORD WINAPI Build_nop(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_NOP);
+	vmwf.BuildVMOpcode(VM_NOP);
 
 	return vmwf.WriteEnd();
 }
@@ -125,7 +125,7 @@ DWORD WINAPI Build_clc(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_CLC);
+	vmwf.BuildVMOpcode(VM_CLC);
 
 	return vmwf.WriteEnd();
 }
@@ -134,7 +134,7 @@ DWORD WINAPI Build_stc(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_STC);
+	vmwf.BuildVMOpcode(VM_STC);
 
 	return vmwf.WriteEnd();
 }
@@ -143,7 +143,7 @@ DWORD WINAPI Build_cmc(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_CMC);
+	vmwf.BuildVMOpcode(VM_CMC);
 
 	return vmwf.WriteEnd();
 }
@@ -152,7 +152,7 @@ DWORD WINAPI Build_cld(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_CLD);
+	vmwf.BuildVMOpcode(VM_CLD);
 
 	return vmwf.WriteEnd();
 }
@@ -161,7 +161,7 @@ DWORD WINAPI Build_std(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_STD);
+	vmwf.BuildVMOpcode(VM_STD);
 
 	return vmwf.WriteEnd();
 }
@@ -170,7 +170,7 @@ DWORD WINAPI Build_cli(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_CLI);
+	vmwf.BuildVMOpcode(VM_CLI);
 
 	return vmwf.WriteEnd();
 }
@@ -179,7 +179,7 @@ DWORD WINAPI Build_sti(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_STI);
+	vmwf.BuildVMOpcode(VM_STI);
 
 	return vmwf.WriteEnd();
 }
@@ -188,7 +188,7 @@ DWORD WINAPI Build_leave(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyRetur
 
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
-	vmwf.BuildVMOpcode(0x00, VM_LEAVE);
+	vmwf.BuildVMOpcode(VM_LEAVE);
 
 	return vmwf.WriteEnd();
 }

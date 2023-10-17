@@ -112,13 +112,13 @@ DWORD WINAPI Build_sub(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB32);
+				vmwf.BuildVMOpcode(VM_SUB32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB16);
+				vmwf.BuildVMOpcode(VM_SUB16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB8);
+				vmwf.BuildVMOpcode(VM_SUB8);
 
 			}
 
@@ -133,13 +133,13 @@ DWORD WINAPI Build_sub(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB32);
+				vmwf.BuildVMOpcode(VM_SUB32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB16);
+				vmwf.BuildVMOpcode(VM_SUB16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB8);
+				vmwf.BuildVMOpcode(VM_SUB8);
 
 			}
 
@@ -153,13 +153,13 @@ DWORD WINAPI Build_sub(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_SUB32);
+				vmwf.BuildVMOpcode(VM_SUB32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_SUB16);
+				vmwf.BuildVMOpcode(VM_SUB16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_SUB8);
+				vmwf.BuildVMOpcode(VM_SUB8);
 
 			}
 
@@ -176,13 +176,13 @@ DWORD WINAPI Build_sub(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB32);
+				vmwf.BuildVMOpcode(VM_SUB32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB16);
+				vmwf.BuildVMOpcode(VM_SUB16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_SUB8);
+				vmwf.BuildVMOpcode(VM_SUB8);
 
 			}
 
@@ -196,13 +196,13 @@ DWORD WINAPI Build_sub(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_SUB32);
+				vmwf.BuildVMOpcode(VM_SUB32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_SUB16);
+				vmwf.BuildVMOpcode(VM_SUB16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_SUB8);
+				vmwf.BuildVMOpcode(VM_SUB8);
 
 			}
 
@@ -225,13 +225,13 @@ DWORD WINAPI Build_add(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD32);
+				vmwf.BuildVMOpcode(VM_ADD32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD16);
+				vmwf.BuildVMOpcode(VM_ADD16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD8);
+				vmwf.BuildVMOpcode(VM_ADD8);
 
 			}
 
@@ -246,13 +246,13 @@ DWORD WINAPI Build_add(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD32);
+				vmwf.BuildVMOpcode(VM_ADD32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD16);
+				vmwf.BuildVMOpcode(VM_ADD16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD8);
+				vmwf.BuildVMOpcode(VM_ADD8);
 
 			}
 
@@ -267,13 +267,13 @@ DWORD WINAPI Build_add(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_ADD32);
+				vmwf.BuildVMOpcode(VM_ADD32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_ADD16);
+				vmwf.BuildVMOpcode(VM_ADD16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_ADD8);
+				vmwf.BuildVMOpcode(VM_ADD8);
 
 			}
 
@@ -290,13 +290,13 @@ DWORD WINAPI Build_add(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD32);
+				vmwf.BuildVMOpcode(VM_ADD32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD16);
+				vmwf.BuildVMOpcode(VM_ADD16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_ADD8);
+				vmwf.BuildVMOpcode(VM_ADD8);
 
 			}
 
@@ -310,13 +310,13 @@ DWORD WINAPI Build_add(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_ADD32);
+				vmwf.BuildVMOpcode(VM_ADD32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_ADD16);
+				vmwf.BuildVMOpcode(VM_ADD16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_ADD8);
+				vmwf.BuildVMOpcode(VM_ADD8);
 
 			}
 
@@ -340,13 +340,13 @@ DWORD WINAPI Build_and(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND32);
+				vmwf.BuildVMOpcode(VM_AND32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND16);
+				vmwf.BuildVMOpcode(VM_AND16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND8);
+				vmwf.BuildVMOpcode(VM_AND8);
 
 			}
 
@@ -361,13 +361,13 @@ DWORD WINAPI Build_and(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND32);
+				vmwf.BuildVMOpcode(VM_AND32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND16);
+				vmwf.BuildVMOpcode(VM_AND16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND8);
+				vmwf.BuildVMOpcode(VM_AND8);
 
 			}
 
@@ -382,13 +382,13 @@ DWORD WINAPI Build_and(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_AND32);
+				vmwf.BuildVMOpcode(VM_AND32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_AND16);
+				vmwf.BuildVMOpcode(VM_AND16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_AND8);
+				vmwf.BuildVMOpcode(VM_AND8);
 
 			}
 
@@ -405,13 +405,13 @@ DWORD WINAPI Build_and(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND32);
+				vmwf.BuildVMOpcode(VM_AND32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND16);
+				vmwf.BuildVMOpcode(VM_AND16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_AND8);
+				vmwf.BuildVMOpcode(VM_AND8);
 
 			}
 
@@ -426,13 +426,13 @@ DWORD WINAPI Build_and(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_AND32);
+				vmwf.BuildVMOpcode(VM_AND32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_AND16);
+				vmwf.BuildVMOpcode(VM_AND16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_AND8);
+				vmwf.BuildVMOpcode(VM_AND8);
 
 			}
 
@@ -455,13 +455,13 @@ DWORD WINAPI Build_or(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLe
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR32);
+				vmwf.BuildVMOpcode(VM_OR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR16);
+				vmwf.BuildVMOpcode(VM_OR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR8);
+				vmwf.BuildVMOpcode(VM_OR8);
 
 			}
 
@@ -476,13 +476,13 @@ DWORD WINAPI Build_or(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLe
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR32);
+				vmwf.BuildVMOpcode(VM_OR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR16);
+				vmwf.BuildVMOpcode(VM_OR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR8);
+				vmwf.BuildVMOpcode(VM_OR8);
 
 			}
 
@@ -497,13 +497,13 @@ DWORD WINAPI Build_or(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLe
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_OR32);
+				vmwf.BuildVMOpcode(VM_OR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_OR16);
+				vmwf.BuildVMOpcode(VM_OR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_OR8);
+				vmwf.BuildVMOpcode(VM_OR8);
 
 			}
 
@@ -520,13 +520,13 @@ DWORD WINAPI Build_or(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLe
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR32);
+				vmwf.BuildVMOpcode(VM_OR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR16);
+				vmwf.BuildVMOpcode(VM_OR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_OR8);
+				vmwf.BuildVMOpcode(VM_OR8);
 
 			}
 
@@ -541,13 +541,13 @@ DWORD WINAPI Build_or(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLe
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_OR32);
+				vmwf.BuildVMOpcode(VM_OR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_OR16);
+				vmwf.BuildVMOpcode(VM_OR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_OR8);
+				vmwf.BuildVMOpcode(VM_OR8);
 
 			}
 
@@ -570,13 +570,13 @@ DWORD WINAPI Build_xor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR32);
+				vmwf.BuildVMOpcode(VM_XOR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR16);
+				vmwf.BuildVMOpcode(VM_XOR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR8);
+				vmwf.BuildVMOpcode(VM_XOR8);
 
 			}
 
@@ -591,13 +591,13 @@ DWORD WINAPI Build_xor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR32);
+				vmwf.BuildVMOpcode(VM_XOR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR16);
+				vmwf.BuildVMOpcode(VM_XOR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR8);
+				vmwf.BuildVMOpcode(VM_XOR8);
 
 			}
 
@@ -612,13 +612,13 @@ DWORD WINAPI Build_xor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR32);
+				vmwf.BuildVMOpcode(VM_XOR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR16);
+				vmwf.BuildVMOpcode(VM_XOR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR8);
+				vmwf.BuildVMOpcode(VM_XOR8);
 
 			}
 
@@ -635,13 +635,13 @@ DWORD WINAPI Build_xor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR32);
+				vmwf.BuildVMOpcode(VM_XOR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR16);
+				vmwf.BuildVMOpcode(VM_XOR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_XOR8);
+				vmwf.BuildVMOpcode(VM_XOR8);
 
 			}
 
@@ -656,13 +656,13 @@ DWORD WINAPI Build_xor(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_XOR32);
+				vmwf.BuildVMOpcode(VM_XOR32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_XOR16);
+				vmwf.BuildVMOpcode(VM_XOR16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_XOR8);
+				vmwf.BuildVMOpcode(VM_XOR8);
 
 			}
 
@@ -686,13 +686,13 @@ DWORD WINAPI Build_cmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP32);
+				vmwf.BuildVMOpcode(VM_CMP32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP16);
+				vmwf.BuildVMOpcode(VM_CMP16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP8);
+				vmwf.BuildVMOpcode(VM_CMP8);
 
 			}
 
@@ -705,13 +705,13 @@ DWORD WINAPI Build_cmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP32);
+				vmwf.BuildVMOpcode(VM_CMP32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP16);
+				vmwf.BuildVMOpcode(VM_CMP16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP8);
+				vmwf.BuildVMOpcode(VM_CMP8);
 
 			}
 
@@ -724,13 +724,13 @@ DWORD WINAPI Build_cmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_CMP32);
+				vmwf.BuildVMOpcode(VM_CMP32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_CMP16);
+				vmwf.BuildVMOpcode(VM_CMP16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_CMP8);
+				vmwf.BuildVMOpcode(VM_CMP8);
 
 			}
 
@@ -745,13 +745,13 @@ DWORD WINAPI Build_cmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP32);
+				vmwf.BuildVMOpcode(VM_CMP32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP16);
+				vmwf.BuildVMOpcode(VM_CMP16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_CMP8);
+				vmwf.BuildVMOpcode(VM_CMP8);
 
 			}
 
@@ -764,13 +764,13 @@ DWORD WINAPI Build_cmp(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnL
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_CMP32);
+				vmwf.BuildVMOpcode(VM_CMP32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_CMP16);
+				vmwf.BuildVMOpcode(VM_CMP16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_CMP8);
+				vmwf.BuildVMOpcode(VM_CMP8);
 
 			}
 
@@ -792,13 +792,13 @@ DWORD WINAPI Build_test(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturn
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_TEST32);
+				vmwf.BuildVMOpcode(VM_TEST32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_TEST16);
+				vmwf.BuildVMOpcode(VM_TEST16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_TEST8);
+				vmwf.BuildVMOpcode(VM_TEST8);
 
 			}
 
@@ -811,13 +811,13 @@ DWORD WINAPI Build_test(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturn
 			vmwf.vdPushReg(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_TEST32);
+				vmwf.BuildVMOpcode(VM_TEST32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_TEST16);
+				vmwf.BuildVMOpcode(VM_TEST16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_TEST8);
+				vmwf.BuildVMOpcode(VM_TEST8);
 
 			}
 
@@ -832,13 +832,13 @@ DWORD WINAPI Build_test(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturn
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_TEST32);
+				vmwf.BuildVMOpcode(VM_TEST32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_TEST16);
+				vmwf.BuildVMOpcode(VM_TEST16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand2.OpSize) + GetOpSizeBytes(pConDisasm->Operand1.OpSize), VM_TEST8);
+				vmwf.BuildVMOpcode(VM_TEST8);
 
 			}
 
@@ -851,13 +851,13 @@ DWORD WINAPI Build_test(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturn
 			vmwf.vdPushMem(&pConDisasm->Operand1);
 
 			if (pConDisasm->Operand1.OpSize == OP32) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_TEST32);
+				vmwf.BuildVMOpcode(VM_TEST32);
 			}
 			if (pConDisasm->Operand1.OpSize == OP16) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_TEST16);
+				vmwf.BuildVMOpcode(VM_TEST16);
 			}
 			if (pConDisasm->Operand1.OpSize == OP8) {
-				vmwf.BuildVMOpcode(GetOpSizeBytes(pConDisasm->Operand1.OpSize) * 2, VM_TEST8);
+				vmwf.BuildVMOpcode(VM_TEST8);
 
 			}
 

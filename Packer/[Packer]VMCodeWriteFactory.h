@@ -15,9 +15,6 @@ private:
 
 	// 是否只记录长度不写入虚拟字节码
 	BOOL m_bOnlyRetuenLen;
-
-	// 从进入写入状态开始，此前总共压入VM栈的总字节数（针对异常域 VMStackBackTrackBytes）
-	BYTE m_bExceptionPushBytes;
 	
 	// 从进入写入状态开始，此前写入虚拟字节码的字节数（针对异常域 VMEIPBackTrackBytes）
 	BYTE m_bExceptionWriteBytes;
@@ -52,7 +49,7 @@ public:
 	VOID vdRetn(WORD wdReleaseBytes);
 
 	// 构建VMCODE
-	VOID BuildVMOpcode(BYTE bStackBackTrackBytes, WORD wdVMOpcode);
+	VOID BuildVMOpcode(WORD wdVMOpcode);
 
 	// 结束虚拟字节码写入状态，并返回写入的虚拟化指令的长度
 	DWORD WriteEnd();
