@@ -113,7 +113,7 @@ BYTE WINAPI JudgeHL8Bit(CHAR* opMnemonic) {
 
 }
 
-DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, Int32 pImmOpSize, Int32 pDestOpSize) {
+DWORD WINAPI TransformImmSingleValue(DWORD qwImmValue, Int32 pImmOpSize, Int32 pDestOpSize) {
 	DWORD dwValue = 0;
 
 	signed short int dwSignedByte = 0;

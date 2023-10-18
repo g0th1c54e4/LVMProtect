@@ -39,6 +39,9 @@ extern "C" {
 	VOID WINAPI VMPopMem16();
 	VOID WINAPI VMPopMem8();
 	
+	VOID WINAPI VMSaveEsp();
+	VOID WINAPI VMRestoreEsp();
+
 }
 #else
 
@@ -70,6 +73,9 @@ VOID WINAPI VMPopReg8L();
 VOID WINAPI VMPopMem32();
 VOID WINAPI VMPopMem16();
 VOID WINAPI VMPopMem8();
+
+VOID WINAPI VMSaveEsp();
+VOID WINAPI VMRestoreEsp();
 #endif
 
 //基本Handler初始化
@@ -99,6 +105,9 @@ VOID WINAPI VMBasicHandlerInit() {
 
 	JumpTable[VMD_FREE] = (DWORD)VMFree;
 	JumpTable[VMD_RETN] = (DWORD)VMRetn;
+
+	JumpTable[VMD_SAVEESP] = (DWORD)VMSaveEsp;
+	JumpTable[VMD_RESTOREESP] = (DWORD)VMRestoreEsp;
 	return;
 }
 
@@ -1028,3 +1037,30 @@ VOID WINAPI VMPopMem8() {
 }
 #endif
 
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMSaveEsp() {
+	_asm {
+		mov eax, ebp
+
+		mov dword ptr[esi + VM_CONTEXT_ESP_OFFSET], eax
+		add edi, 4
+		jmp VMDispatcher
+	}
+}
+#endif
+
+
+#ifndef _WIN64
+_declspec(naked)
+VOID WINAPI VMRestoreEsp() {
+	_asm {
+
+		mov eax, dword ptr[esi + VM_CONTEXT_ESP_OFFSET]
+		mov ebp, eax
+		add edi, 4
+		jmp VMDispatcher
+	}
+}
+#endif

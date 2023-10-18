@@ -31,10 +31,10 @@ public:
 	VOID vdPushReg(OPTYPE* pOpType); //通过参数来将数据传输到VM栈中
 
 	//向VM栈中压入立即数数据(无符号)
-	VOID vdPushImm_unsignedImm(DWORD64 dwImmValue,Int32 Opsize); //第二个参数 [opSize] 仅仅指明实际需要压入VM栈的大小
+	VOID vdPushImm_unsignedImm(DWORD dwImmValue, Int32 Opsize); //第二个参数 [opSize] 仅仅指明实际需要压入VM栈的大小
 
 	//向VM栈中压入立即数数据(有符号)
-	VOID vdPushImm_signedImm(DWORD64 dwImmValue, Int32 opImmSize,Int32 opDestSize);
+	VOID vdPushImm_signedImm(DWORD dwImmValue, Int32 opImmSize, Int32 opDestSize);
 	
 	//从VM栈中弹出数据到寄存器
 	VOID vdPopReg(OPTYPE* pOpType);

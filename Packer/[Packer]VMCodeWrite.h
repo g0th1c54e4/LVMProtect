@@ -21,8 +21,18 @@ extern "C" {
 #define OP16 16
 #define OP8 8
 
-//VM虚拟化指令长度最低要求
-#define MIN_ORIGINCODE_SIZE_CONDITION 11U // push/push/ret方式
+//寄存器 操作数类型
+#define Type_Register (REGISTER_TYPE)
+//内存 操作数类型
+#define Type_Memory (MEMORY_TYPE)
+//立即数(绝对) 操作数类型
+#define Type_Immediat_Absolute (ABSOLUTE_ + CONSTANT_TYPE)
+//立即数(相对) 操作数类型
+#define Type_Immediat_Relative (RELATIVE_ + CONSTANT_TYPE)
+
+
+//VM虚拟化指令长度最低要求     push/push/ret方式
+#define MIN_ORIGINCODE_SIZE_CONDITION 11U
 
 // LVMProtect标志
 #define LVMPROTECT_BEGIN_SIGNATURE "\xEB\x11\x4C\x56\x4D\x50\x72\x6F\x74\x65\x63\x74\x20\x42\x65\x67\x69\x6E\x00"
@@ -67,7 +77,7 @@ DWORD WINAPI FillPopMemOpCode(BYTE bVMEIPBackTrackBytes, Int32 opSize);
 BYTE WINAPI JudgeHL8Bit(CHAR* opMnemonic);
 
 //转换为适配于LVMProtect的DWORD型的有符号立即数数值
-DWORD WINAPI TransformImmSingleValue(DWORD64 qwImmValue, Int32 pImmOpSize, Int32 pDestOpSize);
+DWORD WINAPI TransformImmSingleValue(DWORD qwImmValue, Int32 pImmOpSize, Int32 pDestOpSize);
 
 //特殊指令虚拟化处理器。如果 onlyReturnLenght 为TRUE，则可以直接给pbVMBlockCode和lpVMBlockAreaBuffer传NULL
 DWORD WINAPI VMSpecialOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght);

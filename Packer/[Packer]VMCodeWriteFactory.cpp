@@ -80,7 +80,7 @@ VOID VMCodeWriteFactory::vdPushReg(OPTYPE* pOpType){
 	return;
 }
 
-VOID VMCodeWriteFactory::vdPushImm_unsignedImm(DWORD64 dwImmValue, Int32 Opsize){
+VOID VMCodeWriteFactory::vdPushImm_unsignedImm(DWORD dwImmValue, Int32 Opsize){
 	if (m_bOnlyRetuenLen == TRUE) {
 		m_dwVMCodeLen += 8;
 		return;
@@ -97,7 +97,7 @@ VOID VMCodeWriteFactory::vdPushImm_unsignedImm(DWORD64 dwImmValue, Int32 Opsize)
 	
 }
 
-VOID VMCodeWriteFactory::vdPushImm_signedImm(DWORD64 dwImmValue, Int32 opImmOpSize, Int32 opDestOpSize){
+VOID VMCodeWriteFactory::vdPushImm_signedImm(DWORD dwImmValue, Int32 opImmOpSize, Int32 opDestOpSize){
 	if (m_bOnlyRetuenLen == TRUE) {
 		m_dwVMCodeLen += 8;
 		return;

@@ -39,227 +39,241 @@ DWORD WINAPI Opcode1OperandHandle(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL 
 }
 
 DWORD WINAPI Build_push(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
-	// BeaEngine BUG:push的操作数保存到了Operand2而不是Operand1
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+	OPTYPE* operand1 = &pConDisasm->Operand2; //操作数1 (BeaEngine BUG:push的操作数保存到了Operand2而不是Operand1)
+	DWORD immediat = (DWORD)pConDisasm->Instruction.Immediat; //立即数
 
-	if (pConDisasm->Operand2.OpType == REGISTER_TYPE) {
+	if (operand1->OpType == Type_Register) {
 
-		vmwf.vdPushReg(&pConDisasm->Operand2);
-		if (pConDisasm->Operand2.OpSize == OP32) {
+		vmwf.vdPushReg(operand1);
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_PUSH32);
 		}
-		if (pConDisasm->Operand2.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_PUSH16);
 		}
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
 
-	if (pConDisasm->Operand2.OpType == MEMORY_TYPE) {
+	if (operand1->OpType == Type_Memory) {
 
-		vmwf.vdPushMem(&pConDisasm->Operand2);
-		if (pConDisasm->Operand2.OpSize == OP32) {
+		vmwf.vdPushMem(operand1);
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_PUSH32);
 		}
-		if (pConDisasm->Operand2.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_PUSH16);
 		}
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
 
-	if (pConDisasm->Operand2.OpType == ABSOLUTE_ + CONSTANT_TYPE) {
+	if (operand1->OpType == Type_Immediat_Absolute) {
 		//push imm : 无论入栈的立即数是什么位数，到栈中的永远都是一个32位的立即数值
 		
 		vmwf.BuildVMOpcode(VMD_PUSH_IMM32);
-		vmwf.InsertDwordData((DWORD)pConDisasm->Instruction.Immediat);
+		vmwf.InsertDwordData(immediat);
 		vmwf.BuildVMOpcode(VM_PUSH32);
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
-	return 0;
+	write_end:
+	return vmwf.WriteEnd();
 }
 
 DWORD WINAPI Build_pop(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+	OPTYPE* operand1 = &pConDisasm->Operand1; //操作数
+	DWORD immediat = (DWORD)pConDisasm->Instruction.Immediat; //立即数
 
-	if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
+	if (operand1->OpType == Type_Register) {
 
 		vmwf.BuildVMOpcode(VMD_PUSH_IMM32);
-		vmwf.InsertDwordData((DWORD)GprGetRegOffset(pConDisasm->Operand1.Registers.gpr));
+		vmwf.InsertDwordData((DWORD)GprGetRegOffset(operand1->Registers.gpr));
 
-		if (pConDisasm->Operand1.OpSize == OP32) {
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_POP_REG32);
 		}
-		if (pConDisasm->Operand1.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_POP_REG16);
 		}
 
-		return vmwf.WriteEnd();
+		goto write_end;
 
 	}
 
-	if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
+	if (operand1->OpType == Type_Memory) {
 
 		vmwf.BuildVMOpcode(VMD_PUSH_IMM32);
-		vmwf.InsertDwordData((DWORD)GprGetRegOffsetMem(pConDisasm->Operand1.Memory.BaseRegister));
+		vmwf.InsertDwordData((DWORD)GprGetRegOffsetMem(operand1->Memory.BaseRegister));
 		vmwf.BuildVMOpcode(VMD_PUSH_IMM32);
-		vmwf.InsertDwordData((DWORD)GprGetRegOffsetMem(pConDisasm->Operand1.Memory.IndexRegister));
+		vmwf.InsertDwordData((DWORD)GprGetRegOffsetMem(operand1->Memory.IndexRegister));
 		vmwf.BuildVMOpcode(VMD_PUSH_IMM32);
-		vmwf.InsertDwordData((DWORD)pConDisasm->Operand1.Memory.Scale);
+		vmwf.InsertDwordData((DWORD)operand1->Memory.Scale);
 		vmwf.BuildVMOpcode(VMD_PUSH_IMM32);
-		vmwf.InsertDwordData((DWORD)pConDisasm->Operand1.Memory.Displacement);
+		vmwf.InsertDwordData((DWORD)operand1->Memory.Displacement);
 		vmwf.BuildVMOpcode(VMD_PUSH_IMM32);
-		vmwf.InsertDwordData((DWORD)pConDisasm->Operand1.SegmentReg);
+		vmwf.InsertDwordData((DWORD)operand1->SegmentReg);
 
-		if (pConDisasm->Operand1.OpSize == OP32) {
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_POP_MEM32);
         }
-        if (pConDisasm->Operand1.OpSize == OP16) {
+        if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_POP_MEM16);
         }
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
-	return 0;
+	write_end:
+	return vmwf.WriteEnd();
 }
 
 DWORD WINAPI Build_inc(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght){
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+	OPTYPE* operand1 = &pConDisasm->Operand1; //操作数
+	DWORD immediat = (DWORD)pConDisasm->Instruction.Immediat; //立即数
 
-	if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
+	if (operand1->OpType == Type_Register) {
 
-		vmwf.vdPushImm_unsignedImm(1, pConDisasm->Operand1.OpSize);
-		vmwf.vdPushReg(&pConDisasm->Operand1);
+		vmwf.vdPushImm_unsignedImm(1, operand1->OpSize);
+		vmwf.vdPushReg(operand1);
 		
-		if (pConDisasm->Operand1.OpSize == OP32) {
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_ADD32);
 		}
-		if (pConDisasm->Operand1.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_ADD16);
 		}
-		if (pConDisasm->Operand1.OpSize == OP8) {
+		if (operand1->OpSize == OP8) {
 			vmwf.BuildVMOpcode(VM_ADD8);
 		}
 		
-		vmwf.vdPopReg(&pConDisasm->Operand1);
+		vmwf.vdPopReg(operand1);
 
-		return vmwf.WriteEnd();
+		goto write_end;
 
 	}
 
-	if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
+	if (operand1->OpType == Type_Memory) {
 
-		vmwf.vdPushImm_unsignedImm(1, pConDisasm->Operand1.OpSize);
-		vmwf.vdPushMem(&pConDisasm->Operand1);
+		vmwf.vdPushImm_unsignedImm(1, operand1->OpSize);
+		vmwf.vdPushMem(operand1);
 
-		if (pConDisasm->Operand1.OpSize == OP32) {
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_ADD32);
 		}
-		if (pConDisasm->Operand1.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_ADD16);
 		}
-		if (pConDisasm->Operand1.OpSize == OP8) {
+		if (operand1->OpSize == OP8) {
 			vmwf.BuildVMOpcode(VM_ADD8);
 		}
 
-		vmwf.vdPopMem(&pConDisasm->Operand1);
+		vmwf.vdPopMem(operand1);
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
-	return 0;
+	write_end:
+	return vmwf.WriteEnd();
 }
 
 DWORD WINAPI Build_dec(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+	OPTYPE* operand1 = &pConDisasm->Operand1; //操作数
+	DWORD immediat = (DWORD)pConDisasm->Instruction.Immediat; //立即数
 
-	if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
+	if (operand1->OpType == Type_Register) {
 
-		vmwf.vdPushImm_unsignedImm(1, pConDisasm->Operand1.OpSize);
-		vmwf.vdPushReg(&pConDisasm->Operand1);
+		vmwf.vdPushImm_unsignedImm(1, operand1->OpSize);
+		vmwf.vdPushReg(operand1);
 
-		if (pConDisasm->Operand1.OpSize == OP32) {
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_SUB32);
 		}
-		if (pConDisasm->Operand1.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_SUB16);
 		}
-		if (pConDisasm->Operand1.OpSize == OP8) {
+		if (operand1->OpSize == OP8) {
 			vmwf.BuildVMOpcode(VM_SUB8);
 		}
 
-		vmwf.vdPopReg(&pConDisasm->Operand1);
+		vmwf.vdPopReg(operand1);
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
 
-	if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
+	if (operand1->OpType == Type_Memory) {
 
-		vmwf.vdPushImm_unsignedImm(1, pConDisasm->Operand1.OpSize);
-		vmwf.vdPushMem(&pConDisasm->Operand1);
+		vmwf.vdPushImm_unsignedImm(1, operand1->OpSize);
+		vmwf.vdPushMem(operand1);
 
-		if (pConDisasm->Operand1.OpSize == OP32) {
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_SUB32);
 		}
-		if (pConDisasm->Operand1.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_SUB16);
 		}
-		if (pConDisasm->Operand1.OpSize == OP8) {
+		if (operand1->OpSize == OP8) {
 			vmwf.BuildVMOpcode(VM_SUB8);
 		}
 
-		vmwf.vdPopMem(&pConDisasm->Operand1);
+		vmwf.vdPopMem(operand1);
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
-	return 0;
+	write_end:
+	return vmwf.WriteEnd();
 }
 
 DWORD WINAPI Build_not(DISASM* pConDisasm, BYTE* pbVMBlockCode, BOOL onlyReturnLenght) {
 	VMCodeWriteFactory vmwf;
 	vmwf.WriteBegin(pbVMBlockCode, onlyReturnLenght);
+	OPTYPE* operand1 = &pConDisasm->Operand1; //操作数
+	DWORD immediat = (DWORD)pConDisasm->Instruction.Immediat; //立即数
 
-	if (pConDisasm->Operand1.OpType == REGISTER_TYPE) {
+	if (operand1->OpType == Type_Register) {
 
-		vmwf.vdPushReg(&pConDisasm->Operand1);
-		vmwf.vdPushReg(&pConDisasm->Operand1);
+		vmwf.vdPushReg(operand1);
+		vmwf.vdPushReg(operand1);
 
-		if (pConDisasm->Operand1.OpSize == OP32) {
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_NOR32);
 		}
-		if (pConDisasm->Operand1.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_NOR16);
 		}
-		if (pConDisasm->Operand1.OpSize == OP8) {
+		if (operand1->OpSize == OP8) {
 			vmwf.BuildVMOpcode(VM_NOR8);
 		}
 
-		vmwf.vdPopReg(&pConDisasm->Operand1);
+		vmwf.vdPopReg(operand1);
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
 
-	if (pConDisasm->Operand1.OpType == MEMORY_TYPE) {
+	if (operand1->OpType == Type_Memory) {
 
-		vmwf.vdPushMem(&pConDisasm->Operand1);
-		vmwf.vdPushMem(&pConDisasm->Operand1);
-		if (pConDisasm->Operand1.OpSize == OP32) {
+		vmwf.vdPushMem(operand1);
+		vmwf.vdPushMem(operand1);
+		if (operand1->OpSize == OP32) {
 			vmwf.BuildVMOpcode(VM_NOR32);
 		}
-		if (pConDisasm->Operand1.OpSize == OP16) {
+		if (operand1->OpSize == OP16) {
 			vmwf.BuildVMOpcode(VM_NOR16);
 		}
-		if (pConDisasm->Operand1.OpSize == OP8) {
+		if (operand1->OpSize == OP8) {
 			vmwf.BuildVMOpcode(VM_NOR8);
 		}
 
-		vmwf.vdPopMem(&pConDisasm->Operand1);
+		vmwf.vdPopMem(operand1);
 
-		return vmwf.WriteEnd();
+		goto write_end;
 	}
-	return 0;
+	write_end:
+	return vmwf.WriteEnd();
 }
