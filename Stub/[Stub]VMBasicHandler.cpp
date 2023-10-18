@@ -108,13 +108,12 @@ VOID WINAPI VMBasicHandlerInit() {
 
 	JumpTable[VMD_SAVEESP] = (DWORD)VMSaveEsp;
 	JumpTable[VMD_RESTOREESP] = (DWORD)VMRestoreEsp;
-	return;
 }
 
 #ifndef _WIN64
 _declspec(naked)
 VOID WINAPI VMEntry() {
-	//push 字节码
+	//  push 字节码
 	_asm {
 		push eax
 		push ebx
@@ -123,9 +122,11 @@ VOID WINAPI VMEntry() {
 		push esi
 		push edi
 		push ebp
+		push eax   //这段代码应是 "push esp"
 		pushfd
 
-		mov edi, dword ptr[esp + 0x20] //edi指向字节码(edi ==> vm_eip)
+
+		mov edi, dword ptr[esp + VM_CONTEXT_SIZE] //edi指向字节码(edi ==> vm_eip)
 		mov ebp, esp
 		sub esp, 0x200
 		mov esi, esp //此时esi是VMContext
@@ -144,6 +145,10 @@ VOID WINAPI VMBegin() {
 		mov dword ptr[esi + VM_CONTEXT_EFLAGS_OFFSET], eax
 		add ebp, 4
 
+		mov eax, dword ptr[ebp] //esp
+		mov dword ptr[esi + VM_CONTEXT_ESP_OFFSET], eax
+		add ebp, 4
+		
 		mov eax, dword ptr[ebp] //ebp
 		mov dword ptr[esi + VM_CONTEXT_EBP_OFFSET], eax
 		add ebp, 4
@@ -230,7 +235,6 @@ VOID WINAPI VMRetn() {
 		xor eax, eax
 
 		mov ax, word ptr[edi]
-		//add edi, 2           //应该可以不需要的
 		mov ebx, dword ptr[ebp]
 
 		mov dword ptr[ebp + eax], ebx
@@ -279,17 +283,8 @@ VOID WINAPI VMPushReg32(){
 	_asm {
 		xor eax, eax //清除eax
 		movzx eax, byte ptr[edi] //eax是VMContext中寄存器的偏移量
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp
 
 		mov eax, dword ptr[esi + eax]
-		push eax
-		add edi, 1 //vm_eip += 1
-		jmp VMCheckESP
-
-		IsEsp:
-
-		mov eax, ebp
 		push eax
 		add edi, 1 //vm_eip += 1
 		jmp VMCheckESP
@@ -303,17 +298,8 @@ VOID WINAPI VMPushReg16() {
 	_asm {
 		xor eax, eax //清除eax
 		movzx eax, byte ptr[edi] //eax是VMContext中寄存器的偏移量
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp
 
 		mov eax, dword ptr[esi + eax]
-		push ax
-		add edi, 1 //vm_eip += 1
-		jmp VMCheckESP
-
-		IsEsp :
-
-		mov eax, ebp
 		push ax
 		add edi, 1 //vm_eip += 1
 		jmp VMCheckESP
@@ -366,31 +352,15 @@ VOID WINAPI VMPushMem32(){
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg1
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
-		jmp NEXT1
-		IsEsp_reg1:
-		test eax, eax
-		cmovge edx, ebp
-		jmp NEXT1
 
-		NEXT1:
 		xor eax, eax
 		mov eax, dword ptr[edi + 4]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
-		jmp NEXT2
-		IsEsp_reg2:
-		test eax, eax
-		cmovge ecx, ebp
-		jmp NEXT2
 
-		NEXT2:
 		imul ecx, dword ptr[edi + 8] //此时ecx = reg2 * Scale
 		//add edi, 4
 
@@ -455,31 +425,15 @@ VOID WINAPI VMPushMem16() {
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg1
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
-		jmp NEXT1
-		IsEsp_reg1 :
-		test eax, eax
-		cmovge edx, ebp
-		jmp NEXT1
 
-		NEXT1 :
 		xor eax, eax
 		mov eax, dword ptr[edi + 4]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
-		jmp NEXT2
-		IsEsp_reg2 :
-		test eax, eax
-		cmovge ecx, ebp
-		jmp NEXT2
 
-		NEXT2 :
 		imul ecx, dword ptr[edi + 8] //此时ecx = reg2 * Scale
 		//add edi, 4
 
@@ -544,31 +498,15 @@ VOID WINAPI VMPushMem8() {
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg1
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx = reg1
-		jmp NEXT1
-		IsEsp_reg1 :
-		test eax, eax
-		cmovge edx, ebp
-		jmp NEXT1
 
-		NEXT1 :
 		xor eax, eax
 		mov eax, dword ptr[edi + 4]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
-		jmp NEXT2
-		IsEsp_reg2 :
-		test eax, eax
-		cmovge ecx, ebp
-		jmp NEXT2
 
-		NEXT2 :
 		imul ecx, dword ptr[edi + 8] //此时ecx = reg2 * Scale
 		//add edi, 4
 
@@ -678,15 +616,10 @@ VOID WINAPI VMPopReg32(){
 	_asm {
 		xor eax, eax
 		movzx eax, byte ptr[edi]
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp
 		pop dword ptr[esi + eax]
 		add edi, 1
 		jmp VMCheckESP
-		IsEsp:
-		pop ebp
-		add edi, 1
-		jmp VMCheckESP
+
 	}
 }
 #endif
@@ -697,8 +630,6 @@ VOID WINAPI VMPopReg16() {
 	_asm {
 		xor eax, eax
 		movzx eax, byte ptr[edi]
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp
 
 		mov bx, word ptr[esp]
 		add esp, 2
@@ -706,13 +637,6 @@ VOID WINAPI VMPopReg16() {
 		add edi, 1
 		jmp VMCheckESP
 
-		IsEsp :
-
-		mov bx, word ptr[esp]
-		add esp, 2
-		mov bp, bx
-		add edi, 1
-		jmp VMCheckESP
 	}
 }
 #endif
@@ -759,31 +683,15 @@ VOID WINAPI VMPopMem32() {
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg1
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
-		jmp NEXT1
-		IsEsp_reg1:
-		test eax, eax
-		cmovge edx, ebp
-		jmp NEXT1
 
-		NEXT1:
 		xor eax, eax
 		mov eax, dword ptr[edi + 4]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
-		jmp NEXT2
-		IsEsp_reg2:
-		test eax, eax
-		cmovge ecx, ebp
-		jmp NEXT2
 
-		NEXT2:
 		imul ecx, dword ptr[edi + 8] //此时ecx = reg2 * Scale
 		//add edi, 4
 
@@ -847,31 +755,16 @@ VOID WINAPI VMPopMem16() {
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg1
+
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
-		jmp NEXT1
-		IsEsp_reg1 :
-		test eax, eax
-		cmovge edx, ebp
-		jmp NEXT1
 
-		NEXT1 :
 		xor eax, eax
 		mov eax, dword ptr[edi + 4]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
-		jmp NEXT2
-		IsEsp_reg2 :
-		test eax, eax
-		cmovge ecx, ebp
-		jmp NEXT2
 
-		NEXT2 :
 		imul ecx, dword ptr[edi + 8] //此时ecx = reg2 * Scale
 		//add edi, 4
 
@@ -947,31 +840,16 @@ VOID WINAPI VMPopMem8() {
 		xor eax, eax
 		mov eax, dword ptr[edi]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg1
+
 		test eax, eax
 		cmovge edx, dword ptr[esi + eax] //此时edx是reg1
-		jmp NEXT1
-		IsEsp_reg1 :
-		test eax, eax
-		cmovge edx, ebp
-		jmp NEXT1
 
-		NEXT1 :
 		xor eax, eax
 		mov eax, dword ptr[edi + 4]
 		//add edi, 4
-		cmp eax, VM_CONTEXT_ESP
-		je IsEsp_reg2
 		test eax, eax
 		cmovge ecx, dword ptr[esi + eax] //此时ecx = reg2
-		jmp NEXT2
-		IsEsp_reg2 :
-		test eax, eax
-		cmovge ecx, ebp
-		jmp NEXT2
 
-		NEXT2 :
 		imul ecx, dword ptr[edi + 8] //此时ecx = reg2 * Scale
 		//add edi, 4
 
@@ -1045,7 +923,7 @@ VOID WINAPI VMSaveEsp() {
 		mov eax, ebp
 
 		mov dword ptr[esi + VM_CONTEXT_ESP_OFFSET], eax
-		add edi, 4
+		//add edi, 4
 		jmp VMDispatcher
 	}
 }
@@ -1059,7 +937,7 @@ VOID WINAPI VMRestoreEsp() {
 
 		mov eax, dword ptr[esi + VM_CONTEXT_ESP_OFFSET]
 		mov ebp, eax
-		add edi, 4
+		//add edi, 4
 		jmp VMDispatcher
 	}
 }

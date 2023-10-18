@@ -189,7 +189,7 @@ BYTE WINAPI GprGetRegOffset(Int64 gprValue) {
 		RegOffset = VM_CONTEXT_EBX_OFFSET;
 		break;
 	case REG4:
-		RegOffset = VM_CONTEXT_ESP;
+		RegOffset = VM_CONTEXT_ESP_OFFSET;
 		break;
 	case REG5:
 		RegOffset = VM_CONTEXT_EBP_OFFSET;
@@ -220,7 +220,7 @@ DWORD WINAPI GprGetRegOffsetMem(Int64 gprValue) {
 		RegOffset = VM_CONTEXT_EBX_OFFSET;
 		break;
 	case REG4:
-		RegOffset = VM_CONTEXT_ESP;
+		RegOffset = VM_CONTEXT_ESP_OFFSET;
 		break;
 	case REG5:
 		RegOffset = VM_CONTEXT_EBP_OFFSET;

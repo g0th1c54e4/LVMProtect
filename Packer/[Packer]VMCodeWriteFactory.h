@@ -48,6 +48,12 @@ public:
 	//退出虚拟机
 	VOID vdRetn(WORD wdReleaseBytes);
 
+	//保存真实堆栈Esp
+	VOID vdSaveEsp();
+
+	//还原真实堆栈Esp
+	VOID vdRestoreEsp();
+
 	// 构建VMCODE
 	VOID BuildVMOpcode(WORD wdVMOpcode);
 

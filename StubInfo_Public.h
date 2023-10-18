@@ -30,9 +30,6 @@ typedef struct _SHARE_INFO {
 #define VM_CONTEXT_EFLAGS_OFFSET 0x1C
 #define VM_CONTEXT_ESP_OFFSET 0x20
 
-#define VM_CONTEXT_ESP 0x20 //读取ebp真实寄存器，所以对于esp的读写应该是对ebp真实寄存器而不是VMContext来操作
-
-//#define VM_CONTEXT_SIZE 0x20 //VM_CONTEXT结构体大小
 #define VM_CONTEXT_SIZE 0x24 //VM_CONTEXT结构体大小
 
 

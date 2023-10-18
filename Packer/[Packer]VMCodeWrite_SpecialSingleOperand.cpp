@@ -800,7 +800,7 @@ DWORD WINAPI Build_jecxz(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBloc
 		if ((dwTargetJumpAddress < dwFuncHeadVA) || (dwTargetJumpAddress > dwFuncTailVA)) { //判断跳转地址是否在VMBlock外
 
 			vmwf.BuildVMOpcode(VMD_PUSH_IMM32);
-			vmwf.InsertDwordData(dwTargetJumpAddress);                         m					1
+			vmwf.InsertDwordData(dwTargetJumpAddress);
 			vmwf.BuildVMOpcode(VM_JECXZ_OUT);
 
 			goto write_end;

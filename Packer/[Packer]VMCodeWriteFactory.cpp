@@ -1,6 +1,7 @@
 #include "[Packer]VMCodeWriteFactory.h"
 #include "[Packer]VMCodeWrite.h"
 #include "../VMInstructionSet.h"
+#include "../StubInfo_Public.h"
 #include <Windows.h>
 
 
@@ -51,9 +52,19 @@ VOID VMCodeWriteFactory::vdFree(){
 
 VOID VMCodeWriteFactory::vdPushMem(OPTYPE* pOpType){
 	if (m_bOnlyRetuenLen == TRUE) {
+		if ((GprGetRegOffset(pOpType->Memory.BaseRegister) == VM_CONTEXT_ESP_OFFSET) || (GprGetRegOffset(pOpType->Memory.IndexRegister) == VM_CONTEXT_ESP_OFFSET)) {
+			// Õë¶ÔÕæÊµ¶ÑÕ»¼Ä´æÆ÷Esp
+			vdSaveEsp();
+		}
 		m_dwVMCodeLen += 21;
 		return;
 	}
+
+	if ((GprGetRegOffset(pOpType->Memory.BaseRegister) == VM_CONTEXT_ESP_OFFSET) || (GprGetRegOffset(pOpType->Memory.IndexRegister) == VM_CONTEXT_ESP_OFFSET)) {
+		// Õë¶ÔÕæÊµ¶ÑÕ»¼Ä´æÆ÷Esp
+		vdSaveEsp();
+	}
+
 	*(DWORD*)(m_pbVMBlockCode) = FillPushMemOpCode(m_bExceptionWriteBytes + 4, pOpType->OpSize);
 	FillMemParam(pOpType, m_pbVMBlockCode + 4);
 
@@ -65,9 +76,19 @@ VOID VMCodeWriteFactory::vdPushMem(OPTYPE* pOpType){
 }
 
 VOID VMCodeWriteFactory::vdPushReg(OPTYPE* pOpType){
+
 	if (m_bOnlyRetuenLen == TRUE) {
+		if (GprGetRegOffset(pOpType->Registers.gpr) == VM_CONTEXT_ESP_OFFSET) {
+			// Õë¶ÔÕæÊµ¶ÑÕ»¼Ä´æÆ÷Esp
+			vdSaveEsp();
+		}
 		m_dwVMCodeLen += 5;
 		return;
+	}
+
+	if (GprGetRegOffset(pOpType->Registers.gpr) == VM_CONTEXT_ESP_OFFSET) {
+		// Õë¶ÔÕæÊµ¶ÑÕ»¼Ä´æÆ÷Esp
+		vdSaveEsp();
 	}
 
 	*(DWORD*)(m_pbVMBlockCode) = FillPushRegOpCode(m_bExceptionWriteBytes + 4, pOpType->OpSize, pOpType->OpMnemonic);
@@ -77,6 +98,7 @@ VOID VMCodeWriteFactory::vdPushReg(OPTYPE* pOpType){
 
 	m_dwVMCodeLen += 5;
 	m_pbVMBlockCode += 5;
+
 	return;
 }
 
@@ -114,8 +136,13 @@ VOID VMCodeWriteFactory::vdPushImm_signedImm(DWORD dwImmValue, Int32 opImmOpSize
 }
 
 VOID VMCodeWriteFactory::vdPopReg(OPTYPE* pOpType){
+
 	if (m_bOnlyRetuenLen == TRUE) {
 		m_dwVMCodeLen += 5;
+		if (GprGetRegOffset(pOpType->Registers.gpr) == VM_CONTEXT_ESP_OFFSET) {
+			// Õë¶ÔÕæÊµ¶ÑÕ»¼Ä´æÆ÷Esp
+			vdRestoreEsp();
+		}
 		return;
 	}
 	*(DWORD*)(m_pbVMBlockCode) = FillPopRegOpCode(m_bExceptionWriteBytes + 4, pOpType->OpSize, pOpType->OpMnemonic);
@@ -125,6 +152,12 @@ VOID VMCodeWriteFactory::vdPopReg(OPTYPE* pOpType){
 
 	m_dwVMCodeLen += 5;
 	m_pbVMBlockCode += 5;
+
+	if (GprGetRegOffset(pOpType->Registers.gpr) == VM_CONTEXT_ESP_OFFSET) {
+		// Õë¶ÔÕæÊµ¶ÑÕ»¼Ä´æÆ÷Esp
+		vdRestoreEsp();
+	}
+
 	return;
 
 }
@@ -132,10 +165,17 @@ VOID VMCodeWriteFactory::vdPopReg(OPTYPE* pOpType){
 
 VOID VMCodeWriteFactory::vdPopMem(OPTYPE* pOpType){
 	if (m_bOnlyRetuenLen == TRUE) {
+		if ((GprGetRegOffset(pOpType->Memory.BaseRegister) == VM_CONTEXT_ESP_OFFSET) || (GprGetRegOffset(pOpType->Memory.IndexRegister) == VM_CONTEXT_ESP_OFFSET)) {
+			// Õë¶ÔÕæÊµ¶ÑÕ»¼Ä´æÆ÷Esp
+			vdSaveEsp();
+		}
 		m_dwVMCodeLen += 21;
 		return;
 	}
-
+	if ((GprGetRegOffset(pOpType->Memory.BaseRegister) == VM_CONTEXT_ESP_OFFSET) || (GprGetRegOffset(pOpType->Memory.IndexRegister) == VM_CONTEXT_ESP_OFFSET)) {
+		// Õë¶ÔÕæÊµ¶ÑÕ»¼Ä´æÆ÷Esp
+		vdSaveEsp();
+	}
 	*(DWORD*)(m_pbVMBlockCode) = FillPopMemOpCode(m_bExceptionWriteBytes + 4, pOpType->OpSize);
 	FillMemParam(pOpType, m_pbVMBlockCode + 4);
 
@@ -328,4 +368,34 @@ DWORD VMCodeWriteFactory::JumpOffsetCount(CONST DISASM* conCurrentDisasm, DWORD 
 	else {
 		return -dwOffset;
 	}
+}
+
+VOID VMCodeWriteFactory::vdSaveEsp(){
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += 4;
+		return;
+	}
+	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(m_bExceptionWriteBytes + 4, VMD_SAVEESP);
+	m_bExceptionWriteBytes += 4;
+
+	m_dwVMCodeLen += 4;
+	m_pbVMBlockCode += 4;
+
+
+	return;
+}
+
+VOID VMCodeWriteFactory::vdRestoreEsp(){
+	if (m_bOnlyRetuenLen == TRUE) {
+		m_dwVMCodeLen += 4;
+		return;
+	}
+	*(DWORD*)(m_pbVMBlockCode) = FillVMOpcode(m_bExceptionWriteBytes + 4, VMD_RESTOREESP);
+	m_bExceptionWriteBytes += 4;
+
+	m_dwVMCodeLen += 4;
+	m_pbVMBlockCode += 4;
+
+
+	return;
 }
