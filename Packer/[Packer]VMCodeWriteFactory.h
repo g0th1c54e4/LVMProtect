@@ -49,7 +49,7 @@ public:
 	VOID vdRetn(WORD wdReleaseBytes);
 
 	//保存真实堆栈Esp
-	VOID vdSaveEsp();
+	VOID vdUpdateEsp();
 
 	//还原真实堆栈Esp
 	VOID vdRestoreEsp();

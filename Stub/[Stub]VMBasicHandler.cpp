@@ -39,7 +39,7 @@ extern "C" {
 	VOID WINAPI VMPopMem16();
 	VOID WINAPI VMPopMem8();
 	
-	VOID WINAPI VMSaveEsp();
+	VOID WINAPI VMUpdateEsp();
 	VOID WINAPI VMRestoreEsp();
 
 }
@@ -74,7 +74,7 @@ VOID WINAPI VMPopMem32();
 VOID WINAPI VMPopMem16();
 VOID WINAPI VMPopMem8();
 
-VOID WINAPI VMSaveEsp();
+VOID WINAPI VMUpdateEsp();
 VOID WINAPI VMRestoreEsp();
 #endif
 
@@ -106,7 +106,7 @@ VOID WINAPI VMBasicHandlerInit() {
 	JumpTable[VMD_FREE] = (DWORD)VMFree;
 	JumpTable[VMD_RETN] = (DWORD)VMRetn;
 
-	JumpTable[VMD_SAVEESP] = (DWORD)VMSaveEsp;
+	JumpTable[VMD_UPDATEESP] = (DWORD)VMUpdateEsp;
 	JumpTable[VMD_RESTOREESP] = (DWORD)VMRestoreEsp;
 }
 
@@ -918,7 +918,7 @@ VOID WINAPI VMPopMem8() {
 
 #ifndef _WIN64
 _declspec(naked)
-VOID WINAPI VMSaveEsp() {
+VOID WINAPI VMUpdateEsp() {
 	_asm {
 		mov eax, ebp
 

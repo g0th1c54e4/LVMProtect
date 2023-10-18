@@ -40,7 +40,7 @@
 #define VMD_RETN 0x0013  //WORD wdReleaseBytes(若不需释放则传0)
 //退出虚拟机
 
-#define VMD_SAVEESP 0x0079 //未完成
+#define VMD_UPDATEESP 0x0079 //未完成
 //将指向真实堆栈的ebp寄存器的值复制到vmcontext中
 
 #define VMD_RESTOREESP 0x007A //未完成
