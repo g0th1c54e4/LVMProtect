@@ -16,6 +16,17 @@ BOOL WINAPI GetProcessMethod() {
 	}
 }
 
+BOOL WINAPI GetSignCertMethod() {
+	WCHAR wstrReturn[255] = { 0 };
+	GetPrivateProfileStringW(L"main", L"SignCertMethod", NULL, wstrReturn, 255, CONFIG_INI_FILE_PATHW);
+	if (lstrcmpW(wstrReturn, L"1") == 0) {
+		return TRUE;
+	}
+	else {
+		return FALSE;
+	}
+}
+
 BOOL WINAPI CheckSectionTableSpace(LPVOID lpBuffer, UINT uNumOfInsertSection, BOOL bFileType) {
 	if (uNumOfInsertSection <= 0) {
 		return FALSE;

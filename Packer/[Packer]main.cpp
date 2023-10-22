@@ -29,12 +29,21 @@ int __cdecl main() {
 	WCHAR szStub64Path[MAX_PATH] = { 0 };//64位壳程序的文件路径
 	GetConfigMessage(L"bin_filepath_32", szStub32Path);
 	GetConfigMessage(L"bin_filepath_64", szStub64Path);
-	VMProcessMethodSwitch = GetProcessMethod(); //获取VM虚拟化处理模式
+
+	VMProcessMethodSwitch = GetProcessMethod();
 	if (VMProcessMethodSwitch == TRUE) {
-		cout << "[#]用户选择使用: All模式" << endl;
+		cout << "[#][VM虚拟化处理模式]用户选择: All模式" << endl;
 	}
 	else {
-		cout << "[#]用户选择使用: Sdk模式" << endl;
+		cout << "[#][VM虚拟化处理模式]用户选择: Sdk模式" << endl;
+	}
+
+	SignCertMethodSwitch = GetSignCertMethod();
+	if (SignCertMethodSwitch == TRUE) {
+		cout << "[#][是否忽略携带有数字签名的应用程序]用户选择: 是" << endl;
+	}
+	else {
+		cout << "[#][是否忽略携带有数字签名的应用程序]用户选择: 否" << endl;
 	}
 
 	cout << "[#]正在加载壳程序中......" << endl;
@@ -296,10 +305,11 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	}
 	if (pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_SECURITY].VirtualAddress != 0) {
 		//判断是否有数字签名
-		cout << "[!]此程序携带有数字签名，已忽略并继续进行加壳处理(加壳完成后数字签名将无效)。" << endl;
-		//HeapFree(GetProcessHeap(), NULL, lpBuffer);
-		//HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
-		//return FALSE;
+		if (SignCertMethodSwitch == FALSE) {
+			HeapFree(GetProcessHeap(), NULL, lpBuffer);
+			HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
+			return FALSE;
+		}
 	}
 	if (pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG].VirtualAddress != 0) {
 		//通过清零加载配置表以关闭SafeSEH功能
@@ -449,9 +459,11 @@ BOOL WINAPI Apply64bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 	if (pNt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_SECURITY].VirtualAddress != 0) {
 		//判断是否有数字签名
 		cout << "[!]此程序携带有数字签名，已忽略并继续进行加壳处理(加壳完成后数字签名将无效)。" << endl;
-		//HeapFree(GetProcessHeap(), NULL, lpBuffer);
-		//HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
-		//return FALSE;
+		if (SignCertMethodSwitch == FALSE) {
+			HeapFree(GetProcessHeap(), NULL, lpBuffer);
+			HeapFree(GetProcessHeap(), NULL, lpStubBuffer);
+			return FALSE;
+		}
 	}
 	//关闭动态基址
 	if ((pNt->OptionalHeader.DllCharacteristics & IMAGE_DLLCHARACTERISTICS_NX_COMPAT) != 0) {

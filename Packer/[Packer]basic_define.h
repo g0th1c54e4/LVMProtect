@@ -21,6 +21,8 @@
 VOID WINAPI GetConfigMessage(LPCWSTR lpKeyName, LPWSTR lpReturnedString);
 //获取VM虚拟化处理方式
 BOOL WINAPI GetProcessMethod(); 
+//获取针对携带有数字签名的应用程序处理方式
+BOOL WINAPI GetSignCertMethod(); 
 
 //判断程序是否有合适的空间以插入新的区块项
 BOOL WINAPI CheckSectionTableSpace(LPVOID lpBuffer, UINT uNumOfInsertSection, BOOL bFileType);

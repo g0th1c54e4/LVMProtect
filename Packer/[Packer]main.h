@@ -19,7 +19,8 @@ DWORD g_dwAllVCSehVMBlockSize = 0;//所有VC-SEH函数的大小总和
 BOOL IsLoad32StubFile = FALSE;
 BOOL IsLoad64StubFile = FALSE;
 
-BOOL VMProcessMethodSwitch = FALSE; //FALSE表示VM虚拟化的过程采用Sdk模式,而TRUE表示VM虚拟化的过程采用All模式
+BOOL VMProcessMethodSwitch = FALSE; //FALSE表示VM虚拟化的过程采用Sdk模式。TRUE表示VM虚拟化的过程采用All模式
+BOOL SignCertMethodSwitch = FALSE; //FALSE表示不处理携带有数字签名的应用程序。TRUE表示强制为携带有数字签名的应用程序进行VM虚拟化
 
 BOOL WINAPI Load32StubFile(WCHAR* szStubFilePath, HANDLE* hFile);
 BOOL WINAPI Load64StubFile(WCHAR* szStubFilePath, HANDLE* hFile);
