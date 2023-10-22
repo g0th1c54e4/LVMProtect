@@ -25,9 +25,9 @@ extern "C" {
 #define Type_Register (REGISTER_TYPE)
 //内存 操作数类型
 #define Type_Memory (MEMORY_TYPE)
-//立即数(绝对) 操作数类型
+//立即数(绝对值) 操作数类型
 #define Type_Immediat_Absolute (ABSOLUTE_ + CONSTANT_TYPE)
-//立即数(相对) 操作数类型
+//立即数(相对值) 操作数类型
 #define Type_Immediat_Relative (RELATIVE_ + CONSTANT_TYPE)
 
 
@@ -79,7 +79,7 @@ BYTE WINAPI JudgeHL8Bit(CHAR* opMnemonic);
 //转换为适配于LVMProtect的DWORD型的有符号立即数数值
 DWORD WINAPI TransformImmSingleValue(DWORD qwImmValue, Int32 pImmOpSize, Int32 pDestOpSize);
 
-//特殊指令虚拟化处理器。如果 onlyReturnLenght 为TRUE，则可以直接给pbVMBlockCode和lpVMBlockAreaBuffer传NULL
+//特殊指令虚拟化处理器。如果 onlyReturnLenght 为 TRUE，则可以直接给pbVMBlockCode和lpVMBlockAreaBuffer传NULL
 DWORD WINAPI VMSpecialOpcodeProcessor(DISASM* pConDisasm, BYTE* pbVMBlockCode, DWORD dwVMBlockCodeVirtualAddress, DWORD dwOriginCodelen, DWORD64 lpVMBlockAreaBuffer, DWORD dwVMEntryAddr, DWORD dwFuncHeadVA, DWORD dwFuncTailVA, BOOL onlyReturnLenght);
 
 //特殊指令虚拟化处理

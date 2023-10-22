@@ -11,6 +11,8 @@
 #include "[Packer]main.h"
 using namespace std;
 
+std::vector<PreAnalysis_FuncInfo> preAnalysisInfo;
+
 int __cdecl main() {
 	//                         请在x64环境下编译
 	cout << "*        ___________________________________        *" << endl;
@@ -179,8 +181,8 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 			DWORD dwVMBlockNum = 0;
 			for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 				if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-					LVMProtect_PreAnalysis_SDKFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum, &g_dwAllVCSehVMBlockSize);
-					//LVMProtect_PreAnalysis_AllFunction((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData +(DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum, &g_dwAllVCSehVMBlockSize);
+					///LVMProtect_PreAnalysis_ALL((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum, &g_dwAllVCSehVMBlockSize, &preAnalysisInfo);
+					LVMProtect_PreAnalysis_SDK((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum, &g_dwAllVCSehVMBlockSize, &preAnalysisInfo);
 				}
 			}
 			g_dwAllVMBlockSize += DWALLVMBLOCKSIZE_TMPSIZE;
@@ -345,12 +347,9 @@ BOOL WINAPI Apply32bitPacker(HANDLE hFile, DWORD& dwFileSize, DWORD dwFileAlignV
 		dwVMStartFuncAddr = dwVMStartFuncAddr - pSecText->VirtualAddress + newSec_VMEngine.VirtualAddress + pNt->OptionalHeader.ImageBase;
 		PIMAGE_SECTION_HEADER pFirstSection = IMAGE_FIRST_SECTION32(pNt);
 		DWORD dwVMBlockNum = 0;
-		for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
-			if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-				LVMProtect_WriteVMCode_SDKFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum, lpVcSehVMBlockAreaBuffer);
-				//LVMProtect_WriteVMCode_AllFunction(((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData), pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum, lpVcSehVMBlockAreaBuffer);
-			}
-		}
+
+		LVMProtect_WriteVMCode((DWORD64)lpBuffer, pNt, dwVMStartFuncAddr, lpVMBlockAreaBuffer, FALSE, dwVMBlockAreaBufferRVA, dwVMBlockNum, lpVcSehVMBlockAreaBuffer, &preAnalysisInfo);
+		
 		cout << "[#]总计处理了VMBlock共 " << dec << dwVMBlockNum << hex << " 块。" << endl;
 		cout << "[#]所有VMBlock虚拟化后的总计大小为: 0x" << g_dwAllVMBlockSize << " Bytes" << endl;
 

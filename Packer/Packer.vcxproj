@@ -138,6 +138,8 @@
     <ClCompile Include="[Packer]basic.cpp" />
     <ClCompile Include="[Packer]BeaEngine_Asm.cpp" />
     <ClCompile Include="[Packer]main.cpp" />
+    <ClCompile Include="[Packer]VMCodeWriteEngineAll.cpp" />
+    <ClCompile Include="[Packer]VMCodeWriteEngineSdk.cpp" />
     <ClCompile Include="[Packer]VMCodeWriteFactory.cpp" />
     <ClCompile Include="[Packer]VMCodeWriteProcessor.cpp" />
     <ClCompile Include="[Packer]VMCodeWriteAssistFunc.cpp" />
