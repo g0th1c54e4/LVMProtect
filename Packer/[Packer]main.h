@@ -3,6 +3,8 @@
 
 
 #include <Windows.h>
+
+
 DWORD g_dwStubSize32 = 0;//32位壳程序的文件大小
 DWORD g_dwStubSize64 = 0;//64位壳程序的文件大小
 LPVOID g_lpStubBuffer32 = 0;//保存32位壳程序的内存地址
@@ -16,6 +18,8 @@ DWORD g_dwAllVCSehVMBlockSize = 0;//所有VC-SEH函数的大小总和
 
 BOOL IsLoad32StubFile = FALSE;
 BOOL IsLoad64StubFile = FALSE;
+
+BOOL VMProcessMethodSwitch = FALSE; //FALSE表示VM虚拟化的过程采用Sdk模式,而TRUE表示VM虚拟化的过程采用All模式
 
 BOOL WINAPI Load32StubFile(WCHAR* szStubFilePath, HANDLE* hFile);
 BOOL WINAPI Load64StubFile(WCHAR* szStubFilePath, HANDLE* hFile);

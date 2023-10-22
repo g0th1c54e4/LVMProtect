@@ -29,6 +29,13 @@ int __cdecl main() {
 	WCHAR szStub64Path[MAX_PATH] = { 0 };//64位壳程序的文件路径
 	GetConfigMessage(L"bin_filepath_32", szStub32Path);
 	GetConfigMessage(L"bin_filepath_64", szStub64Path);
+	VMProcessMethodSwitch = GetProcessMethod(); //获取VM虚拟化处理模式
+	if (VMProcessMethodSwitch == TRUE) {
+		cout << "[#]用户选择使用: All模式" << endl;
+	}
+	else {
+		cout << "[#]用户选择使用: Sdk模式" << endl;
+	}
 
 	cout << "[#]正在加载壳程序中......" << endl;
 	HANDLE hFile32 = 0, hFile64 = 0;
@@ -181,8 +188,12 @@ BOOL WINAPI PrePacker(LPCSTR lpFilePath) {
 			DWORD dwVMBlockNum = 0;
 			for (int i = 0; i < pNt->FileHeader.NumberOfSections; i++) {
 				if ((pFirstSection[i].Characteristics & IMAGE_SCN_CNT_CODE) != 0) {
-					///LVMProtect_PreAnalysis_ALL((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum, &g_dwAllVCSehVMBlockSize, &preAnalysisInfo);
-					LVMProtect_PreAnalysis_SDK((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum, &g_dwAllVCSehVMBlockSize, &preAnalysisInfo);
+					if (VMProcessMethodSwitch == TRUE) {
+						LVMProtect_PreAnalysis_ALL((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum, &g_dwAllVCSehVMBlockSize, &preAnalysisInfo);
+					}
+					else {
+						LVMProtect_PreAnalysis_SDK((DWORD64)lpBuffer + pFirstSection[i].PointerToRawData, pFirstSection[i].PointerToRawData, pFirstSection[i].SizeOfRawData, (DWORD64)lpBuffer, pNt, (DWORD64)lpBuffer + (DWORD64)pFirstSection[i].PointerToRawData + (DWORD64)pFirstSection[i].SizeOfRawData, bFileType, g_dwAllVMBlockSize, dwVMBlockNum, &g_dwAllVCSehVMBlockSize, &preAnalysisInfo);
+					}
 				}
 			}
 			g_dwAllVMBlockSize += DWALLVMBLOCKSIZE_TMPSIZE;

@@ -1,8 +1,19 @@
 #include "../StubInfo_Public.h"
 #include "[Packer]basic_define.h"
 
-VOID GetConfigMessage(LPCWSTR lpKeyName, LPWSTR lpReturnedString) {
-	GetPrivateProfileStringW(L"main", lpKeyName, NULL, lpReturnedString, MAX_PATH, L"D:\\LVMProtect\\LVMProtect_Config.ini");
+VOID WINAPI GetConfigMessage(LPCWSTR lpKeyName, LPWSTR lpReturnedString) {
+	GetPrivateProfileStringW(L"main", lpKeyName, NULL, lpReturnedString, MAX_PATH, CONFIG_INI_FILE_PATHW);
+}
+
+BOOL WINAPI GetProcessMethod() {
+	WCHAR wstrReturn[255] = { 0 };
+	GetPrivateProfileStringW(L"main", L"Method", NULL, wstrReturn, 255, CONFIG_INI_FILE_PATHW);
+	if (lstrcmpW(wstrReturn, L"1") == 0) {
+		return TRUE;
+	}
+	else {
+		return FALSE;
+	}
 }
 
 BOOL WINAPI CheckSectionTableSpace(LPVOID lpBuffer, UINT uNumOfInsertSection, BOOL bFileType) {

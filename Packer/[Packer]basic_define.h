@@ -16,8 +16,11 @@
      ((ntheader))->FileHeader.SizeOfOptionalHeader   \
     ))
 
+#define CONFIG_INI_FILE_PATHW L"D:\\LVMProtect\\LVMProtect_Config.ini"
 //获取加壳程序的配置信息
-VOID GetConfigMessage(LPCWSTR lpKeyName, LPWSTR lpReturnedString);
+VOID WINAPI GetConfigMessage(LPCWSTR lpKeyName, LPWSTR lpReturnedString);
+//获取VM虚拟化处理方式
+BOOL WINAPI GetProcessMethod(); 
 
 //判断程序是否有合适的空间以插入新的区块项
 BOOL WINAPI CheckSectionTableSpace(LPVOID lpBuffer, UINT uNumOfInsertSection, BOOL bFileType);
