@@ -19,11 +19,11 @@ VOID WINAPI LVMProtect_PreAnalysis_SDK(DWORD64 qwSectionStartAddress, DWORD dwLo
 			PreAnalysis_FuncInfo localFuncInfo = { 0 }; //函数信息记录结构体
 
 			DWORD64 qwFuncHeadAddr = FindSDKFunctionHead((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType);
-			if (qwFuncHeadAddr == 0) { return; }
+			if (qwFuncHeadAddr == 0) { break; }
 			DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 			DWORD dwRetnCodeLen = 0;
 			DWORD64 qwFuncTailAddr = FindSDKFunctionTail((DWORD64)address, qwSectionStartAddress, dwSectionSize, bFileType, dwRetnCodeLen);
-			if (qwFuncTailAddr == 0) { return; }
+			if (qwFuncTailAddr == 0) { break; }
 			DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 
 			//SDK方式暂时不判断虚拟化长度 if

@@ -15,17 +15,18 @@ VOID WINAPI LVMProtect_PreAnalysis_ALL(DWORD64 qwSectionStartAddress, DWORD dwLo
 	DISASM conDisasm = { 0 };
 	conDisasm.Archi = !bFileType;
 	conDisasm.Options = MasmSyntax + PrefixedNumeral + ShowSegmentRegs;
+	std::vector<PreAnalysis_All_ExtensionSearch_FuncInfo> extSearchFuncInfo;
 
 	while ((DWORD64)address < (qwEndAddress)) {
 	
 		PreAnalysis_FuncInfo localFuncInfo = { 0 }; //函数信息记录结构体
 
 		DWORD64 qwFuncHeadAddr = FindFunctionHead((DWORD64)address, qwEndAddress, bFileType);
-		if (qwFuncHeadAddr == 0) { return; }
+		if (qwFuncHeadAddr == 0) { break; }
 		DWORD dwFuncHeadAddrVA = FOAToRVA32(pNt, qwFuncHeadAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		DWORD dwRetnCodeLen = 0;
 		DWORD64 qwFuncTailAddr = FindFunctionTail(qwFuncHeadAddr, qwEndAddress, bFileType, dwRetnCodeLen);
-		if (qwFuncTailAddr == 0) { return; }
+		if (qwFuncTailAddr == 0) { break; }
 		DWORD dwFuncTailAddrVA = FOAToRVA32(pNt, qwFuncTailAddr - (DWORD64)lpBuffer) + pNt->OptionalHeader.ImageBase;
 		if (((qwFuncTailAddr + dwRetnCodeLen) - qwFuncHeadAddr) < MIN_ORIGINCODE_SIZE_CONDITION) {
 			//虚拟化长度不够
@@ -59,6 +60,23 @@ VOID WINAPI LVMProtect_PreAnalysis_ALL(DWORD64 qwSectionStartAddress, DWORD dwLo
 				}
 			}
 
+		}
+
+
+		BOOL isInclude = FALSE;
+		for (UINT i = 0; i < extSearchFuncInfo.size(); i++) {
+			if (extSearchFuncInfo[i].dwFuncAddrVA == dwFuncHeadAddrVA) {
+				//此函数先前已被包括，取消此次函数拓展搜索过程
+				isInclude = TRUE;
+				break;
+			}
+		}
+		if (isInclude == FALSE) {
+			//此函数未被包括，说明此函数为新发现的函数
+
+			PreAnalysis_All_ExtensionSearch_FuncInfo localExtSearchFuncInfo = { 0 };
+			localExtSearchFuncInfo.dwFuncAddrVA = dwFuncHeadAddrVA;
+			extSearchFuncInfo.push_back(localExtSearchFuncInfo);
 		}
 
 		dwVMBlockSize = 0;
@@ -99,6 +117,26 @@ VOID WINAPI LVMProtect_PreAnalysis_ALL(DWORD64 qwSectionStartAddress, DWORD dwLo
 					conDisasm.VirtualAddr += VMPROTECT_END_SIGNATURE_SIZE;
 					continue;
 				}
+				if ((strcmp(conDisasm.Instruction.Mnemonic, "call") == 0) && (conDisasm.Operand1.OpType == Type_Immediat_Relative)) { //函数拓展搜索算法(仅应用于All模式)
+					//Call Imm 
+					//问题：存在递归的特殊情况，即存在函数调用其本身的特殊情况(已尝试解决，待观察)
+					DWORD dwCallFuncAddrVA = (DWORD)conDisasm.Instruction.AddrValue;
+					BOOL isInclude = FALSE;
+					for (UINT i = 0; i < extSearchFuncInfo.size(); i++){
+						if (extSearchFuncInfo[i].dwFuncAddrVA == dwCallFuncAddrVA) {
+							//此函数先前已被包括，取消此次函数拓展搜索过程
+							isInclude = TRUE;
+							break;
+						}
+					}
+					if (isInclude == FALSE) {
+						//此函数未被包括，说明此函数为新发现的函数
+
+						PreAnalysis_All_ExtensionSearch_FuncInfo localExtSearchFuncInfo = { 0 };
+						localExtSearchFuncInfo.dwFuncAddrVA = dwCallFuncAddrVA;
+						extSearchFuncInfo.push_back(localExtSearchFuncInfo);
+					}
+				}
 
 				DWORD dwVMOpcodeLen = VMOpcodeProcessor(&conDisasm, NULL, TRUE);//指令虚拟化后的长度
 				DWORD dwVMSpecialOpcodeLen = VMSpecialOpcodeProcessor(&conDisasm, NULL, NULL, len, NULL, NULL, dwFuncHeadAddrVA, dwFuncTailAddrVA, TRUE);//特殊指令所构建的代码占用的字节数
@@ -118,5 +156,10 @@ VOID WINAPI LVMProtect_PreAnalysis_ALL(DWORD64 qwSectionStartAddress, DWORD dwLo
 			}
 		}
 		address = (BYTE*)(qwFuncTailAddr + dwRetnCodeLen);
+	}
+
+	cout << dec <<extSearchFuncInfo.size() << hex << endl;
+	for (UINT i = 0; i < extSearchFuncInfo.size(); i++){
+		cout << "Ext Function: 0x" << extSearchFuncInfo[i].dwFuncAddrVA << endl;
 	}
 }

@@ -47,13 +47,13 @@
     <ClInclude Include="[Stub]APIInit.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="[Stub]basic_define.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
     <ClInclude Include="[Stub]main.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="[Stub]x32Hook.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="[Stub]basic_define.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>

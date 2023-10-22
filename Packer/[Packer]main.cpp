@@ -58,6 +58,7 @@ int __cdecl main() {
 		cout << "[!!!]因未能成功加载64位壳程序,该程序将无法处理64位程序。" << endl;
 	}
 
+	//cout << "[*]请输入需要加壳的程序的路径: ";
 	cout << "[*]请输入需要加壳的程序的路径: C:\\Users\\90965\\Desktop\\Old\\LMStub\\LVMProtect\\tmp.exe";
 	//CHAR szTargetFilePath[MAX_PATH] = { 0 };
 	CHAR szTargetFilePath[MAX_PATH] = "C:\\Users\\90965\\Desktop\\Old\\LMStub\\LVMProtect\\tmp.exe";

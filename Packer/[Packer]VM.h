@@ -25,6 +25,13 @@ typedef struct _PreAnalysis_FuncInfo {
 	
 } PreAnalysis_FuncInfo;
 
+typedef struct _PreAnalysis_All_ExtensionSearch_FuncInfo { //函数拓展搜索算法(仅应用于All模式)
+
+	DWORD dwFuncAddrVA; //函数的VA地址
+
+
+} PreAnalysis_All_ExtensionSearch_FuncInfo;
+
 VOID WINAPI LVMProtect_PreAnalysis_SDK(DWORD64 qwSectionStartAddress, DWORD dwLocalPointerToRawData, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize, DWORD& dwVMBlockNum, DWORD* dwVCSehFuncSize, std::vector<PreAnalysis_FuncInfo>* funcInfo);
 VOID WINAPI LVMProtect_PreAnalysis_ALL(DWORD64 qwSectionStartAddress, DWORD dwLocalPointerToRawData, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize, DWORD& dwVMBlockNum, DWORD* dwVCSehFuncSize, std::vector<PreAnalysis_FuncInfo>* funcInfo);
 
