@@ -20,10 +20,6 @@ int __cdecl main() {
 	cout << "*        |      欢迎使用 LVMProtect        |        *" << endl;
 	cout << "*        |      Version:    [1.0.0]        |        *" << endl;
 	cout << "*        |_________________________________|        *" << endl;
-	cout << "* By LingMo\n* QQ:909656889\n  2023-08-10" << endl;
-	cout << "* 在此特别感谢[小曾 QQ255788439]，[ChatGPT]以及[CSDN,看雪及吾爱等论坛各大VM技术文章]的帮助能够协助我编写此VM加壳器" << endl;
-	cout << "* 目前仅可以对32位的exe文件进行VM虚拟化.(还没写重定位修复和64位程序的处理)" << endl;
-	cout << "___________________________________________________________________________________________" << endl << endl;
 	/* 首先进行壳程序的加载 */
 	WCHAR szStub32Path[MAX_PATH] = { 0 };//32位壳程序的文件路径
 	WCHAR szStub64Path[MAX_PATH] = { 0 };//64位壳程序的文件路径
@@ -58,10 +54,9 @@ int __cdecl main() {
 		cout << "[!!!]因未能成功加载64位壳程序,该程序将无法处理64位程序。" << endl;
 	}
 
-	cout << "[*]请输入需要加壳的程序的路径: C:\\Users\\90965\\Desktop\\Old\\LMStub\\LVMProtect\\tmp.exe";
-	//CHAR szTargetFilePath[MAX_PATH] = { 0 };
-	CHAR szTargetFilePath[MAX_PATH] = "C:\\Users\\90965\\Desktop\\Old\\LMStub\\LVMProtect\\tmp.exe";
-	//cin >> szTargetFilePath;
+	cout << "[*]请输入需要加壳的程序的路径: ";
+	CHAR szTargetFilePath[MAX_PATH] = { 0 };
+	cin >> szTargetFilePath;
 	cout << hex << uppercase << endl;
 	if (PrePacker(szTargetFilePath)) {
 		cout << endl << "[+]程序加壳成功。" << endl;
