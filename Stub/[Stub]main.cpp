@@ -70,9 +70,9 @@ VOID WINAPI APIInit() {
 _declspec(naked)
 VOID WINAPI StubEntry() {
 
-	APIInit();
+	//APIInit();
 	VMInit();
-	Call_Entry();
+	//Call_Entry();
 	_asm {
 		jmp share_info.OriginEntryPoint32
 	}

@@ -170,13 +170,27 @@ VOID WINAPI LVMProtect_WriteVMCode(DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DW
 
 		// 处理VC-SEH异常
 
+
+
+		typedef struct _SCOPETABLE_ENTRY_{ //2024年8月31日：这是ScopeTable的真正结构体
+			DWORD	previousTryLevel;
+			DWORD	lpfnFilter;
+			DWORD	lpfnHandler;
+		}SCOPETABLE_ENTRY, * PSCOPETABLE_ENTRY;
+		typedef struct _SCOPETABLE_{
+			DWORD			dwUnknown[4];// 这16 个字节用于安全检查工作
+			SCOPETABLE_ENTRY	lpScopetable[1];
+		}SCOPETABLE, * PSCOPETABLE;
+
+
+
 		std::vector<FillBackVCSehVMCodeInfo> fillBackVCSehInfoArray;
 		fillBackVCSehInfoArray.clear();
 		if ((*funcInfo)[i].isVCSEHFunc == TRUE) {
 			cout << endl << "[#][VC-SEH] 发现VC-SEH异常处理特征!   ScopeTable地址:0x" << (*funcInfo)[i].dwVcSehScopeTable_VirtualAddr << endl;
 			//解析ScopeTable数组
 			DWORD* pqwScopeTableAddr = (DWORD*)((*funcInfo)[i].qwVcSehScopeTable_BufferAddr_Offset + (DWORD64)qwSectionStartAddress);
-			for (UINT i2 = 0, uCount = 0; i2 < 100; i2++) { //默认检测前100条DWORD
+			for (UINT i2 = 0; i2 < 100; i2++) {
 				if ((pqwScopeTableAddr[i2] >= (*funcInfo)[i].dwFuncHead_VirtualAddr) && (pqwScopeTableAddr[i2] <= (*funcInfo)[i].dwFuncTail_VirtualAddr)) {
 
 					cout << "[#][VC-SEH] Exception Function Address: 0x" << pqwScopeTableAddr[i2];

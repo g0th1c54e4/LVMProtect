@@ -8,6 +8,11 @@
 #include <iostream>
 using namespace std;
 
+#define STD_FUNCTION_HEADCODE "\x55\x8B\xEC" //push ebp|mov ebp,esp
+#define STD_FUNCTION_HEADCODE2 "\x56\x8B\xF1" //push esi|mov esi,ecx
+#define STD_FUNCTION_HEADCODE3 "\x55\x89\xE5" //push ebp|mov ebp,esp
+
+
 VOID WINAPI LVMProtect_PreAnalysis_ALL(DWORD64 qwSectionStartAddress, DWORD dwLocalPointerToRawData, DWORD dwSectionSize, DWORD64 lpBuffer, PIMAGE_NT_HEADERS32 pNt, DWORD64 qwEndAddress, BOOL bFileType, DWORD& dwAllVMBlockSize, DWORD& dwVMBlockNum, DWORD* dwVCSehFuncSize, std::vector<PreAnalysis_FuncInfo>* funcInfo) {
 	BYTE* address = (BYTE*)(qwSectionStartAddress);
 	DWORD dwVMBlockSize = 0;
@@ -131,10 +136,24 @@ VOID WINAPI LVMProtect_PreAnalysis_ALL(DWORD64 qwSectionStartAddress, DWORD dwLo
 					}
 					if (isInclude == FALSE) {
 						//此函数未被包括，说明此函数为新发现的函数
-
-						PreAnalysis_All_ExtensionSearch_FuncInfo localExtSearchFuncInfo = { 0 };
-						localExtSearchFuncInfo.dwFuncAddrVA = dwCallFuncAddrVA;
-						extSearchFuncInfo.push_back(localExtSearchFuncInfo);
+						DWORD64 qwCallFuncAddr = RVAToFOA32(pNt, dwCallFuncAddrVA);
+						BOOL IsFuncVaild = FALSE;
+						if (qwCallFuncAddr != 0) {
+							if (memcmp((LPVOID)qwCallFuncAddr, STD_FUNCTION_HEADCODE, 3) == 0) { //push ebp
+								IsFuncVaild = TRUE;
+							}
+							if (memcmp((LPVOID)qwCallFuncAddr, STD_FUNCTION_HEADCODE2, 3) == 0) {
+								IsFuncVaild = TRUE;
+							}
+							if (memcmp((LPVOID)qwCallFuncAddr, STD_FUNCTION_HEADCODE3, 3) == 0) {
+								IsFuncVaild = TRUE;
+							}
+							if (IsFuncVaild == TRUE) {
+								PreAnalysis_All_ExtensionSearch_FuncInfo localExtSearchFuncInfo = { 0 };
+								localExtSearchFuncInfo.dwFuncAddrVA = dwCallFuncAddrVA;
+								extSearchFuncInfo.push_back(localExtSearchFuncInfo);
+							}
+						}
 					}
 				}
 
@@ -158,8 +177,12 @@ VOID WINAPI LVMProtect_PreAnalysis_ALL(DWORD64 qwSectionStartAddress, DWORD dwLo
 		address = (BYTE*)(qwFuncTailAddr + dwRetnCodeLen);
 	}
 
-	cout << dec <<extSearchFuncInfo.size() << hex << endl;
+	cout << dec << extSearchFuncInfo.size() << hex << endl;
 	for (UINT i = 0; i < extSearchFuncInfo.size(); i++){
 		cout << "Ext Function: 0x" << extSearchFuncInfo[i].dwFuncAddrVA << endl;
+
+
+
+
 	}
 }
